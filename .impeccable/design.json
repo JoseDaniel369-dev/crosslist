@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-17T22:08:33.195Z",
+  "title": "Design System: CrossList",
+  "extensions": {
+    "colorMeta": {
+      "concourse": {
+        "role": "neutral",
+        "displayName": "Vestíbulo",
+        "canonical": "#eef0ec",
+        "tonalRamp": [
+          "oklch(15% 0.001 128.5)",
+          "oklch(26.4% 0.003 128.5)",
+          "oklch(37.9% 0.004 128.5)",
+          "oklch(49.3% 0.005 128.5)",
+          "oklch(60.7% 0.006 128.5)",
+          "oklch(72.1% 0.005 128.5)",
+          "oklch(83.6% 0.003 128.5)",
+          "oklch(95% 0.002 128.5)"
+        ]
+      },
+      "concourse-2": {
+        "role": "neutral",
+        "displayName": "Vestíbulo hundido",
+        "canonical": "#e3e6e1",
+        "tonalRamp": [
+          "oklch(15% 0.002 132.4)",
+          "oklch(26.4% 0.003 132.4)",
+          "oklch(37.9% 0.005 132.4)",
+          "oklch(49.3% 0.006 132.4)",
+          "oklch(60.7% 0.007 132.4)",
+          "oklch(72.1% 0.006 132.4)",
+          "oklch(83.6% 0.004 132.4)",
+          "oklch(95% 0.003 132.4)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Junta de azulejo",
+        "canonical": "#d4d7d1",
+        "tonalRamp": [
+          "oklch(15% 0.002 128.6)",
+          "oklch(26.4% 0.004 128.6)",
+          "oklch(37.9% 0.006 128.6)",
+          "oklch(49.3% 0.007 128.6)",
+          "oklch(60.7% 0.009 128.6)",
+          "oklch(72.1% 0.007 128.6)",
+          "oklch(83.6% 0.005 128.6)",
+          "oklch(95% 0.004 128.6)"
+        ]
+      },
+      "outline": {
+        "role": "neutral",
+        "displayName": "Contorno",
+        "canonical": "#7f848b",
+        "tonalRamp": [
+          "oklch(15% 0.003 256.7)",
+          "oklch(26.4% 0.005 256.7)",
+          "oklch(37.9% 0.008 256.7)",
+          "oklch(49.3% 0.01 256.7)",
+          "oklch(60.7% 0.012 256.7)",
+          "oklch(72.1% 0.01 256.7)",
+          "oklch(83.6% 0.007 256.7)",
+          "oklch(95% 0.005 256.7)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Tinta",
+        "canonical": "#16181b",
+        "tonalRamp": [
+          "oklch(15% 0.002 258.4)",
+          "oklch(26.4% 0.003 258.4)",
+          "oklch(37.9% 0.004 258.4)",
+          "oklch(49.3% 0.006 258.4)",
+          "oklch(60.7% 0.007 258.4)",
+          "oklch(72.1% 0.005 258.4)",
+          "oklch(83.6% 0.004 258.4)",
+          "oklch(95% 0.003 258.4)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Tinta secundaria",
+        "canonical": "#50555c",
+        "tonalRamp": [
+          "oklch(15% 0.003 256.7)",
+          "oklch(26.4% 0.006 256.7)",
+          "oklch(37.9% 0.008 256.7)",
+          "oklch(49.3% 0.011 256.7)",
+          "oklch(60.7% 0.013 256.7)",
+          "oklch(72.1% 0.01 256.7)",
+          "oklch(83.6% 0.008 256.7)",
+          "oklch(95% 0.005 256.7)"
+        ]
+      },
+      "board": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#16181b",
+        "tonalRamp": [
+          "oklch(15% 0.002 258.4)",
+          "oklch(26.4% 0.003 258.4)",
+          "oklch(37.9% 0.004 258.4)",
+          "oklch(49.3% 0.006 258.4)",
+          "oklch(60.7% 0.007 258.4)",
+          "oklch(72.1% 0.005 258.4)",
+          "oklch(83.6% 0.004 258.4)",
+          "oklch(95% 0.003 258.4)"
+        ]
+      },
+      "flap": {
+        "role": "neutral",
+        "displayName": "Paleta",
+        "canonical": "#212428",
+        "tonalRamp": [
+          "oklch(15% 0.002 255.6)",
+          "oklch(26.4% 0.004 255.6)",
+          "oklch(37.9% 0.005 255.6)",
+          "oklch(49.3% 0.007 255.6)",
+          "oklch(60.7% 0.009 255.6)",
+          "oklch(72.1% 0.007 255.6)",
+          "oklch(83.6% 0.005 255.6)",
+          "oklch(95% 0.004 255.6)"
+        ]
+      },
+      "flap-top": {
+        "role": "neutral",
+        "displayName": "Paleta superior",
+        "canonical": "#31363c",
+        "tonalRamp": [
+          "oklch(15% 0.003 253)",
+          "oklch(26.4% 0.006 253)",
+          "oklch(37.9% 0.008 253)",
+          "oklch(49.3% 0.01 253)",
+          "oklch(60.7% 0.012 253)",
+          "oklch(72.1% 0.01 253)",
+          "oklch(83.6% 0.008 253)",
+          "oklch(95% 0.005 253)"
+        ]
+      },
+      "flap-seam": {
+        "role": "neutral",
+        "displayName": "Bisagra",
+        "canonical": "#0a0b0d",
+        "tonalRamp": [
+          "oklch(15% 0.001 264.5)",
+          "oklch(26.4% 0.002 264.5)",
+          "oklch(37.9% 0.003 264.5)",
+          "oklch(49.3% 0.004 264.5)",
+          "oklch(60.7% 0.005 264.5)",
+          "oklch(72.1% 0.004 264.5)",
+          "oklch(83.6% 0.003 264.5)",
+          "oklch(95% 0.002 264.5)"
+        ]
+      },
+      "flap-ink": {
+        "role": "neutral",
+        "displayName": "Hueso de panel",
+        "canonical": "#f5f3ec",
+        "tonalRamp": [
+          "oklch(15% 0.002 93.6)",
+          "oklch(26.4% 0.004 93.6)",
+          "oklch(37.9% 0.006 93.6)",
+          "oklch(49.3% 0.008 93.6)",
+          "oklch(60.7% 0.009 93.6)",
+          "oklch(72.1% 0.008 93.6)",
+          "oklch(83.6% 0.006 93.6)",
+          "oklch(95% 0.004 93.6)"
+        ]
+      },
+      "board-ink-2": {
+        "role": "neutral",
+        "displayName": "Secundario de panel",
+        "canonical": "#9a9fa7",
+        "tonalRamp": [
+          "oklch(15% 0.003 259.8)",
+          "oklch(26.4% 0.006 259.8)",
+          "oklch(37.9% 0.008 259.8)",
+          "oklch(49.3% 0.011 259.8)",
+          "oklch(60.7% 0.013 259.8)",
+          "oklch(72.1% 0.01 259.8)",
+          "oklch(83.6% 0.008 259.8)",
+          "oklch(95% 0.005 259.8)"
+        ]
+      },
+      "board-rule": {
+        "role": "neutral",
+        "displayName": "Junta de panel",
+        "canonical": "#33373d",
+        "tonalRamp": [
+          "oklch(15% 0.003 258.4)",
+          "oklch(26.4% 0.005 258.4)",
+          "oklch(37.9% 0.008 258.4)",
+          "oklch(49.3% 0.01 258.4)",
+          "oklch(60.7% 0.012 258.4)",
+          "oklch(72.1% 0.009 258.4)",
+          "oklch(83.6% 0.007 258.4)",
+          "oklch(95% 0.005 258.4)"
+        ]
+      },
+      "board-outline": {
+        "role": "neutral",
+        "displayName": "Contorno de panel",
+        "canonical": "#6e737b",
+        "tonalRamp": [
+          "oklch(15% 0.003 259.8)",
+          "oklch(26.4% 0.006 259.8)",
+          "oklch(37.9% 0.009 259.8)",
+          "oklch(49.3% 0.011 259.8)",
+          "oklch(60.7% 0.014 259.8)",
+          "oklch(72.1% 0.011 259.8)",
+          "oklch(83.6% 0.008 259.8)",
+          "oklch(95% 0.006 259.8)"
+        ]
+      },
+      "board-error": {
+        "role": "secondary",
+        "displayName": "Coral de panel",
+        "canonical": "#ff8a7f",
+        "tonalRamp": [
+          "oklch(15% 0.036 26.6)",
+          "oklch(26.4% 0.063 26.6)",
+          "oklch(37.9% 0.091 26.6)",
+          "oklch(49.3% 0.118 26.6)",
+          "oklch(60.7% 0.142 26.6)",
+          "oklch(72.1% 0.115 26.6)",
+          "oklch(83.6% 0.087 26.6)",
+          "oklch(95% 0.06 26.6)"
+        ]
+      },
+      "signal": {
+        "role": "primary",
+        "displayName": "Amarillo de panel",
+        "canonical": "#ffc21a",
+        "tonalRamp": [
+          "oklch(15% 0.042 84.9)",
+          "oklch(26.4% 0.075 84.9)",
+          "oklch(37.9% 0.107 84.9)",
+          "oklch(49.3% 0.139 84.9)",
+          "oklch(60.7% 0.167 84.9)",
+          "oklch(72.1% 0.135 84.9)",
+          "oklch(83.6% 0.103 84.9)",
+          "oklch(95% 0.071 84.9)"
+        ]
+      },
+      "on-signal": {
+        "role": "neutral",
+        "displayName": "Tinta sobre amarillo",
+        "canonical": "#16181b",
+        "tonalRamp": [
+          "oklch(15% 0.002 258.4)",
+          "oklch(26.4% 0.003 258.4)",
+          "oklch(37.9% 0.004 258.4)",
+          "oklch(49.3% 0.006 258.4)",
+          "oklch(60.7% 0.007 258.4)",
+          "oklch(72.1% 0.005 258.4)",
+          "oklch(83.6% 0.004 258.4)",
+          "oklch(95% 0.003 258.4)"
+        ]
+      },
+      "cart": {
+        "role": "secondary",
+        "displayName": "Verde carro",
+        "canonical": "#2bb673",
+        "tonalRamp": [
+          "oklch(15% 0.038 156.7)",
+          "oklch(26.4% 0.067 156.7)",
+          "oklch(37.9% 0.096 156.7)",
+          "oklch(49.3% 0.125 156.7)",
+          "oklch(60.7% 0.15 156.7)",
+          "oklch(72.1% 0.121 156.7)",
+          "oklch(83.6% 0.092 156.7)",
+          "oklch(95% 0.063 156.7)"
+        ]
+      },
+      "cart-ink": {
+        "role": "secondary",
+        "displayName": "Verde carro tinta",
+        "canonical": "#13703f",
+        "tonalRamp": [
+          "oklch(15% 0.028 154.1)",
+          "oklch(26.4% 0.05 154.1)",
+          "oklch(37.9% 0.072 154.1)",
+          "oklch(49.3% 0.093 154.1)",
+          "oklch(60.7% 0.112 154.1)",
+          "oklch(72.1% 0.091 154.1)",
+          "oklch(83.6% 0.069 154.1)",
+          "oklch(95% 0.047 154.1)"
+        ]
+      },
+      "missing": {
+        "role": "secondary",
+        "displayName": "Rojo no hay",
+        "canonical": "#e5483a",
+        "tonalRamp": [
+          "oklch(15% 0.049 29)",
+          "oklch(26.4% 0.086 29)",
+          "oklch(37.9% 0.124 29)",
+          "oklch(49.3% 0.161 29)",
+          "oklch(60.7% 0.194 29)",
+          "oklch(72.1% 0.156 29)",
+          "oklch(83.6% 0.119 29)",
+          "oklch(95% 0.082 29)"
+        ]
+      },
+      "missing-ink": {
+        "role": "secondary",
+        "displayName": "Rojo no hay tinta",
+        "canonical": "#b3271a",
+        "tonalRamp": [
+          "oklch(15% 0.045 29.9)",
+          "oklch(26.4% 0.078 29.9)",
+          "oklch(37.9% 0.112 29.9)",
+          "oklch(49.3% 0.146 29.9)",
+          "oklch(60.7% 0.176 29.9)",
+          "oklch(72.1% 0.142 29.9)",
+          "oklch(83.6% 0.108 29.9)",
+          "oklch(95% 0.074 29.9)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "flap": {
+        "displayName": "Paleta",
+        "purpose": "Solo el nombre del objetivo en el tablero de paletas, en mayúsculas; 82 % del alto de paleta."
+      },
+      "figure": {
+        "displayName": "Cifra de panel",
+        "purpose": "El total en el carro, con cifras rodantes y tabulares."
+      },
+      "price": {
+        "displayName": "Precio",
+        "purpose": "Precio del objetivo en el panel; € a 26 px y total de línea a 30 px."
+      },
+      "action": {
+        "displayName": "Acción",
+        "purpose": "Etiqueta de «Al carro»."
+      },
+      "headline": {
+        "displayName": "Progreso",
+        "purpose": "«0 de 18» en la cabecera."
+      },
+      "title": {
+        "displayName": "Cantidad",
+        "purpose": "Línea de cantidad y nota dentro del panel."
+      },
+      "button": {
+        "displayName": "Botón",
+        "purpose": "«Saltar», «No hay», «Deshacer»."
+      },
+      "body": {
+        "displayName": "Cuerpo",
+        "purpose": "Filas de la cola, «Siguiente:» y nombre en la fila de deshacer."
+      },
+      "caption": {
+        "displayName": "Subordinado",
+        "purpose": "Texto bajo su cifra o figura, en ink-2 (12 a 13 px)."
+      },
+      "label": {
+        "displayName": "Etiqueta",
+        "purpose": "Columna de sección de la cola y chip de sección; mayúsculas con tracking."
+      },
+      "status": {
+        "displayName": "Estado",
+        "purpose": "EN EL CARRO, NO HAY, MÁS TARDE; siempre con icono o en pastilla."
+      }
+    },
+    "themes": {
+      "dark": {
+        "selector": "@media (prefers-color-scheme: dark) :root:not([data-theme='light']), :root[data-theme='dark']",
+        "overrides": {
+          "concourse": "#1c1f23",
+          "concourse-2": "#24282d",
+          "rule": "#31363c",
+          "outline": "#6b7178",
+          "ink": "#f2f1ec",
+          "ink-2": "#a8adb4",
+          "board": "#0b0c0e",
+          "flap": "#17191d",
+          "flap-top": "#262a30",
+          "flap-seam": "#000000",
+          "board-rule": "#2a2e33",
+          "board-outline": "#5d636a",
+          "cart-ink": "#5fd39a",
+          "missing-ink": "#ff7a6e",
+          "focus": "#ffc21a"
+        }
+      },
+      "highContrast": {
+        "selector": ":root[data-contrast='high']",
+        "overrides": {
+          "concourse": "#ffffff",
+          "concourse-2": "#ffffff",
+          "rule": "#000000",
+          "outline": "#000000",
+          "ink": "#000000",
+          "ink-2": "#000000",
+          "board": "#000000",
+          "flap": "#000000",
+          "flap-top": "#000000",
+          "flap-seam": "#000000",
+          "flap-edge": "#ffffff",
+          "flap-ink": "#ffffff",
+          "board-ink-2": "#ffffff",
+          "board-rule": "#ffffff",
+          "board-outline": "#ffffff",
+          "board-signal": "#ffffff",
+          "board-error": "#ffffff",
+          "signal": "#000000",
+          "on-signal": "#ffffff",
+          "cart": "#ffffff",
+          "cart-ink": "#000000",
+          "missing": "#ffffff",
+          "missing-ink": "#000000",
+          "focus": "#000000",
+          "strip-ring": "#ffffff"
+        },
+        "notes": "Paletas con borde blanco de 1,5 px y bisagra negra; la letra deja 3 px libres a cada lado: font-size min(var(--flap-font), (var(--tile-w) - 6px) * 1.85)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flap-edge",
+        "value": "0 0 0 1.5px var(--c-flap-edge)",
+        "purpose": "Anillo sólido, no sombra: borde blanco de cada paleta solo en alto contraste (transparente en los demás temas)."
+      },
+      {
+        "name": "strip-ring",
+        "value": "inset 0 0 0 3px var(--c-strip-ring)",
+        "purpose": "Anillo interior de la celda actual de la tira solo en alto contraste."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Curva por defecto: aterrizaje de paletas, cifras rodantes, presión y fondos de pulsación."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.77, 0, 0.175, 1)",
+        "purpose": "Movimiento en pantalla de un punto a otro."
+      },
+      {
+        "name": "flap-fall",
+        "value": "80ms linear",
+        "purpose": "La hoja superior cae de 0° a -90° (rotateX)."
+      },
+      {
+        "name": "flap-rise",
+        "value": "100ms cubic-bezier(0.23, 1, 0.32, 1), delay +80ms",
+        "purpose": "La hoja inferior aterriza de 90° a 0°."
+      },
+      {
+        "name": "flap-stagger",
+        "value": "12ms por paleta, máximo 110ms en total",
+        "purpose": "Cascada: el tablero entero se asienta en menos de 300 ms."
+      },
+      {
+        "name": "flap-fade-reduced",
+        "value": "140ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Con prefers-reduced-motion la letra se funde en lugar de girar."
+      },
+      {
+        "name": "roll-in",
+        "value": "180ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Cada cifra cambiada entra desde arriba (translateY -70%), contada desde la derecha; con movimiento reducido, fundido."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.97) en 120ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Presión de botones."
+      },
+      {
+        "name": "row-press",
+        "value": "background-color 150ms cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "Filas de la cola y botón de volver."
+      },
+      {
+        "name": "undo-toast",
+        "value": "5000ms, un solo aviso (id undo)",
+        "purpose": "Duración de la fila de deshacer."
+      },
+      {
+        "name": "section-notice",
+        "value": "2600ms",
+        "purpose": "Duración del aviso «Ahora» al entrar en una sección."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "column-max",
+        "value": "480px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Al carro",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal del Modo Objetivo: amarillo de panel, 68 px, a todo el ancho, en la zona del pulgar.",
+      "html": "<button class=\"ds-btn-primary\">Al carro <svg xmlns=\"http://www.w3.org/2000/svg\" width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></button>",
+      "css": ".ds-btn-primary { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 68px; border: none; border-radius: 18px; background: var(--c-signal, #ffc21a); color: var(--c-on-signal, #16181b); font-family: 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; font-size: 24px; font-weight: 800; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1); cursor: pointer; } .ds-btn-primary:active { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 3px solid var(--c-focus, #16181b); outline-offset: 3px; }"
+    },
+    {
+      "name": "Saltar / No hay",
+      "kind": "button",
+      "refersTo": "button-minor",
+      "description": "Acciones secundarias de 56 px con borde de 1,5 px e icono; van separadas en los extremos de la fila.",
+      "html": "<div class=\"ds-minor-row\"><button class=\"ds-btn-minor\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"5 4 15 12 5 20 5 4\"/><line x1=\"19\" x2=\"19\" y1=\"5\" y2=\"19\"/></svg>Saltar</button><button class=\"ds-btn-minor\"><span class=\"ds-missing-icon\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m4.9 4.9 14.2 14.2\"/></svg></span>No hay</button></div>",
+      "css": ".ds-minor-row { display: flex; justify-content: space-between; gap: 12px; } .ds-btn-minor { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; min-width: 124px; padding: 0 20px; border: 1.5px solid var(--c-outline, #7f848b); border-radius: 12px; background: transparent; color: var(--c-ink, #16181b); font-family: 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; font-size: 17px; font-weight: 800; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1); cursor: pointer; } .ds-btn-minor:active { transform: scale(0.97); } .ds-btn-minor:focus-visible { outline: 3px solid var(--c-focus, #16181b); outline-offset: 3px; } .ds-missing-icon { display: inline-flex; color: var(--c-missing-ink, #b3271a); }"
+    },
+    {
+      "name": "Deshacer fijo",
+      "kind": "button",
+      "refersTo": "button-undo",
+      "description": "Cuadrado de 56 px entre Saltar y No hay; se oculta con visibility mientras se ve la fila de deshacer.",
+      "html": "<button class=\"ds-btn-undo\" aria-label=\"Deshacer\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/></svg></button>",
+      "css": ".ds-btn-undo { display: grid; place-items: center; width: 56px; height: 56px; border: 1.5px solid var(--c-outline, #7f848b); border-radius: 12px; background: transparent; color: var(--c-ink, #16181b); transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1); cursor: pointer; } .ds-btn-undo:active { transform: scale(0.97); } .ds-btn-undo:focus-visible { outline: 3px solid var(--c-focus, #16181b); outline-offset: 3px; } .ds-btn-undo:disabled { opacity: 0.4; }"
+    },
+    {
+      "name": "Tablero de paletas",
+      "kind": "custom",
+      "refersTo": "flap-tile",
+      "description": "Panel del objetivo con el nombre en paletas de dos mitades y bisagra; siempre 2 filas de 58 px.",
+      "html": "<section class=\"ds-board\"><div class=\"ds-flap-grid\"><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">T</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">T</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">O</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">O</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">M</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">M</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">A</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">A</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">T</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">T</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">E</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">E</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">S</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">S</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\"> </span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\"> </span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">P</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">P</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">E</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">E</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">R</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">R</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\">A</span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\">A</span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\"> </span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\"> </span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\"> </span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\"> </span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\"> </span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\"> </span></span></span><span class=\"ds-flap\"><span class=\"ds-flap-half ds-flap-top\"><span class=\"ds-flap-glyph\"> </span></span><span class=\"ds-flap-half ds-flap-bottom\"><span class=\"ds-flap-glyph\"> </span></span></span></div></section>",
+      "css": ".ds-board { background: var(--c-board, #16181b); border-radius: 22px; padding: 16px 16px 18px; } .ds-flap-grid { display: grid; grid-template-columns: repeat(8, 1fr); grid-auto-rows: 58px; column-gap: 4px; row-gap: 6px; } .ds-flap { position: relative; display: block; border-radius: 5.2px; font-family: 'Sofia Sans Extra Condensed', 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 47.5px; line-height: 58px; color: var(--c-flap-ink, #f5f3ec); text-align: center; box-shadow: 0 0 0 1.5px var(--c-flap-edge, transparent); } .ds-flap-half { position: absolute; left: 0; right: 0; height: 50%; overflow: hidden; background: var(--c-flap, #212428); } .ds-flap-top { top: 0; background: var(--c-flap-top, #31363c); border-radius: 5.2px 5.2px 0 0; } .ds-flap-bottom { bottom: 0; border-radius: 0 0 5.2px 5.2px; } .ds-flap-glyph { position: absolute; left: 0; right: 0; height: 58px; } .ds-flap-top > .ds-flap-glyph { top: 0; } .ds-flap-bottom > .ds-flap-glyph { bottom: 0; } .ds-flap::after { content: ''; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px; background: var(--c-flap-seam, #0a0b0d); z-index: 3; }"
+    },
+    {
+      "name": "Campo de precio",
+      "kind": "input",
+      "refersTo": "price-field",
+      "description": "Precio unitario dentro del panel, precargado con el último precio; foco amarillo de panel.",
+      "html": "<div class=\"ds-board-mini\"><label class=\"ds-price\"><input class=\"ds-price-input\" value=\"1,89\" inputmode=\"decimal\" aria-label=\"Precio por unidad, en euros\"><span class=\"ds-price-eur\">€</span><span class=\"ds-price-hint\">último precio</span></label></div>",
+      "css": ".ds-board-mini { background: var(--c-board, #16181b); padding: 16px; border-radius: 22px; } .ds-price { display: flex; align-items: center; gap: 6px; height: 56px; padding: 0 14px; border: 1.5px solid var(--c-board-outline, #6e737b); border-radius: 12px; background: var(--c-flap, #212428); } .ds-price:focus-within { outline: 3px solid var(--c-board-signal, #ffc21a); outline-offset: 2px; } .ds-price-input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: 'Sofia Sans Extra Condensed', 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--c-flap-ink, #f5f3ec); caret-color: var(--c-board-signal, #ffc21a); } .ds-price-eur { font-family: 'Sofia Sans Extra Condensed', 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1; color: var(--c-flap-ink, #f5f3ec); } .ds-price-hint { margin-left: 4px; font-family: 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 700; color: var(--c-board-ink-2, #9a9fa7); }"
+    },
+    {
+      "name": "Chip de sección",
+      "kind": "chip",
+      "refersTo": "section-chip",
+      "description": "Sección del objetivo en el panel, con su código de dos cifras tabulares.",
+      "html": "<div class=\"ds-board-mini\"><span class=\"ds-chip\"><span class=\"ds-chip-code\">01</span>FRUTAS</span></div>",
+      "css": ".ds-board-mini { background: var(--c-board, #16181b); padding: 16px; border-radius: 22px; } .ds-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 6px; border-radius: 6px; background: var(--c-flap-ink, #f5f3ec); color: var(--c-board, #16181b); font-family: 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; } .ds-chip-code { padding: 0 4px; border-radius: 3px; background: var(--c-board, #16181b); color: var(--c-flap-ink, #f5f3ec); font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Tira de secciones",
+      "kind": "nav",
+      "refersTo": "strip-cell-current",
+      "description": "Mapa del recorrido: hecha = tinta con ✓, actual = amarillo, pendiente = solo contorno.",
+      "html": "<ol class=\"ds-strip\"><li class=\"ds-cell ds-cell-done\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></li><li class=\"ds-cell ds-cell-current\"></li><li class=\"ds-cell ds-cell-up\"></li><li class=\"ds-cell ds-cell-up\"></li><li class=\"ds-cell ds-cell-up\"></li></ol>",
+      "css": ".ds-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; height: 22px; margin: 0; padding: 0; list-style: none; } .ds-cell { height: 22px; border-radius: 4px; box-sizing: border-box; } .ds-cell-done { display: grid; place-items: center; background: var(--c-ink, #16181b); color: var(--c-concourse, #eef0ec); } .ds-cell-current { background: var(--c-signal, #ffc21a); box-shadow: inset 0 0 0 3px var(--c-strip-ring, transparent); } .ds-cell-up { border: 1.5px solid var(--c-outline, #7f848b); }"
+    },
+    {
+      "name": "Fila de cola",
+      "kind": "custom",
+      "refersTo": "queue-row",
+      "description": "Próximas salidas: Producto · Sección · Estado, filas tocables de 56 px con junta de 1,5 px.",
+      "html": "<ul class=\"ds-queue\"><li><button class=\"ds-qrow\"><span class=\"ds-qname\">Pan de barra × 2</span><span class=\"ds-qsec\">PANADERÍA</span><span class=\"ds-qstate\"><span class=\"ds-later\">MÁS TARDE</span></span></button></li><li><button class=\"ds-qrow\"><span class=\"ds-qname\">Pechuga de pollo</span><span class=\"ds-qsec\">CARNE</span><span class=\"ds-qstate ds-qnone\">—</span></button></li></ul>",
+      "css": ".ds-queue { margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--c-rule, #d4d7d1); } .ds-queue li { border-bottom: 1.5px solid var(--c-rule, #d4d7d1); } .ds-qrow { display: grid; grid-template-columns: minmax(0, 1fr) 88px 92px; align-items: center; gap: 8px; width: 100%; height: 56px; padding: 0 8px; border: none; border-radius: 8px; background: transparent; color: var(--c-ink, #16181b); text-align: left; font-family: 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-qrow:active { background: var(--c-concourse-2, #e3e6e1); } .ds-qrow:focus-visible { outline: 3px solid var(--c-focus, #16181b); outline-offset: -3px; } .ds-qname { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; font-weight: 600; } .ds-qsec { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--c-ink-2, #50555c); } .ds-qstate { justify-self: end; } .ds-qnone { font-size: 13px; font-weight: 800; color: var(--c-ink-2, #50555c); } .ds-later { padding: 3px 6px; border-radius: 5px; background: var(--c-signal, #ffc21a); color: var(--c-on-signal, #16181b); font-size: 11px; font-weight: 800; letter-spacing: 0.08em; }"
+    },
+    {
+      "name": "Fila de deshacer",
+      "kind": "custom",
+      "refersTo": "undo-row",
+      "description": "Único aviso de sonner (id undo), con estado, icono, producto y segmento Deshacer; sin sombra.",
+      "html": "<div class=\"ds-undo-row\"><div class=\"ds-undo-text\"><p class=\"ds-undo-status\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>EN EL CARRO</p><p class=\"ds-undo-name\">Plátanos de Canarias</p></div><button class=\"ds-undo-btn\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/></svg>Deshacer</button></div>",
+      "css": ".ds-undo-row { display: flex; align-items: stretch; height: 59px; overflow: hidden; border: 1.5px solid var(--c-board-outline, #6e737b); border-radius: 16px; background: var(--c-board, #16181b); color: var(--c-flap-ink, #f5f3ec); font-family: 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; } .ds-undo-text { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 12px 0 16px; } .ds-undo-status { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--c-cart, #2bb673); } .ds-undo-name { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 16px; font-weight: 600; line-height: 1.375; } .ds-undo-btn { display: flex; align-items: center; gap: 6px; padding: 0 20px; border: none; border-left: 1.5px solid var(--c-board-outline, #6e737b); background: var(--c-flap, #212428); color: inherit; font-family: 'Sofia Sans', ui-sans-serif, system-ui, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; transition: background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-undo-btn:active { background: var(--c-board, #16181b); } .ds-undo-btn:focus-visible { outline: 3px solid var(--c-focus, #16181b); outline-offset: -3px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Panel de salidas",
+    "overview": "El objetivo es el próximo tren. Un vestíbulo claro de azulejo frío rodea un único panel negro mate donde un solo producto se escribe con paletas de aluminio; al pulsar «Al carro», las paletas giran en cascada hacia el siguiente. Todo lo demás (progreso, total, cola, acciones) se lee como la señalética de una estación: cifras condensadas, rejilla de celdas, juntas finas y una tinta amarilla reservada para lo que importa ahora.\n\nLa densidad es de pantalla de operación: una columna móvil de 16 px de margen, cada fila con su altura fija y nada que cambie de sitio bajo el dedo. La profundidad no viene de sombras sino del contraste entre el vestíbulo claro y la masa oscura del panel. El tema claro es el de referencia porque la app se usa bajo los fluorescentes del súper; el oscuro conserva el mismo panel sobre un vestíbulo grafito y el alto contraste lo reduce todo a blanco y negro puros.\n\nRechazos confirmados en la dirección: la lista blanca con casillas y acento verde típica de la categoría, y su contrario, el «modo foco» oscuro con neón. También lo infantil, lo frío, lo recargado y lo lento.",
+    "keyCharacteristics": [
+      "Un único panel oscuro por pantalla; el resto es vestíbulo claro.",
+      "Paletas de dos filas a alto fijo: la letra no cambia de tamaño entre productos.",
+      "Amarillo de panel solo para el objetivo actual y la acción principal.",
+      "Cifras condensadas y tabulares para dinero y progreso.",
+      "Estados siempre con texto e icono, nunca solo color.",
+      "Sin sombras difusas ni degradados decorativos: bordes de 1,5 px y juntas.",
+      "Movimiento corto y mecánico: la cascada entera se asienta en menos de 300 ms."
+    ],
+    "rules": [
+      {
+        "name": "The Una Tinta Rule",
+        "body": "El amarillo de panel marca solo lo que pide atención ahora: el objetivo, su sección, la acción principal y lo aplazado (MÁS TARDE). Fuera de eso, el amarillo sobra.",
+        "section": "colors"
+      },
+      {
+        "name": "The Color Nunca Solo Rule",
+        "body": "Ningún estado depende del color. EN EL CARRO lleva ✓, NO HAY lleva el icono de prohibido, MÁS TARDE lleva texto; en la tira, hecha = tinta con ✓, actual = amarillo, pendiente = solo contorno. El alto contraste lo prueba: sin color, todo se sigue distinguiendo.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinta Según Superficie Rule",
+        "body": "Cada color de estado tiene dos versiones: la viva para el panel oscuro y la de tinta para el vestíbulo claro. No se cruzan.",
+        "section": "colors"
+      },
+      {
+        "name": "The Cifra Arriba Rule",
+        "body": "No hay antetítulos ni kickers. El texto subordinado va debajo de su cifra o figura: «0 de 18» sobre «Lista de ejemplo», «0,00 €» sobre «en el carro». Encima del nombre del objetivo no hay ninguna etiqueta.",
+        "section": "typography"
+      },
+      {
+        "name": "The Cifras Tabulares Rule",
+        "body": "Todo número que cambia (total, precio, progreso, código de sección) usa cifras tabulares, para que nada baile al pasar de 9,99 € a 10,00 €. El dinero se guarda en céntimos enteros y se formatea con `Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Paleta Fija Rule",
+        "body": "El panel siempre tiene 2 filas y paletas de 58 px de alto; las columnas van por escalones de 8, 10, 12 y 14 y el nombre se corta por el espacio que equilibra las dos filas («PLÁTANOS / DE CANARIAS»). Un producto nuevo cambia letras, no el tamaño de la rejilla.",
+        "section": "typography"
+      },
+      {
+        "name": "The Nada Salta Rule",
+        "body": "Cada zona tiene su altura reservada: la cola guarda sus 3 filas aunque esté vacía, el hueco de deshacer existe aunque no haya aviso, el botón fijo de deshacer se oculta solo con `visibility` y la línea de sección tiene alto fijo. Ningún cambio de estado mueve un control bajo el dedo.",
+        "section": "layout"
+      },
+      {
+        "name": "The Pulgar Abajo Rule",
+        "body": "La acción principal vive en el borde inferior, a todo el ancho, y siempre a la vista.",
+        "section": "layout"
+      },
+      {
+        "name": "The Sin Sombra Rule",
+        "body": "Si algo necesita separarse, lleva borde o junta; si necesita destacar, va en el panel o en amarillo. Nunca una sombra difusa, nunca un degradado decorativo. Ni siquiera el aviso flotante de deshacer: lo separa su borde.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** mantener un único panel oscuro por pantalla y dejar el resto en vestíbulo claro.",
+      "**Do** escribir el texto subordinado debajo de su cifra o figura («0 de 18» sobre «Lista de ejemplo»).",
+      "**Do** dar a cada estado texto e icono (EN EL CARRO, NO HAY, MÁS TARDE) y comprobarlo en alto contraste.",
+      "**Do** usar objetivos táctiles de 56 px o más; la acción principal mide 68 px, a todo el ancho y en amarillo de panel.",
+      "**Do** mantener «Saltar» y «No hay» separados, con «Deshacer» entre ellos, y ocultarlo solo con `visibility` mientras se ve la fila de deshacer.",
+      "**Do** reservar la altura de cada zona (3 filas de cola de 57,5 px, 57 px de hueco de deshacer) para que nada salte.",
+      "**Do** usar `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` y `--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)`; presión a escala 0,97 en 120 ms.",
+      "**Do** sustituir rotaciones y desplazamientos por fundidos con `prefers-reduced-motion`.",
+      "**Do** usar cifras tabulares y céntimos enteros formateados con `Intl` es-ES para todo importe.",
+      "**Do** etiquetar los datos de demostración como «Lista de ejemplo»; son sintéticos.",
+      "**Do** tratar el logo y los iconos PWA actuales como provisionales."
+    ],
+    "donts": [
+      "**Don't** poner antetítulos, kickers ni etiquetas encima del nombre del objetivo o de una cifra.",
+      "**Don't** usar sombras difusas ni degradados decorativos; separa con bordes de 1,5 px y juntas.",
+      "**Don't** usar el amarillo para nada que no sea el objetivo actual, su sección, la acción principal o el estado MÁS TARDE.",
+      "**Don't** distinguir estados solo por color.",
+      "**Don't** cambiar el tamaño de las paletas entre productos ni pasar de 2 filas.",
+      "**Don't** alargar el movimiento: la cascada completa cabe en 300 ms y ninguna interacción muestra spinners.",
+      "**Don't** usar la versión viva de verde o rojo como texto sobre el vestíbulo; para eso están `cart-ink` y `missing-ink`.",
+      "**Don't** volver a la lista blanca con casillas y acento verde, ni al «modo foco» oscuro con neón."
+    ]
+  }
+}

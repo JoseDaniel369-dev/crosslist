@@ -12,10 +12,11 @@ export const router = createBrowserRouter([
     element: <AppShell />,
     children: [
       { index: true, element: <ListScreen /> },
-      { path: 'comprar', element: <ShopScreen /> },
       { path: 'tiendas', element: <StoresScreen /> },
       { path: 'ajustes', element: <SettingsScreen /> },
     ],
   },
+  // El Modo Objetivo va a pantalla completa: sin la barra de navegación, la zona del pulgar es suya.
+  { path: '/comprar', element: <ShopScreen /> },
   { path: '/unirse/:code', element: <JoinScreen /> },
 ])

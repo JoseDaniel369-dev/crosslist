@@ -1,21 +1,22 @@
 /**
  * Secciones del supermercado en el orden de recorrido por defecto
- * (súper típico en España). Cada tienda puede reordenarlas.
- * Los congelados van casi al final para que no se descongelen en el carro.
+ * (súper típico en España: Mercadona, Lidl/Aldi, Carrefour/Alcampo/Eroski).
+ * Cada tienda puede reordenarlas. Los congelados van casi al final para que
+ * no se descongelen en el carro. `short` es la etiqueta corta del panel.
  */
 export const SECTIONS = [
-  { id: 'frutas-verduras', name: 'Frutas y verduras', emoji: '🥬' },
-  { id: 'panaderia', name: 'Panadería', emoji: '🥖' },
-  { id: 'carne-pescado', name: 'Carne, charcutería y pescado', emoji: '🥩' },
-  { id: 'lacteos-huevos', name: 'Lácteos y huevos', emoji: '🥛' },
-  { id: 'despensa', name: 'Despensa', emoji: '🥫' },
-  { id: 'desayuno-dulces', name: 'Desayuno y dulces', emoji: '🍪' },
-  { id: 'bebidas', name: 'Bebidas', emoji: '🧃' },
-  { id: 'limpieza', name: 'Limpieza', emoji: '🧽' },
-  { id: 'higiene', name: 'Higiene y cuidado personal', emoji: '🧴' },
-  { id: 'mascotas-bebe', name: 'Mascotas y bebé', emoji: '🐾' },
-  { id: 'congelados', name: 'Congelados', emoji: '🧊' },
-  { id: 'otros', name: 'Otros', emoji: '🛒' },
+  { id: 'frutas-verduras', name: 'Frutas y verduras', short: 'Frutas' },
+  { id: 'panaderia', name: 'Panadería', short: 'Panadería' },
+  { id: 'carne-pescado', name: 'Carne, charcutería y pescado', short: 'Carne' },
+  { id: 'lacteos-huevos', name: 'Lácteos y huevos', short: 'Lácteos' },
+  { id: 'despensa', name: 'Despensa', short: 'Despensa' },
+  { id: 'desayuno-dulces', name: 'Desayuno y dulces', short: 'Desayuno' },
+  { id: 'bebidas', name: 'Bebidas', short: 'Bebidas' },
+  { id: 'limpieza', name: 'Limpieza', short: 'Limpieza' },
+  { id: 'higiene', name: 'Higiene y cuidado personal', short: 'Higiene' },
+  { id: 'mascotas-bebe', name: 'Mascotas y bebé', short: 'Mascotas' },
+  { id: 'congelados', name: 'Congelados', short: 'Congelados' },
+  { id: 'otros', name: 'Otros', short: 'Otros' },
 ] as const
 
 export type Section = (typeof SECTIONS)[number]

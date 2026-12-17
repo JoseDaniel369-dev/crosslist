@@ -3,8 +3,8 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Paleta provisional: se definirá en la fase de diseño.
-const THEME_COLOR = '#ffffff'
+// Color del vestíbulo (tema claro): barra de estado y splash de la PWA instalada.
+const THEME_COLOR = '#eef0ec'
 
 export default defineConfig({
   plugins: [

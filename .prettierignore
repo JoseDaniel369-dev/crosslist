@@ -6,3 +6,8 @@ test-results
 .emulator-data
 package-lock.json
 public
+
+# Lo genera impeccable (documenter) y lo lee su CLI: no se reformatea
+DESIGN.md
+PRODUCT.md
+.impeccable/

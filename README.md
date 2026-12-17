@@ -23,8 +23,8 @@ Apuntar la lista en un mensaje obliga a releerla entera cada vez que coges algo.
 
 ### 🎯 Modo Objetivo (el núcleo)
 
-- **F1** Tarjeta grande con el objetivo actual: nombre, cantidad, nota, sección e icono.
-- **F1** **"Al carro"** con un botón gigante o deslizando: se tacha, vuela al carrito y entra el siguiente.
+- **F1** Un **panel de salidas** fija el objetivo actual: nombre en paletas, cantidad, nota, sección y precio.
+- **F1** **"Al carro"** con un botón gigante o deslizando: las paletas giran hacia el siguiente y puedes deshacer al momento.
 - **F1** Debajo se ven "Siguiente: X" y la cola de próximos productos.
 - **F1** **"Lo tengo delante"**: coge cualquier producto de la cola sin romper el orden.
 - **F1** Saltar, No hay y **Deshacer siempre**.
@@ -40,7 +40,7 @@ Apuntar la lista en un mensaje obliga a releerla entera cada vez que coges algo.
 
 ### 📊 Progreso
 
-- **F1** Anillo de progreso ("7 de 18"), progreso por sección y **mapa de secciones** del recorrido.
+- **F1** Progreso ("7 de 18"), progreso por sección y **mapa de secciones** del recorrido.
 - **F2** Cronómetro, tiempo restante estimado, pendientes en el icono de la app y resumen al terminar.
 
 ### 🏆 Gamificación (elegante y desactivable con el Modo zen)
@@ -147,7 +147,8 @@ docs/PLAN.md   plan del producto y decisiones
 
 - [x] Investigación de mercado y plan
 - [x] Andamiaje: PWA, Firebase con emuladores, reglas de seguridad y tests
-- [ ] **F1**: dirección de diseño → dominio → hogar → lista → Modo Objetivo → tienda → pulido → despliegue
+- [x] Dirección de diseño "Panel de salidas" ([DESIGN.md](DESIGN.md)) y Modo Objetivo con la lista de ejemplo
+- [ ] **F1**: dominio → hogar → lista → Modo Objetivo conectado → tienda → pulido → despliegue
 - [ ] **F2**: gamificación completa, presupuesto, varias tiendas con aprendizaje, presencia en vivo, historial
 
 ## Licencia

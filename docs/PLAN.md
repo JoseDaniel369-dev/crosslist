@@ -31,19 +31,19 @@ El **modo guiado con precio, progreso y gamificación, gratis, en español y par
 
 ### 2.1 Modo Objetivo (el núcleo)
 
-| Fase | Funcionalidad                                                                                                                                       |
-| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F1   | **Tarjeta del objetivo actual**: nombre grande, cantidad, nota, sección e icono del producto                                                        |
-| F1   | **"Al carro"**: botón gigante en la zona del pulgar o deslizar a la derecha. El producto se tacha, "vuela" al carrito y entra el siguiente objetivo |
-| F1   | Debajo, **"Siguiente: X"** y una **cola** visible con los 3–5 próximos                                                                              |
-| F1   | **"Lo tengo delante"**: tocar cualquier producto de la cola (o buscarlo) para meterlo al carro aunque no sea el objetivo, sin romper el orden       |
-| F1   | **Saltar** (lo pasa al final) · **No hay** (queda para la próxima compra) · **Deshacer** siempre disponible                                         |
-| F1   | Aviso al cambiar de sección: "Ahora: Congelados · 3 productos"                                                                                      |
-| F1   | **Vista Lista** alternativa: todo según el recorrido, tocar = tachado en su sitio (sin saltos bajo el dedo)                                         |
-| F1   | Añadir sobre la marcha ("¡se me olvidaba!"): entra en su sitio de la cola                                                                           |
-| F1   | **Voz** opcional ("Ve a por: leche, 2 unidades"), **vibración** en Android y **pantalla siempre encendida**                                         |
-| F2   | **Cantidades parciales**: si necesitas 6 y solo hay 4, metes 4 al carro y quedan 2 pendientes                                                       |
-| F2   | **Modo zurdo/diestro**: los botones se colocan del lado del pulgar                                                                                  |
+| Fase | Funcionalidad                                                                                                                                          |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F1   | **Panel del objetivo** (un panel de salidas): nombre en paletas, cantidad, nota, sección con su código y precio                                        |
+| F1   | **"Al carro"**: botón gigante en la zona del pulgar o deslizar a la derecha. Las paletas giran hacia el siguiente objetivo y sale el aviso de deshacer |
+| F1   | Debajo, **"Siguiente: X"** y una **cola** visible con los 3–5 próximos                                                                                 |
+| F1   | **"Lo tengo delante"**: tocar cualquier producto de la cola (o buscarlo) para meterlo al carro aunque no sea el objetivo, sin romper el orden          |
+| F1   | **Saltar** (lo pasa al final) · **No hay** (queda para la próxima compra) · **Deshacer** siempre disponible                                            |
+| F1   | Aviso al cambiar de sección: "Ahora: Congelados · 3 productos"                                                                                         |
+| F1   | **Vista Lista** alternativa: todo según el recorrido, tocar = tachado en su sitio (sin saltos bajo el dedo)                                            |
+| F1   | Añadir sobre la marcha ("¡se me olvidaba!"): entra en su sitio de la cola                                                                              |
+| F1   | **Voz** opcional ("Ve a por: leche, 2 unidades"), **vibración** en Android y **pantalla siempre encendida**                                            |
+| F2   | **Cantidades parciales**: si necesitas 6 y solo hay 4, metes 4 al carro y quedan 2 pendientes                                                          |
+| F2   | **Modo zurdo/diestro**: los botones se colocan del lado del pulgar                                                                                     |
 
 ### 2.2 Precio y total
 
@@ -60,7 +60,7 @@ El **modo guiado con precio, progreso y gamificación, gratis, en español y par
 
 | Fase | Funcionalidad                                                                              |
 | ---- | ------------------------------------------------------------------------------------------ |
-| F1   | **Anillo de progreso** "7 de 18" con porcentaje, también por sección                       |
+| F1   | **Progreso** "7 de 18" en la cabecera y por sección ("Lácteos y huevos · 1 de 4")          |
 | F1   | **Mapa de secciones**: una tira con las secciones del recorrido que se van completando (✓) |
 | F2   | **Cronómetro** de la compra y **tiempo restante** estimado según tu ritmo                  |
 | F2   | **Número de pendientes en el icono de la app** (Badging API)                               |
@@ -147,7 +147,13 @@ Escáner de código de barras, detección del súper por ubicación, dictado por
   - **Hosting**.
   - Se descartó Supabase porque su plan gratuito pausa el proyecto tras 7 días sin uso y no trae modo offline.
 - **Estado y estilos:** Zustand para la sesión de compra (objetivo, cola, deshacer, precio), Tailwind CSS v4, React Router y Sonner para los toasts de deshacer.
-- **Movimiento:** CSS y la librería que se elija en la dirección de diseño, siguiendo las skills `animate` y `gestures`.
+- **Movimiento:** CSS, sin librería: giro de paletas en cascada (< 300 ms), cifras que ruedan y pulsación a 0,97, con las curvas de la skill `animate`. Los gestos (deslizar "Al carro") seguirán la skill `gestures`.
+- **Dirección de diseño: "Panel de salidas"** (elegida por el usuario el 17/12/2026).
+  - Vestíbulo claro y un único panel negro de paletas que fija el objetivo, con tinta amarilla para el objetivo y "Al carro".
+  - Tipografía: Sofia Sans y Sofia Sans Extra Condensed, auto-alojadas.
+  - Temas claro, oscuro y alto contraste.
+  - El sistema está en `DESIGN.md`; el contrato de la pantalla, en `.impeccable/surfaces/`.
+  - Por coherencia con el panel, el objetivo no lleva icono de producto y el progreso no usa anillo.
 - **APIs del navegador**, siempre comprobando antes si el dispositivo las admite:
   - Screen Wake Lock (pantalla encendida);
   - `speechSynthesis` con voz es-ES;
@@ -201,8 +207,8 @@ Escáner de código de barras, detección del súper por ubicación, dictado por
 
 ## 6. Orden de construcción de la F1
 
-1. **Dirección de diseño** con `impeccable` y `ui-ux-pro-max`: personalidad, paleta (claro, oscuro y alto contraste), tipografía, tokens, componentes base y boceto del Modo Objetivo.
-2. **Dominio**: `normalize`, `parseList`, `categorize` (con el diccionario), `ordering`, `queue`, `pricing` y `progress`, todos con tests.
+1. ✅ **Dirección de diseño** con `impeccable` y `ui-ux-pro-max`: "Panel de salidas", con tokens en `src/index.css`, el sistema en `DESIGN.md` y la pantalla del Modo Objetivo construida con la lista de ejemplo.
+2. **Dominio**: `normalize`, `parseList`, `categorize` (con el diccionario), `ordering`, `queue`, `pricing` y `progress`, todos con tests. Ya hechos: `ordering`, `queue`, `pricing` y `progress`.
 3. **Hogar**:
    - auth anónima;
    - crear hogar;
@@ -215,7 +221,7 @@ Escáner de código de barras, detección del súper por ubicación, dictado por
    - editar cantidad y nota;
    - agrupar por secciones;
    - compartir como texto.
-5. **Modo Objetivo**:
+5. **Modo Objetivo** (ya hecho con la lista de ejemplo: panel y cola, "Al carro", precio y total, progreso y mapa de secciones, deshacer, saltar y no hay; falta conectarlo al hogar):
    - tarjeta del objetivo y cola;
    - "Al carro" con botón y gesto;
    - precio con total en vivo;

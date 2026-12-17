@@ -21,7 +21,7 @@ export function AppShell() {
 
       <nav
         aria-label="Principal"
-        className="sticky bottom-0 grid grid-cols-4 border-t bg-white pb-[env(safe-area-inset-bottom)]"
+        className="sticky bottom-0 grid grid-cols-4 border-t border-rule bg-concourse pb-[env(safe-area-inset-bottom)]"
       >
         {NAV.map(({ to, label, end }) => (
           <NavLink
@@ -29,7 +29,7 @@ export function AppShell() {
             to={to}
             end={end}
             className={({ isActive }) =>
-              `py-3 text-center text-sm ${isActive ? 'font-semibold' : 'text-neutral-500'}`
+              `py-4 text-center text-sm ${isActive ? 'font-extrabold' : 'font-semibold text-ink-2'}`
             }
           >
             {label}

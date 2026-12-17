@@ -34,6 +34,8 @@ export interface Item {
   note: string | null
   sectionId: SectionId
   status: ItemStatus
+  /** Precio unitario en céntimos apuntado al meterlo en el carro (el total de línea = precio × cantidad). */
+  priceCents: number | null
   addedBy: string
   addedAt: number
   checkedAt: number | null
