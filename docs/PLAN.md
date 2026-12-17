@@ -1,208 +1,240 @@
-# CrossList: asistente de la compra en vivo
+# CrossList: plan del producto
 
-## Contexto
+> Fuente de verdad de **qué** se construye y **por qué**. Funcionalidades aprobadas el 17/12/2026.
+> Leyenda: **F1** primera versión usable en el súper · **F2** segunda versión.
+
+## 1. Contexto
 
 **Problema:** la lista de la compra va en un mensaje. Si es larga, hay que releerla entera cada vez que se coge algo.
-**Objetivo:** una app 100 % gratuita, para Android e iPhone, que acompañe la compra en vivo:
 
-- Tocas un producto y queda tachado.
-- Un **modo guiado** te dice "ve a por X". Cuando lo metes en el carro pasa al siguiente, en el orden del recorrido del súper.
-- La lista se comparte en tiempo real con otra persona del hogar.
+**Solución:** una PWA gratuita para Android e iPhone que **fija un objetivo** ("Ve a por: Leche"). Lo metes en el carro, se tacha con una animación y aparece el siguiente, en el orden del recorrido del súper. La lista se comparte en tiempo real con el hogar y funciona sin cobertura.
 
-### Investigación del mercado (diciembre de 2026)
+**Principios:**
 
-| App                                                  | ¿Qué cubre?                                                     | Precio                    | ¿Le falta algo?                                  |
-| ---------------------------------------------------- | --------------------------------------------------------------- | ------------------------- | ------------------------------------------------ |
-| Bring!, Listonic, OurGroceries, AnyList, Google Keep | Lista, tachar, categorías u orden por pasillo, compartir        | Gratis (premium opcional) | No tienen un modo guiado de un producto cada vez |
-| Easy Shopping List, Grocery – Smart Shopping List    | Aprenden el orden en que tachas                                 | Freemium                  | Solo iOS y sin modo guiado                       |
-| Cart Companion                                       | Orden de recorrido óptimo por tienda                            | Gratis                    | Solo iPad, nicho                                 |
-| **Olivius**                                          | Modo compra que **enseña el producto actual** (lo más parecido) | Freemium (6,99 $)         | Solo iPhone, en inglés                           |
-| Speaking Lists                                       | Tacha o salta productos por voz                                 | 1,99 $                    | Solo iPad, de pago                               |
+- **Reactiva**: todo responde al instante y sin esperar a la red.
+- **Muy estética**: animaciones físicas, tipografía cuidada, diseño propio.
+- **Para una mano**: se usa empujando el carro.
+- **Divertida sin ser infantil.**
 
-**Decisión (tomada por el usuario):** crear la app propia. Se toman como referencia:
+### Mercado (investigado en diciembre de 2026)
 
-- Bring!: lista por secciones y compartida.
-- Olivius: el producto actual siempre visible y a prueba de toques accidentales.
-- Easy Shopping List: aprende el recorrido de cada tienda.
+| App                                               | ¿Qué cubre?                                                    | ¿Le falta algo?                               |
+| ------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
+| Bring!, Listonic, OurGroceries, AnyList           | Lista compartida, tachar, orden por pasillo (gratis o premium) | No tienen modo guiado de un producto cada vez |
+| Easy Shopping List, Grocery – Smart Shopping List | Aprenden el orden en que tachas                                | Solo iOS y sin modo guiado                    |
+| Olivius                                           | Modo compra que enseña el producto actual (lo más parecido)    | Solo iPhone, en inglés, freemium              |
+| Speaking Lists                                    | Tachar o saltar por voz                                        | Solo iPad, de pago                            |
 
-## Decisiones técnicas
+El **modo guiado con precio, progreso y gamificación, gratis, en español y para Android e iPhone** no existe. Es el hueco que cubre CrossList.
 
-- **PWA** (web instalable) con **Vite + React + TypeScript**. Un solo código para Android e iPhone. Coste 0 € (no hay que pagar tienda de apps) y las actualizaciones son instantáneas.
-- **Firebase (plan gratuito Spark)** para la sincronización en tiempo real:
-  - **Firestore** con `persistentLocalCache` y `persistentMultipleTabManager`. Trae el modo sin conexión de serie: en el súper sin cobertura se sigue tachando y se sincroniza al volver la señal.
-  - Se elige en vez de Supabase porque el plan gratuito de Supabase **pausa el proyecto tras 7 días sin uso** y no trae modo sin conexión.
-  - **Auth anónima** automática: no hay pantalla de inicio de sesión. Opcionalmente se puede vincular una cuenta de Google para no perder el acceso.
-  - **Firebase Hosting** (gratis y con HTTPS, que la PWA necesita). Además sirve en el mismo dominio que `authDomain`, lo que evita problemas de inicio de sesión en iOS.
-- Otras piezas:
-  - **Zustand** para el estado de la sesión de compra (modo, saltados, pila de deshacer).
-  - **React Router** para la navegación.
-  - **Tailwind CSS v4** para los estilos.
-  - **@dnd-kit/sortable** para reordenar secciones.
-  - **vite-plugin-pwa** (Workbox) para el manifest, el service worker y las actualizaciones automáticas.
-- APIs del navegador, todas detectando antes si el dispositivo las admite:
-  - Screen Wake Lock, para que no se apague la pantalla.
-  - `speechSynthesis` con voz es-ES, para decir "Ve a por…".
-  - `navigator.vibrate`, solo en Android.
-  - Web Share y Clipboard, para compartir la lista y pegarla desde WhatsApp.
-- Tests:
-  - **Vitest** para la lógica.
-  - **@firebase/rules-unit-testing** con el emulador para las reglas de seguridad. Java 25 ya está instalado.
-  - **Playwright** para las pruebas E2E en tamaño móvil.
-- Entorno comprobado: Node 24, npm 11, Java 25 y git ya están instalados. firebase-tools no lo está: se añade como devDependency y se usa con `npx`.
+## 2. Funcionalidades
 
-## Experiencia de usuario
+### 2.1 Modo Objetivo (el núcleo)
 
-**1. Primera apertura**
+| Fase | Funcionalidad                                                                                                                                       |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1   | **Tarjeta del objetivo actual**: nombre grande, cantidad, nota, sección e icono del producto                                                        |
+| F1   | **"Al carro"**: botón gigante en la zona del pulgar o deslizar a la derecha. El producto se tacha, "vuela" al carrito y entra el siguiente objetivo |
+| F1   | Debajo, **"Siguiente: X"** y una **cola** visible con los 3–5 próximos                                                                              |
+| F1   | **"Lo tengo delante"**: tocar cualquier producto de la cola (o buscarlo) para meterlo al carro aunque no sea el objetivo, sin romper el orden       |
+| F1   | **Saltar** (lo pasa al final) · **No hay** (queda para la próxima compra) · **Deshacer** siempre disponible                                         |
+| F1   | Aviso al cambiar de sección: "Ahora: Congelados · 3 productos"                                                                                      |
+| F1   | **Vista Lista** alternativa: todo según el recorrido, tocar = tachado en su sitio (sin saltos bajo el dedo)                                         |
+| F1   | Añadir sobre la marcha ("¡se me olvidaba!"): entra en su sitio de la cola                                                                           |
+| F1   | **Voz** opcional ("Ve a por: leche, 2 unidades"), **vibración** en Android y **pantalla siempre encendida**                                         |
+| F2   | **Cantidades parciales**: si necesitas 6 y solo hay 4, metes 4 al carro y quedan 2 pendientes                                                       |
+| F2   | **Modo zurdo/diestro**: los botones se colocan del lado del pulgar                                                                                  |
 
-- Se inicia una sesión anónima y se crea "Mi hogar".
-- "Invitar" genera el enlace `…/unirse/<código>` para enviarlo por WhatsApp.
-- Quien lo abre entra en el mismo hogar.
-- Si alguien pierde el acceso (borra datos o cambia de móvil), vuelve a abrir el enlace.
+### 2.2 Precio y total
 
-**2. Lista (planificar)**
+| Fase | Funcionalidad                                                                                                      |
+| ---- | ------------------------------------------------------------------------------------------------------------------ |
+| F1   | Al meter un producto al carro, **teclado numérico grande** para su precio (opcional; se puede saltar o desactivar) |
+| F1   | **Total acumulado en vivo** en el carrito, con un contador animado, visible durante toda la compra                 |
+| F1   | **Precio × cantidad** automático (2 × 1,15 € = 2,30 €) y **último precio sugerido** a un toque                     |
+| F2   | Aviso de **subidas y bajadas**: "+0,10 € desde la última vez"                                                      |
+| F2   | **Presupuesto** opcional: una barra que se llena, con aviso al 80 % y al 100 %                                     |
+| F2   | **Estimaciones**: "Lista estimada: ~47 €" antes de ir y "Te faltan ~12 €" durante la compra                        |
 
-- Barra para añadir con autocompletado a partir de los productos del hogar y del diccionario.
-- Botón **"Pegar lista"**: convierte un mensaje de WhatsApp en productos.
-  - Separa por líneas o comas.
-  - Quita viñetas, números y checkboxes.
-  - Detecta cantidades: "2 leches", "leche x2", "1kg patatas", "media docena de huevos".
-  - Junta duplicados.
-  - Enseña una vista previa antes de importar.
-- Cada producto se asigna solo a su sección: Frutas y verduras, Panadería, Carne/Pescado, Lácteos, Despensa, Bebidas, Limpieza, Congelados…
-- Si el usuario cambia la sección de un producto, se recuerda para todo el hogar.
-- Se puede compartir la lista como texto.
+### 2.3 Progreso
 
-**3. Modo compra** (con interruptor entre _Guiado_ y _Lista_)
+| Fase | Funcionalidad                                                                              |
+| ---- | ------------------------------------------------------------------------------------------ |
+| F1   | **Anillo de progreso** "7 de 18" con porcentaje, también por sección                       |
+| F1   | **Mapa de secciones**: una tira con las secciones del recorrido que se van completando (✓) |
+| F2   | **Cronómetro** de la compra y **tiempo restante** estimado según tu ritmo                  |
+| F2   | **Número de pendientes en el icono de la app** (Badging API)                               |
+| F2   | **Resumen al terminar**: tiempo, productos, total y lo que no había                        |
 
-- **Guiado:**
-  - Tarjeta grande con el producto actual, la cantidad, una nota y la sección.
-  - Botón enorme abajo, en la zona del pulgar: **"✓ En el carro"**. También se puede deslizar a la derecha.
-  - Botones secundarios:
-    - **Saltar**: lo pasa al final de la cola.
-    - **No hay**: lo marca como `missing` y se queda en la lista para la próxima compra.
-  - Debajo: "Después: Huevos" y la barra de progreso "7 de 18".
-  - Al cambiar de sección aparece un aviso: "Pasa a Congelados (3)".
-  - Voz opcional: "Ve a por: leche, 2 unidades".
-- **Lista:**
-  - Todo ordenado según el recorrido.
-  - Al tocar, el producto queda tachado y atenuado **en su sitio**, sin saltos bajo el dedo.
-  - En ajustes se puede elegir mover los tachados al final.
-- **Comunes a los dos modos:**
-  - Aviso para **deshacer** (5 s) tras cada acción.
-  - Pantalla siempre encendida.
-  - Indicador "Sin conexión · se sincronizará".
-  - Se pueden añadir productos sobre la marcha.
-  - **Comprar en equipo:** si tu pareja tacha algo, desaparece de tu cola guiada al momento.
-- **Terminar compra:**
-  - Los productos del carro se archivan. Los "No hay" y los pendientes siguen en la lista.
-  - Se guarda el recorrido de la compra para que la app aprenda.
+### 2.4 Gamificación (elegante, nada infantil; se apaga con el **Modo zen**)
 
-**4. Tiendas y ajustes**
+| Fase | Funcionalidad                                                                                                                                          |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F1   | **Micro-celebraciones**: un tachado que da gusto, sonido opcional, aviso de "¡Sección completada!" y confeti discreto al terminar la lista             |
+| F2   | **Puntuación de cada compra** (0–100): sin olvidos · ruta limpia (sin volver a secciones ya pasadas) · tiempo frente a tu media · presupuesto cumplido |
+| F2   | **Récords** (la compra más rápida, la mejor puntuación) y **rachas** de semanas seguidas con "compra perfecta"                                         |
+| F2   | **Logros**: Primera compra, Sin olvidos ×5, Ruta perfecta, Presupuesto cumplido, Congelados al final, 100 tachados, Compra en equipo…                  |
+| F2   | **Marcador amistoso** en las compras en equipo (opcional)                                                                                              |
+| F2   | **Modo zen**: desactiva puntuación, logros, sonidos y confeti                                                                                          |
 
-- Varias tiendas, cada una con su orden de secciones (se reordena arrastrando).
-- Ajustes: voz, vibración, tema claro/oscuro, vincular Google, exportar una copia en JSON.
+### 2.5 Planificar la lista
 
-## Modelo de datos (Firestore)
+| Fase | Funcionalidad                                                                                                                                    |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| F1   | **Añadir rápido** con autocompletado: tu historial + diccionario de ~400 productos con icono                                                     |
+| F1   | **Pegar desde WhatsApp o notas**: detecta productos y cantidades ("2 leches", "1kg patatas"), quita viñetas y junta duplicados, con vista previa |
+| F1   | **Clasificación automática por secciones**; si corriges una, se recuerda para todo el hogar                                                      |
+| F1   | **Cantidad y nota** por producto ("la marca verde")                                                                                              |
+| F1   | **Compartir la lista como texto**                                                                                                                |
+| F2   | **"Lo de siempre"**: tus productos frecuentes a un toque                                                                                         |
+| F2   | **Plantillas** ("Barbacoa", "Desayuno semanal") que se añaden de golpe                                                                           |
+| F2   | **Compartir desde WhatsApp directamente a CrossList** (Web Share Target, solo en Android)                                                        |
 
-- `households/{hid}`: `{ name, members: uid[], createdAt }`
-- `invites/{code}`: `{ householdId, createdBy, createdAt }`. El código es aleatorio y largo (no se puede adivinar).
-- `households/{hid}/items/{id}`: `{ name, normName, qty, unit, note, sectionId, status: 'pending'|'cart'|'missing', addedBy, addedAt, checkedAt, checkedBy }`. Hay una única lista viva por hogar, como en Bring!.
-- `households/{hid}/stores/{id}`: `{ name, sectionOrder: string[] }`
-- `households/{hid}/products/{normName}`: memoria del hogar, `{ displayName, sectionId, timesBought, lastBoughtAt, rank: { [storeId]: number } }`
-- `households/{hid}/trips/{id}`: `{ storeId, startedAt, endedAt, sequence: normName[], missing: string[] }`
-- **Reglas** (`firestore.rules`):
-  - Solo los miembros (`request.auth.uid in members`) pueden leer y escribir el hogar y sus subcolecciones.
-  - Para unirse, el usuario actualiza `members` añadiendo **solo su uid**. La escritura incluye `joinCode`, y la regla comprueba con `get(invites/joinCode).data.householdId == hid`.
+### 2.6 Tiendas y recorrido
 
-## Lógica clave (en `src/domain/`, funciones puras y testeadas)
+| Fase | Funcionalidad                                                                                           |
+| ---- | ------------------------------------------------------------------------------------------------------- |
+| F1   | Una tienda con el **orden de secciones** editable arrastrando                                           |
+| F2   | **Varias tiendas**, cada una con su orden, y **aprendizaje del recorrido** según el orden en que tachas |
 
-- `normalize.ts`: pasa a minúsculas, quita tildes y cantidades y singulariza de forma básica ("tomates" → "tomate").
-- `parseList.ts`: convierte el texto pegado en `{ name, qty, unit }[]` con las reglas descritas en "Pegar lista".
-- `categorize.ts`: busca primero en la memoria del hogar, luego en el diccionario `data/products.es.json` (~400 productos con alias) por nombre exacto, después por la primera palabra que coincida y, si no encuentra nada, asigna "Otros".
-- `ordering.ts`:
-  - La clave de orden va de 0 a 1.
-  - Si el producto tiene `rank[storeId]` aprendido, se usa ese valor.
-  - Si no, se usa la media aprendida de su sección en esa tienda.
-  - Si tampoco la hay, se usa la posición de la sección en `sectionOrder`.
-  - Así el orden de las secciones también se adapta solo.
-- `learning.ts`:
-  - Al terminar la compra se calcula la posición normalizada de cada producto en `sequence` y se actualiza `rank = EMA(anterior, nueva, α = 0,4)`.
-  - Se ignoran las compras con menos de 3 productos y las de tachado en ráfaga (mediana entre toques < 3 s, señal de que se tachó todo en casa).
-- Orden por defecto de las secciones (súper típico en España): Frutas y verduras → Panadería → Carne/Charcutería/Pescado → Lácteos y huevos → Despensa → Desayuno y dulces → Bebidas → Limpieza → Higiene → Mascotas/Bebé → **Congelados al final** (para que no se descongelen) → Otros.
+### 2.7 Compartir en tiempo real (hogar)
 
-## Estructura del proyecto (`C:\Users\josed\Downloads\apps\crossList`)
+| Fase | Funcionalidad                                                                                                           |
+| ---- | ----------------------------------------------------------------------------------------------------------------------- |
+| F1   | **Hogar compartido** con un enlace de invitación por WhatsApp, sin registro                                             |
+| F1   | **Sincronización instantánea**: lo que tacha uno desaparece de la cola del otro                                         |
+| F1   | **Quién añadió y quién tachó** cada producto (color o inicial de cada miembro)                                          |
+| F2   | **Presencia en vivo**: "Ana está comprando · Lácteos · 5/12"                                                            |
+| F2   | **Encargos en directo**: si alguien está comprando y le añades algo, le aparece destacado en su cola ("Nuevo · de Ana") |
+| F2   | **Repartir la compra**: cada persona se queda con unas secciones y la cola se divide sola                               |
+| F2   | **Vincular una cuenta de Google** para no perder el acceso                                                              |
 
-```
-package.json, vite.config.ts, tsconfig.json, index.html, .env.example
-firebase.json, .firebaserc, firestore.rules, firestore.indexes.json
-public/icons/
-src/
-  main.tsx, App.tsx, routes.tsx
-  lib/        firebase.ts (init + caché offline), wakeLock.ts, speech.ts, haptics.ts
-  domain/     types.ts, normalize.ts, parseList.ts, categorize.ts, ordering.ts, learning.ts (+ *.test.ts)
-  data/       sections.ts, products.es.json
-  api/        household.ts, items.ts, stores.ts, products.ts, trips.ts (CRUD + hooks onSnapshot)
-  state/      shopSession.ts (Zustand)
-  screens/    Onboarding, Join, List, Shop (GuidedView, ChecklistView), Stores, Settings
-  components/ ItemRow, AddItemBar, PasteDialog, UndoToast, ProgressBar, SectionHeader, OfflineBadge
-tests/rules/firestore.rules.test.ts
-e2e/shopping.spec.ts, e2e/sync.spec.ts, e2e/offline.spec.ts
-```
+### 2.8 Historial y estadísticas
 
-Para el diseño visual, al implementar las pantallas se cargará el skill `frontend-design` o `impeccable`. Pautas:
+| Fase | Funcionalidad                                                                                 |
+| ---- | --------------------------------------------------------------------------------------------- |
+| F2   | **Historial de compras** (fecha, tienda, total, duración, productos) y **repetir una compra** |
+| F2   | **Estadísticas**: gasto por semana, mes y tienda; productos más comprados                     |
 
-- Textos grandes y alto contraste.
-- Objetivos táctiles de al menos 56 px.
-- Acción principal en la zona del pulgar.
-- Uso con una mano.
+### 2.9 Estética y reactividad (en todas las fases)
 
-## Fases
+| Fase | Funcionalidad                                                                                                                      |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| F1   | Diseño propio y cuidado, pensado para una mano: acción principal en la zona del pulgar y objetivos táctiles de 56 px o más         |
+| F1   | **Animaciones físicas** (muelles, gestos que siguen al dedo, transiciones interrumpibles); se respeta "reducir movimiento"         |
+| F1   | **Respuesta instantánea** (UI optimista): nada espera a la red                                                                     |
+| F1   | **Tema claro y oscuro** automático y **modo alto contraste** para la luz del súper                                                 |
+| F1   | **Instalable** en Android e iPhone (icono, pantalla de inicio, sin barra del navegador)                                            |
+| F1   | **Accesible** (lector de pantalla, contraste AA) y **onboarding de 3 pasos** con una lista de ejemplo para probar el Modo Objetivo |
 
-1. **MVP (usable en el súper):**
-   - Andamiaje Vite + PWA y Firebase con caché offline y auth anónima.
-   - Hogar con enlace de invitación y reglas de seguridad.
-   - Lista: añadir, autocompletar, pegar desde WhatsApp, editar y borrar.
-   - Categorización automática.
-   - Modo compra _Lista_ y _Guiado_ (con "Saltar", "No hay" y deshacer).
-   - Pantalla encendida y voz opcional.
-   - Una tienda por defecto con orden de secciones editable.
-   - Sincronización en tiempo real y despliegue en Firebase Hosting.
-2. **Inteligencia:**
-   - Varias tiendas con aprendizaje del recorrido (`learning.ts`).
-   - Resumen al terminar.
-   - Historial y frecuentes ("¿Lo de siempre?").
-   - Vibración y gestos de deslizar.
-   - Vincular cuenta de Google.
-3. **Extras:**
-   - Dictado por voz para añadir productos (SpeechRecognition, limitado en iOS).
-   - Repartirse la lista en equipo ("voy yo a por esto").
-   - Precios y presupuesto.
-   - Empaquetado con Capacitor si algún día se quiere en Play Store.
+### 2.10 Privacidad y datos
 
-## Requisitos por parte del usuario (5 minutos, antes del despliegue)
+| Fase | Funcionalidad                                                            |
+| ---- | ------------------------------------------------------------------------ |
+| F1   | Gratis, sin anuncios, sin cuenta obligatoria y código abierto (MIT)      |
+| F2   | **Copia de seguridad** (exportar e importar JSON) y **borrar mis datos** |
 
-1. Crear un proyecto en https://console.firebase.google.com (sin tarjeta, plan Spark).
-2. Activar Authentication con los proveedores _Anónimo_ y _Google_.
-3. Crear la base de datos Firestore en la región `europe-southwest1` (Madrid).
-4. Registrar una app web y pegar su config en `.env.local`. Mientras tanto se desarrolla con el **emulador**, así que no bloquea el trabajo.
-5. Ejecutar `! npx firebase login` para poder desplegar.
+### Fuera de alcance (decidido el 17/12/2026)
 
-## Verificación
+Escáner de código de barras, detección del súper por ubicación, dictado por voz, notificaciones push, comparador de precios entre tiendas, tarjeta para compartir el resumen, predicción de reposición, recetas y publicación en Play Store. No se proponen salvo que el usuario lo pida.
 
-1. `npm run test` (Vitest):
-   - `parseList` con mensajes reales de WhatsApp (viñetas, emojis, cantidades, duplicados).
-   - `categorize`.
-   - `ordering`: sin aprendizaje, con aprendizaje y con mezcla.
-   - `learning`: EMA y descarte de ráfagas.
-2. `npm run test:rules` (emulador):
-   - Alguien que no es miembro no puede leer ni escribir.
-   - Unirse con un código válido funciona; con uno inválido o añadiendo a otra persona falla.
-3. `npm run e2e` (Playwright, viewports iPhone 13 y Pixel 7, contra el emulador):
-   - Pegar lista → modo guiado → tachar 3, saltar 1, "No hay" 1, deshacer → terminar. Los "No hay" siguen en la lista.
-   - **Sincronización:** dos contextos del mismo hogar. Se tacha en A y en B sale tachado en menos de 2 s.
-   - **Sin conexión:** `context.setOffline(true)`, se tacha, se vuelve a conectar y se sincroniza.
-4. Lighthouse: la PWA es instalable y la app carga sin red tras la primera visita.
-5. **Prueba real:**
-   - `firebase deploy`.
-   - Instalar en Android (Chrome → Instalar app) y en iPhone (Safari → Compartir → Añadir a pantalla de inicio).
-   - Compra real con un móvil en modo avión un rato: la pantalla no se apaga, la voz suena y los dos móviles se sincronizan.
+## 3. Decisiones técnicas
+
+- **PWA** con Vite + React 19 + TypeScript. Un solo código para Android e iPhone, 0 € y actualizaciones instantáneas.
+- **Firebase (plan gratuito Spark):**
+  - **Firestore** con `persistentLocalCache`: funciona sin conexión y sincroniza en tiempo real.
+  - **Auth anónima**, con opción de vincular Google en F2.
+  - **Hosting**.
+  - Se descartó Supabase porque su plan gratuito pausa el proyecto tras 7 días sin uso y no trae modo offline.
+- **Estado y estilos:** Zustand para la sesión de compra (objetivo, cola, deshacer, precio), Tailwind CSS v4, React Router y Sonner para los toasts de deshacer.
+- **Movimiento:** CSS y la librería que se elija en la dirección de diseño, siguiendo las skills `animate` y `gestures`.
+- **APIs del navegador**, siempre comprobando antes si el dispositivo las admite:
+  - Screen Wake Lock (pantalla encendida);
+  - `speechSynthesis` con voz es-ES;
+  - `navigator.vibrate`, solo en Android;
+  - Web Share y Clipboard;
+  - Badging API (F2);
+  - Web Share Target (F2).
+- **Precios en céntimos** (enteros) para evitar errores de coma flotante. Se formatean con `Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })`.
+- **Tests:**
+  - Vitest para el dominio;
+  - `@firebase/rules-unit-testing` con el emulador para las reglas;
+  - Playwright en iPhone 13 y Pixel 7 para E2E.
+
+## 4. Modelo de datos (Firestore)
+
+| Ruta                                   | Campos                                                                                                                                                  | Fase |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| `households/{hid}`                     | `name, members: uid[], createdAt`                                                                                                                       | F1   |
+| `households/{hid}/members/{uid}`       | `displayName, color, joinedAt`                                                                                                                          | F1   |
+| `households/{hid}/items/{id}`          | `name, normName, qty, unit, note, sectionId, status ('pending'\|'cart'\|'missing'), priceCents, qtyInCart (F2), addedBy, addedAt, checkedBy, checkedAt` | F1   |
+| `households/{hid}/stores/{id}`         | `name, sectionOrder: string[]`                                                                                                                          | F1   |
+| `households/{hid}/products/{normName}` | `displayName, sectionId, icon, timesBought, lastBoughtAt, prices: { [storeId]: { lastCents, prevCents, at } }, rank: { [storeId]: number } (F2)`        | F1   |
+| `households/{hid}/trips/{id}`          | `storeId, startedAt, endedAt, participants[], sequence: { normName, at, by }[], missing[], totalCents, budgetCents (F2), score (F2), backtracks (F2)`   | F1   |
+| `households/{hid}/sessions/{uid}`      | Presencia en vivo: `storeId, currentSectionId, done, total, assignedSections[], updatedAt`                                                              | F2   |
+| `households/{hid}/templates/{id}`      | `name, items[]`                                                                                                                                         | F2   |
+| `households/{hid}/meta/gamification`   | `streak, records, unlocked: { [achievementId]: at }`                                                                                                    | F2   |
+| `invites/{code}`                       | `householdId, createdBy, createdAt`                                                                                                                     | F1   |
+
+**Reglas:**
+
+- Solo los miembros acceden al hogar y a sus subcolecciones.
+- Para unirse, el usuario solo puede añadir su propio uid y debe traer un `joinCode` que exista y apunte a ese hogar.
+- Ya está implementado en `firestore.rules`, con 11 tests.
+
+## 5. Lógica clave (`src/domain`, funciones puras con tests)
+
+| Módulo            | Qué hace                                                                                                                                          | Fase |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| `normalize.ts`    | Minúsculas, sin tildes ni cantidades, singular básico ("tomates" → "tomate")                                                                      | F1   |
+| `parseList.ts`    | Texto pegado → `{ name, qty, unit }[]`: viñetas, números, emojis, "2x", "x2", "1kg", "media docena", duplicados                                   | F1   |
+| `categorize.ts`   | Busca en la memoria del hogar, luego en `data/products.es.json` (nombre exacto y después primera palabra) y, si no hay nada, "Otros"              | F1   |
+| `ordering.ts`     | Clave de orden 0..1: el `rank` aprendido (F2) o, si no hay, la posición de la sección en el orden de la tienda                                    | F1   |
+| `queue.ts`        | Cola del Modo Objetivo: objetivo actual, siguientes, saltados al final, "lo tengo delante" y productos añadidos sobre la marcha                   | F1   |
+| `pricing.ts`      | Leer "1,15" como 115 céntimos, total de línea × cantidad, total del carro, último precio sugerido; subida o bajada en F2                          | F1   |
+| `progress.ts`     | Hechos y total, por sección, secciones completadas                                                                                                | F1   |
+| `learning.ts`     | Media móvil exponencial (EMA, α = 0,4) de la posición en el recorrido por tienda. Descarta compras de menos de 3 productos o de tachado en ráfaga | F2   |
+| `scoring.ts`      | Puntuación 0–100: olvidos 40, ruta limpia 25, tiempo 20, presupuesto 15 (si no hay presupuesto, su peso se reparte)                               | F2   |
+| `achievements.ts` | Reglas de logros, rachas y récords a partir de las compras                                                                                        | F2   |
+
+**Orden por defecto de las secciones:** Frutas y verduras → Panadería → Carne/Pescado → Lácteos y huevos → Despensa → Desayuno y dulces → Bebidas → Limpieza → Higiene → Mascotas/Bebé → **Congelados** → Otros.
+
+## 6. Orden de construcción de la F1
+
+1. **Dirección de diseño** con `impeccable` y `ui-ux-pro-max`: personalidad, paleta (claro, oscuro y alto contraste), tipografía, tokens, componentes base y boceto del Modo Objetivo.
+2. **Dominio**: `normalize`, `parseList`, `categorize` (con el diccionario), `ordering`, `queue`, `pricing` y `progress`, todos con tests.
+3. **Hogar**:
+   - auth anónima;
+   - crear hogar;
+   - invitar y unirse;
+   - miembros con color;
+   - hooks de `src/api`.
+4. **Lista**:
+   - añadir con autocompletado;
+   - pegar desde WhatsApp;
+   - editar cantidad y nota;
+   - agrupar por secciones;
+   - compartir como texto.
+5. **Modo Objetivo**:
+   - tarjeta del objetivo y cola;
+   - "Al carro" con botón y gesto;
+   - precio con total en vivo;
+   - progreso y mapa de secciones;
+   - celebraciones;
+   - deshacer, saltar y no hay;
+   - vista Lista;
+   - pantalla encendida, voz y vibración.
+6. **Tienda** con el orden de secciones editable arrastrando.
+7. **Pulido**: onboarding, temas, accesibilidad, PWA y auditorías (`better-interface`, `web-design-guidelines`, `fix-layout-shift`).
+8. **Proyecto real de Firebase**, despliegue en Hosting y prueba en móviles reales.
+
+## 7. Verificación
+
+- `npm run test`: dominio, con casos reales de mensajes de WhatsApp, precios y colas.
+- `npm run test:rules`: reglas de seguridad contra el emulador.
+- `npm run e2e`: Playwright en iPhone 13 y Pixel 7, con tres flujos:
+  - pegar lista → Modo Objetivo → al carro con precio, saltar, no hay, deshacer → terminar;
+  - sincronización entre dos contextos del mismo hogar;
+  - funcionamiento sin conexión.
+- Revisión visual de cada pantalla con `playwright-cli` (capturas en tamaño móvil) y auditorías de diseño y accesibilidad.
+- Prueba real: instalar en Android e iPhone y hacer una compra con un rato en modo avión.
