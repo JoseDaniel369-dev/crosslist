@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=390" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400;600;800&family=Sofia+Sans+Extra+Condensed:wght@800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 390px;
+        height: 844px;
+        overflow: hidden;
+      }
+      body {
+        background: #eef0ec;
+        color: #16181b;
+        font-family: 'Sofia Sans', system-ui, sans-serif;
+        font-feature-settings: 'tnum';
+        display: flex;
+        flex-direction: column;
+        padding: 52px 16px 30px;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+      }
+      .store {
+        font-size: 13px;
+        font-weight: 600;
+        color: #5b6067;
+        letter-spacing: 0.02em;
+      }
+      .count {
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .total {
+        text-align: right;
+      }
+      .total b {
+        display: block;
+        font-family: 'Sofia Sans Extra Condensed';
+        font-size: 34px;
+        line-height: 1;
+        letter-spacing: 0.01em;
+      }
+      .total span {
+        font-size: 12px;
+        color: #5b6067;
+        font-weight: 600;
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        gap: 4px;
+        margin: 14px 0 6px;
+      }
+      .cell {
+        height: 22px;
+        border-radius: 4px;
+        border: 1.5px solid #c9ccc6;
+      }
+      .cell.done {
+        background: #16181b;
+        border-color: #16181b;
+      }
+      .cell.now {
+        background: #ffc21a;
+        border-color: #ffc21a;
+      }
+      .stripLabel {
+        font-size: 12px;
+        font-weight: 600;
+        color: #5b6067;
+      }
+      .board {
+        margin-top: 14px;
+        background: #16181b;
+        border-radius: 22px;
+        padding: 16px 16px 18px;
+        box-shadow: 0 1px 0 #fff inset;
+      }
+      .kicker {
+        display: flex;
+        justify-content: space-between;
+        color: #ffc21a;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+      }
+      .kicker em {
+        font-style: normal;
+        color: #8d929a;
+        letter-spacing: 0.08em;
+      }
+      .row {
+        display: flex;
+        gap: 5px;
+        margin-top: 10px;
+      }
+      .tile {
+        width: 44px;
+        height: 58px;
+        border-radius: 5px;
+        background: linear-gradient(#2b2f34 0 49%, #0c0d0f 49% 51%, #24272b 51%);
+        color: #f5f3ec;
+        font-family: 'Sofia Sans Extra Condensed';
+        font-size: 48px;
+        line-height: 58px;
+        text-align: center;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 14px;
+        color: #f5f3ec;
+      }
+      .qty {
+        font-size: 22px;
+        font-weight: 800;
+      }
+      .chip {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        color: #16181b;
+        background: #f5f3ec;
+        border-radius: 6px;
+        padding: 5px 8px;
+      }
+      .price {
+        margin-top: 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .field {
+        flex: 1;
+        height: 52px;
+        border-radius: 12px;
+        background: #24272b;
+        border: 1.5px solid #3a3e44;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        color: #f5f3ec;
+      }
+      .field b {
+        font-family: 'Sofia Sans Extra Condensed';
+        font-size: 32px;
+      }
+      .field small {
+        font-size: 12px;
+        color: #8d929a;
+        font-weight: 600;
+      }
+      .line {
+        color: #ffc21a;
+        font-family: 'Sofia Sans Extra Condensed';
+        font-size: 30px;
+        min-width: 86px;
+        text-align: right;
+      }
+      .next {
+        margin-top: 14px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #5b6067;
+      }
+      .next b {
+        color: #16181b;
+        font-weight: 800;
+      }
+      .queue {
+        margin-top: 8px;
+        border-top: 1.5px solid #d4d7d1;
+      }
+      .q {
+        display: grid;
+        grid-template-columns: 1fr 92px 82px;
+        align-items: center;
+        height: 44px;
+        border-bottom: 1.5px solid #d4d7d1;
+        font-size: 15px;
+      }
+      .q .n {
+        font-weight: 600;
+      }
+      .q .s {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #5b6067;
+      }
+      .q .st {
+        justify-self: end;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: #8d929a;
+      }
+      .q .st.late {
+        color: #16181b;
+        background: #ffc21a;
+        border-radius: 5px;
+        padding: 3px 6px;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .minor {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .minor span {
+        font-size: 15px;
+        font-weight: 800;
+        color: #16181b;
+        border: 1.5px solid #c9ccc6;
+        border-radius: 12px;
+        padding: 12px 18px;
+      }
+      .go {
+        height: 68px;
+        border-radius: 18px;
+        background: #ffc21a;
+        color: #16181b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-size: 24px;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <div>
+        <p class="store">MERCADONA · AV. DE LA PAZ</p>
+        <p class="count">7 de 18</p>
+      </div>
+      <div class="total"><b>23,45 €</b><span>en el carro</span></div>
+    </div>
+    <div class="strip">
+      <i class="cell done"></i><i class="cell done"></i><i class="cell done"></i
+      ><i class="cell now"></i> <i class="cell"></i><i class="cell"></i><i class="cell"></i
+      ><i class="cell"></i> <i class="cell"></i><i class="cell"></i><i class="cell"></i
+      ><i class="cell"></i>
+    </div>
+    <p class="stripLabel">Lácteos y huevos · 1 de 4</p>
+
+    <section class="board">
+      <p class="kicker">OBJETIVO <em>SECCIÓN 04</em></p>
+      <div class="row">
+        <span class="tile">L</span><span class="tile">E</span><span class="tile">C</span
+        ><span class="tile">H</span><span class="tile">E</span>
+      </div>
+      <div class="row">
+        <span class="tile">E</span><span class="tile">N</span><span class="tile">T</span
+        ><span class="tile">E</span><span class="tile">R</span><span class="tile">A</span>
+      </div>
+      <div class="meta">
+        <span class="qty">× 2 · brik 1 L</span><span class="chip">LÁCTEOS</span>
+      </div>
+      <div class="price">
+        <div class="field"><b>1,15 €</b><small>último precio</small></div>
+        <span class="line">= 2,30 €</span>
+      </div>
+    </section>
+
+    <p class="next">Siguiente: <b>Huevos L × 12</b></p>
+    <div class="queue">
+      <div class="q">
+        <span class="n">Yogur griego × 4</span><span class="s">LÁCTEOS</span
+        ><span class="st">—</span>
+      </div>
+      <div class="q">
+        <span class="n">Pechuga de pollo</span><span class="s">CARNE</span><span class="st">—</span>
+      </div>
+      <div class="q">
+        <span class="n">Tomates pera</span><span class="s">FRUTAS</span
+        ><span class="st late">MÁS TARDE</span>
+      </div>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="minor"><span>Saltar</span><span>No hay</span></div>
+    <div class="go">Al carro ✓</div>
+  </body>
+</html>

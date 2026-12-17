@@ -89,12 +89,12 @@ Apuntar la lista en un mensaje obliga a releerla entera cada vez que coges algo.
 
 ## Empezar
 
-Requisitos: **Node 20+** y **Java 21+** (para los emuladores de Firebase).
+Requisitos: **Node 24** (`.nvmrc`) y **Java 21+** (para los emuladores de Firebase). Para preparar un ordenador de desarrollo desde cero (git, skills de Claude Code, navegadores de los tests), sigue [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md).
 
 ```bash
 git clone https://github.com/JoseDaniel369-dev/crosslist.git
 cd crosslist
-npm install
+npm ci
 npm run dev:emu
 ```
 
@@ -140,7 +140,9 @@ src/
   components/  piezas de UI reutilizables
 tests/rules/   tests de firestore.rules
 e2e/           tests Playwright en tamaño móvil
-docs/PLAN.md   plan del producto y decisiones
+docs/          PLAN.md (plan y decisiones), ESTADO.md (dónde va el desarrollo), PUESTA-EN-MARCHA.md, design/ (boceto aprobado)
+scripts/       instalar-skills.sh (skills de Claude Code del proyecto)
+DESIGN.md      sistema de diseño "Panel de salidas"
 ```
 
 ## Hoja de ruta

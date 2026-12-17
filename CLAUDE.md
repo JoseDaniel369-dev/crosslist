@@ -2,6 +2,8 @@
 
 PWA de lista de la compra que **guía la compra en vivo**. Fija un objetivo ("Ve a por: Leche"); al meterlo en el carro se tacha y aparece el siguiente, en el orden del recorrido del súper. Incluye precio con total en vivo, progreso, gamificación y un hogar compartido en tiempo real.
 
+**Al empezar una sesión, lee `docs/ESTADO.md`**: dónde se quedó el trabajo, los siguientes pasos y las decisiones del usuario. Actualízalo al cerrar cada bloque de trabajo. En un ordenador nuevo, la preparación está en `docs/PUESTA-EN-MARCHA.md`.
+
 **`docs/PLAN.md` es la fuente de verdad**: funcionalidades aprobadas (F1 y F2), modelo de datos y orden de construcción. Léelo antes de diseñar o implementar algo.
 
 - No añadas nada de "Fuera de alcance" salvo que el usuario lo pida.
