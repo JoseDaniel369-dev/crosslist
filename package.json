@@ -3,6 +3,11 @@
   "private": true,
   "version": "0.1.0",
   "description": "Asistente de la compra en vivo: lista compartida, tachado y modo guiado por el súper.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JoseDaniel369-dev/crosslist.git"
+  },
   "type": "module",
   "engines": {
     "node": ">=20"
