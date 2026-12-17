@@ -1,0 +1,25 @@
+# Dependencias y builds
+node_modules
+dist
+dev-dist
+coverage
+
+# Variables de entorno locales (la config real de Firebase va en .env.local)
+*.local
+
+# Firebase
+.firebase
+.emulator-data
+*-debug.log
+
+# Playwright
+playwright-report
+test-results
+blob-report
+
+# Editor / SO
+.DS_Store
+Thumbs.db
+.idea
+.vscode/*
+!.vscode/extensions.json

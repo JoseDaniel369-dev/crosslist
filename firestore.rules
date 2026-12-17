@@ -1,0 +1,69 @@
+rules_version = '2';
+
+// Modelo: cada hogar (households/{hid}) tiene una lista de miembros (uids).
+// Solo los miembros leen y escriben el hogar y sus subcolecciones
+// (items, stores, products, trips). Para unirse hace falta un código de
+// invitación válido (invites/{code}) que apunte a ese hogar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function householdPath(hid) {
+      return /databases/$(database)/documents/households/$(hid);
+    }
+
+    function isMember(hid) {
+      return signedIn()
+        && exists(householdPath(hid))
+        && request.auth.uid in get(householdPath(hid)).data.members;
+    }
+
+    // Unirse: solo se añade el propio uid al final de `members`, solo cambian
+    // `members` y `joinCode`, y `joinCode` es una invitación de este hogar.
+    function isJoining(hid) {
+      let invitePath = /databases/$(database)/documents/invites/$(request.resource.data.joinCode);
+      return signedIn()
+        && !(request.auth.uid in resource.data.members)
+        && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'joinCode'])
+        && exists(invitePath)
+        && get(invitePath).data.householdId == hid;
+    }
+
+    match /households/{hid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+
+      allow create: if signedIn()
+        && request.resource.data.members == [request.auth.uid];
+
+      // Un miembro puede editar el hogar (p. ej. el nombre) sin tocar `members`;
+      // un no miembro solo puede unirse con un código válido.
+      allow update: if (
+          signedIn()
+          && request.auth.uid in resource.data.members
+          && request.resource.data.members == resource.data.members
+        ) || isJoining(hid);
+
+      allow delete: if false;
+
+      // Subcolecciones de un nivel: items, stores, products, trips.
+      match /{collection}/{docId} {
+        allow read, write: if isMember(hid);
+      }
+    }
+
+    match /invites/{code} {
+      // Quien conoce el código (largo y aleatorio) puede leer a qué hogar apunta.
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && isMember(request.resource.data.householdId);
+      allow update: if false;
+      allow delete: if signedIn() && isMember(resource.data.householdId);
+    }
+  }
+}
