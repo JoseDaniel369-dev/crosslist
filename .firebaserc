@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-crosslist"
+    "default": "demo-crosslist",
+    "prod": "croist-930bd"
   }
 }
