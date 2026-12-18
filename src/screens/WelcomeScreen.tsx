@@ -1,0 +1,219 @@
+import { ChevronLeft } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router'
+import { BACK_BUTTON, MINOR, PRIMARY, THUMB_ZONE } from '../components/buttons'
+import { FlapBoard } from '../components/flap/FlapBoard'
+import { ProfileFields } from '../components/ProfileFields'
+import { TextField } from '../components/TextField'
+import { cleanName, nextColor } from '../domain/members'
+import { useApp } from '../state/app'
+import { createAndConnectHousehold } from '../state/sync'
+import { SessionError } from './Gate'
+import { Splash } from './Splash'
+
+const STEPS = 3
+const DEFAULT_HOUSEHOLD_NAME = 'Mi hogar'
+const SAMPLE_WORDS = ['LECHE', 'PAN DE BARRA', 'TOMATES PERA', 'HUEVOS L', 'AGUA MINERAL', 'CAFÉ']
+const CYCLE_MS = 2200
+/** El panel solo cambia dos veces: un movimiento que dura más de 5 s necesitaría un botón de pausa. */
+const CHANGES = 2
+
+/** Un panel de paletas que va fijando productos: enseña la idea sin explicarla. */
+function SampleBoard() {
+  const [index, setIndex] = useState(0)
+  useEffect(() => {
+    if (index >= CHANGES) return
+    const timer = setTimeout(() => setIndex((i) => i + 1), CYCLE_MS)
+    return () => clearTimeout(timer)
+  }, [index])
+  return (
+    <section className="rounded-[22px] bg-board px-4 pt-4 pb-[18px] text-flap-ink">
+      <FlapBoard text={SAMPLE_WORDS[index]!} className="h-[124px]" />
+    </section>
+  )
+}
+
+/**
+ * Onboarding de tres pasos: qué es, quién eres y cómo se llama tu hogar.
+ * Quien viene por una invitación no pasa por aquí (ver JoinScreen).
+ */
+export function WelcomeScreen() {
+  const navigate = useNavigate()
+  const phase = useApp((s) => s.phase)
+  const error = useApp((s) => s.error)
+  const householdId = useApp((s) => s.householdId)
+
+  const [step, setStep] = useState(1)
+  const [name, setName] = useState('')
+  const [color, setColor] = useState<string>(() => nextColor([]))
+  const [householdName, setHouseholdName] = useState(DEFAULT_HOUSEHOLD_NAME)
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [homeError, setHomeError] = useState<string | null>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
+  const homeRef = useRef<HTMLInputElement>(null)
+  const [creating, setCreating] = useState(false)
+  const [failed, setFailed] = useState(false)
+
+  if (phase === 'error') return <SessionError message={error} />
+  if (phase === 'booting') return <Splash />
+  if (householdId) return <Navigate to="/" replace />
+
+  const displayName = cleanName(name)
+  const homeName = cleanName(householdName, 60)
+
+  async function create() {
+    if (creating) return
+    if (!homeName) {
+      setHomeError('Pon un nombre al hogar.')
+      homeRef.current?.focus()
+      return
+    }
+    if (!displayName) return
+    setCreating(true)
+    setFailed(false)
+    try {
+      await createAndConnectHousehold(homeName, { displayName, color })
+      navigate('/', { replace: true })
+    } catch (e) {
+      console.error('crear hogar:', e)
+      setCreating(false)
+      setFailed(true)
+    }
+  }
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pt-[max(12px,env(safe-area-inset-top))]">
+      <header className="flex h-14 items-center justify-between">
+        {step > 1 ? (
+          <button
+            type="button"
+            onClick={() => setStep(step - 1)}
+            aria-label="Paso anterior"
+            className={BACK_BUTTON}
+          >
+            <ChevronLeft aria-hidden className="size-7" strokeWidth={2.5} />
+          </button>
+        ) : (
+          <p className="font-flap text-[26px] leading-none font-extrabold tracking-[0.02em] uppercase">
+            CrossList
+          </p>
+        )}
+        <p className="text-[15px] font-bold text-ink-2 tabular-nums">
+          Paso {step} de {STEPS}
+        </p>
+      </header>
+
+      <main key={step} className="enter mt-3 flex-1">
+        {step === 1 && (
+          <>
+            <SampleBoard />
+            <h1 className="mt-6 text-[32px] leading-[1.1] font-extrabold text-balance">
+              Tu compra, un producto a la vez
+            </h1>
+            <p className="mt-3 text-[18px] leading-snug font-semibold text-ink-2">
+              Fijas el siguiente de la lista, lo metes al carro y aparece el que sigue, en el orden
+              en que recorres el súper. Sin releer nada.
+            </p>
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <h1 className="text-[32px] leading-[1.1] font-extrabold text-balance">
+              ¿Cómo te llamas?
+            </h1>
+            <p className="mt-3 mb-6 text-[18px] leading-snug font-semibold text-ink-2">
+              Así verá tu hogar quién añade y quién tacha cada producto.
+            </p>
+            <ProfileFields
+              name={name}
+              color={color}
+              onName={(value) => {
+                setName(value)
+                setNameError(null)
+              }}
+              onColor={setColor}
+              autoFocus
+              nameError={nameError}
+              nameRef={nameRef}
+            />
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <h1 className="text-[32px] leading-[1.1] font-extrabold text-balance">
+              Pon nombre a tu hogar
+            </h1>
+            <p className="mt-3 mb-6 text-[18px] leading-snug font-semibold text-ink-2">
+              Es el grupo que comparte la lista en tiempo real. Podrás invitar a más gente desde
+              Ajustes.
+            </p>
+            <TextField
+              label="Nombre del hogar"
+              value={householdName}
+              onChange={(value) => {
+                setHouseholdName(value)
+                setHomeError(null)
+              }}
+              error={homeError}
+              inputRef={homeRef}
+              maxLength={60}
+              enterKeyHint="done"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void create()
+              }}
+            />
+            {failed && (
+              <p role="alert" className="mt-5 text-[16px] font-bold text-missing-ink">
+                No se ha podido crear el hogar. Comprueba la conexión y vuelve a intentarlo.
+              </p>
+            )}
+            <p className="mt-6 text-[16px] font-semibold text-ink-2">
+              ¿Te han invitado a un hogar? Abre el enlace de invitación en este dispositivo.
+            </p>
+          </>
+        )}
+      </main>
+
+      <div className={THUMB_ZONE}>
+        {step === 1 && (
+          <>
+            <Link to="/probar" className={`${MINOR} mb-3 w-full`}>
+              Probar con una lista de ejemplo
+            </Link>
+            <button type="button" onClick={() => setStep(2)} className={PRIMARY}>
+              Empezar
+            </button>
+          </>
+        )}
+        {step === 2 && (
+          <button
+            type="button"
+            onClick={() => {
+              if (!displayName) {
+                setNameError('Escribe tu nombre.')
+                nameRef.current?.focus()
+                return
+              }
+              setStep(3)
+            }}
+            className={PRIMARY}
+          >
+            Siguiente
+          </button>
+        )}
+        {step === 3 && (
+          <button
+            type="button"
+            onClick={() => void create()}
+            disabled={creating}
+            className={PRIMARY}
+          >
+            {creating ? 'Creando…' : 'Crear mi hogar'}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

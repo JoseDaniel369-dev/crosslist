@@ -12,7 +12,9 @@ export function AppShell() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
-        <p className="text-lg font-semibold">CrossList</p>
+        <p translate="no" className="text-lg font-semibold">
+          CrossList
+        </p>
       </header>
 
       <main className="flex-1 px-4">
@@ -29,7 +31,7 @@ export function AppShell() {
             to={to}
             end={end}
             className={({ isActive }) =>
-              `py-4 text-center text-sm ${isActive ? 'font-extrabold' : 'font-semibold text-ink-2'}`
+              `grid h-14 place-items-center text-sm ${isActive ? 'font-extrabold' : 'font-semibold text-ink-2'}`
             }
           >
             {label}

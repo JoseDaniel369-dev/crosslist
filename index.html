@@ -2,6 +2,15 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // Aplica el tema guardado antes del primer pintado, para que no parpadee.
+      try {
+        var s = JSON.parse(localStorage.getItem('crosslist.prefs') || '{}').state || {}
+        var r = document.documentElement
+        if (s.theme === 'light' || s.theme === 'dark') r.dataset.theme = s.theme
+        if (s.contrast) r.dataset.contrast = 'high'
+      } catch (e) {}
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
