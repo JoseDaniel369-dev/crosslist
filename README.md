@@ -12,7 +12,7 @@ CrossList fija un **objetivo** ("Ve a por: Leche"). Lo metes en el carro, se tac
 
 Gratis, sin anuncios, sin registro, funciona sin cobertura y se instala en Android e iPhone.
 
-> **Estado:** la **fase 1 está terminada y publicada** en <https://croist-930bd.web.app>. Falta probarla en móviles reales; después empieza la fase 2.
+> **Estado:** la **fase 1 está terminada y publicada** en <https://croist-930bd.web.app>. Probada en un móvil real sin fallos; empieza la fase 2.
 > El plan completo (funcionalidades, modelo de datos, decisiones y el orden de construcción de la F1 y la F2) está en [docs/PLAN.md](docs/PLAN.md).
 
 ## ¿Por qué?
@@ -154,7 +154,7 @@ DESIGN.md      sistema de diseño "Panel de salidas"
 - [x] Andamiaje: PWA, Firebase con emuladores, reglas de seguridad y tests
 - [x] Dirección de diseño "Panel de salidas" ([DESIGN.md](DESIGN.md)) y Modo Objetivo con la lista de ejemplo
 - [x] **F1**: dominio, hogar compartido, lista, Modo Objetivo, tienda con orden de secciones editable, pulido (temas, accesibilidad, layout) y despliegue en Firebase
-- [ ] Probar la F1 en móviles reales (Android e iPhone) con una compra de verdad
+- [x] Probar la F1 en un móvil real con una compra de verdad (repetir en el otro sistema y sin cobertura)
 - [ ] **F2** (plan detallado en [docs/PLAN.md §8](docs/PLAN.md)): varias tiendas, precio avanzado y presupuesto, tiempo y resumen, aprendizaje del recorrido, cantidades parciales, plantillas, presencia en vivo, gamificación, historial, copia de seguridad y modo zurdo
 
 ## Licencia

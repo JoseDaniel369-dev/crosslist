@@ -2,7 +2,7 @@
 
 > **Para Claude:** lee este archivo al empezar una sesión nueva, sobre todo en otro ordenador, donde no está la memoria de sesiones anteriores. Mantenlo al día al cerrar cada bloque de trabajo.
 
-Última actualización: **18/12/2026**. **La F1 está terminada, commiteada en `main` y desplegada** en <https://croist-930bd.web.app>. Lo siguiente es probarla en móviles reales y empezar la F2 (plan en [`PLAN.md`](PLAN.md) §8).
+Última actualización: **18/12/2026**. **La F1 está terminada, commiteada en `main` y desplegada** en <https://croist-930bd.web.app>. El usuario la probó en un móvil real el 18/12 («va perfecta, funciona todo correcto»). Lo siguiente es empezar la F2 (plan en [`PLAN.md`](PLAN.md) §8).
 
 Si el ordenador es nuevo, sigue antes [`PUESTA-EN-MARCHA.md`](PUESTA-EN-MARCHA.md): programas, identidad de git, skills y comprobaciones.
 
@@ -10,17 +10,17 @@ Si el ordenador es nuevo, sigue antes [`PUESTA-EN-MARCHA.md`](PUESTA-EN-MARCHA.m
 
 Fase **F1**, según [`PLAN.md`](PLAN.md) §6:
 
-| Paso                          | Estado                                                                                                                                                                                                                                                      |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Dirección de diseño        | ✅ Terminado: "Panel de salidas", [`DESIGN.md`](../DESIGN.md)                                                                                                                                                                                               |
-| 2. Dominio                    | ✅ Terminado: `ordering`, `queue`, `pricing`, `progress`, `normalize`, `parseList` y `categorize` (con diccionario), con tests                                                                                                                              |
-| 3. Hogar                      | ✅ Terminado: auth anónima, onboarding de 3 pasos, crear hogar, invitar y unirse por enlace, miembros con color, ajustes, reglas y API                                                                                                                      |
-| 4. Lista                      | ✅ Terminado: añadir con sugerencias, pegar de WhatsApp con vista previa, editar, cambiar sección (el hogar lo aprende), quitar con deshacer, compartir como texto                                                                                          |
-| 5. Modo Objetivo              | ✅ Terminado: conectado al hogar, deslizar (derecha = Al carro, izquierda = Saltar), añadir sobre la marcha, Vista Lista, aviso de sección completada, confeti al terminar, voz, vibración, sonido y pantalla encendida                                     |
-| 6. Tienda                     | ✅ Terminado: nombre de la tienda y orden de secciones editable (arrastrar, flechas, Subir/Bajar) con «Orden habitual»                                                                                                                                      |
-| 7. Pulido                     | ✅ Terminado: tema y alto contraste, accesibilidad (validar al enviar, títulos y foco por ruta, alternativa a arrastrar), `fix-layout-shift`, `web-design-guidelines` y revisión a 320 px                                                                   |
-| 8. Firebase real y despliegue | ✅ **Desplegado el 18/12**: <https://croist-930bd.web.app> (proyecto `croist-930bd`, plan Spark, Firestore `eur3`). Reglas, índices y Hosting publicados; crear hogar y añadir un producto probados en el proyecto real. Falta probar en móviles reales     |
-| 9. Revisión y CI              | ✅ **18/12**: revisión del código (ver §2.8), cabeceras de seguridad en Hosting, compras inmutables, invitaciones con caducidad, salir del hogar y CI en GitHub Actions (`.github/workflows/ci.yml`; el primer push necesita el permiso `workflow` de `gh`) |
+| Paso                          | Estado                                                                                                                                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1. Dirección de diseño        | ✅ Terminado: "Panel de salidas", [`DESIGN.md`](../DESIGN.md)                                                                                                                                                                                                            |
+| 2. Dominio                    | ✅ Terminado: `ordering`, `queue`, `pricing`, `progress`, `normalize`, `parseList` y `categorize` (con diccionario), con tests                                                                                                                                           |
+| 3. Hogar                      | ✅ Terminado: auth anónima, onboarding de 3 pasos, crear hogar, invitar y unirse por enlace, miembros con color, ajustes, reglas y API                                                                                                                                   |
+| 4. Lista                      | ✅ Terminado: añadir con sugerencias, pegar de WhatsApp con vista previa, editar, cambiar sección (el hogar lo aprende), quitar con deshacer, compartir como texto                                                                                                       |
+| 5. Modo Objetivo              | ✅ Terminado: conectado al hogar, deslizar (derecha = Al carro, izquierda = Saltar), añadir sobre la marcha, Vista Lista, aviso de sección completada, confeti al terminar, voz, vibración, sonido y pantalla encendida                                                  |
+| 6. Tienda                     | ✅ Terminado: nombre de la tienda y orden de secciones editable (arrastrar, flechas, Subir/Bajar) con «Orden habitual»                                                                                                                                                   |
+| 7. Pulido                     | ✅ Terminado: tema y alto contraste, accesibilidad (validar al enviar, títulos y foco por ruta, alternativa a arrastrar), `fix-layout-shift`, `web-design-guidelines` y revisión a 320 px                                                                                |
+| 8. Firebase real y despliegue | ✅ **Desplegado el 18/12**: <https://croist-930bd.web.app> (proyecto `croist-930bd`, plan Spark, Firestore `eur3`). Reglas, índices y Hosting publicados; crear hogar y añadir un producto probados en el proyecto real. Probada por el usuario en un móvil real (18/12) |
+| 9. Revisión y CI              | ✅ **18/12**: revisión del código (ver §2.8), cabeceras de seguridad en Hosting, compras inmutables, invitaciones con caducidad, salir del hogar y CI en GitHub Actions (`.github/workflows/ci.yml`; el primer push necesita el permiso `workflow` de `gh`)              |
 
 **Estado de las comprobaciones:** typecheck, lint y prettier limpios; 228 tests unitarios, 48 de reglas (emulador) y 66 E2E + 10 omitidos (iPhone 13 WebKit y Pixel 7 Chromium) en verde; el build genera el service worker. `npm run e2e` levanta solo los emuladores de Auth y Firestore. El E2E «dos dispositivos» solo corre en Chromium: el WebKit de Playwright en Windows pierde peticiones del emulador.
 
@@ -66,7 +66,7 @@ Fase **F1**, según [`PLAN.md`](PLAN.md) §6:
      - **Compra duplicada:** el id de la compra sale de los productos que cierra (`tripIdFor`); si dos miembros terminan a la vez, el segundo lote choca con la compra ya guardada, cae entero y no cuenta `timesBought` dos veces (se ignora ese rechazo solo si la compra ya existe).
      - **«Orden habitual»** ya se puede deshacer (aviso «ORDEN DEL RECORRIDO»).
      - **Pasada de `better-interface`:** contraste medido por pares (36 combinaciones en claro y oscuro, todas cumplen AA; alto contraste es blanco y negro puro), textos de 11-13 px subidos a 12-14 px, vocabulario de la UI revisado y 320 px sin desbordes.
-   - **Sigue pendiente:** probar en móviles reales; borrar el hogar completo y «borrar mis datos» (F2.10).
+   - **Sigue pendiente:** repetir la prueba en el otro sistema (Android o iPhone) y sin cobertura; borrar el hogar completo y «borrar mis datos» (F2.10).
 
 ## 3. Decisiones del usuario (no las cambies sin preguntar)
 

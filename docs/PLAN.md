@@ -234,7 +234,7 @@ Escáner de código de barras, detección del súper por ubicación, dictado por
    - pantalla encendida, voz, vibración y sonido (opcionales, en Ajustes).
 6. ✅ **Tienda** con el orden de secciones editable arrastrando.
 7. ✅ **Pulido**: onboarding, temas, accesibilidad, PWA y auditorías (`web-design-guidelines`, `fix-layout-shift`, revisión a 320 px). La pasada formal completa de `better-interface` queda para el cierre de la F2.
-8. ✅ **Proyecto real de Firebase** y despliegue en Hosting (<https://croist-930bd.web.app>). Pendiente: **prueba en móviles reales** (Android e iPhone) con una compra de verdad.
+8. ✅ **Proyecto real de Firebase** y despliegue en Hosting (<https://croist-930bd.web.app>). Probada por el usuario en un móvil real el 18/12 sin fallos; falta repetirla en el otro sistema y sin cobertura.
 
 ## 7. Verificación
 
@@ -259,7 +259,7 @@ La F2 se construye en bloques pequeños que se entregan y despliegan por separad
 6. **Auditoría**: layout shift, 320 px, accesibilidad.
 7. **Documentación** (`ESTADO.md`, `PLAN.md`, `README.md`) y **despliegue** (`npx firebase deploy --only firestore --project prod` y `npm run deploy`).
 
-**Condiciones previas:** probar la F1 en móviles reales y recoger lo que moleste. Todo lo que apague puntuación, logros, sonidos o confeti respeta el **Modo zen** desde el primer bloque que lo toque.
+**Condiciones previas:** la F1 ya se probó en un móvil real (sin fallos); conviene repetirla en el otro sistema y sin cobertura, y recoger lo que moleste. Todo lo que apague puntuación, logros, sonidos o confeti respeta el **Modo zen** desde el primer bloque que lo toque.
 
 | Paso  | Bloque                | Qué incluye                                                                                                                                                                                     | Datos y reglas                                                                                                   | Módulos nuevos                                                  |
 | ----- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
