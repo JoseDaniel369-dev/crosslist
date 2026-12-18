@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 
-/** Modo Objetivo con la lista de ejemplo (datos sintéticos, sin Firestore todavía). */
+/** Modo Objetivo con la lista de ejemplo del onboarding (en memoria, sin hogar). */
 test.describe('Modo Objetivo', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/comprar')
+    await page.goto('/probar')
   })
 
   const objetivo = (page: import('@playwright/test').Page) => page.locator('#objetivo')
