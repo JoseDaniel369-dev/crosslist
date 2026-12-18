@@ -74,7 +74,7 @@ beforeEach(async () => {
       householdName: 'Casa',
       createdBy: 'alice',
       inviterName: 'Ana',
-      createdAt: T0,
+      createdAt: Timestamp.now(),
     })
     await setDoc(doc(db, 'households', HID, 'items', 'leche'), seedItem())
   })
@@ -247,10 +247,14 @@ describe('ficha de miembro', () => {
     await assertFails(updateDoc(ref, { joinedAt: Timestamp.fromMillis(5) }))
   })
 
-  it('un no miembro no escribe ni lee fichas, y no se borran', async () => {
+  it('un no miembro no escribe ni lee fichas ni borra la de otro', async () => {
     await assertFails(setDoc(doc(as('bob'), 'households', HID, 'members', 'bob'), member()))
     await assertFails(getDocs(collection(as('bob'), 'households', HID, 'members')))
-    await assertFails(deleteDoc(doc(as('alice'), 'households', HID, 'members', 'alice')))
+    await assertFails(deleteDoc(doc(as('bob'), 'households', HID, 'members', 'alice')))
+  })
+
+  it('cada miembro puede borrar solo su propia ficha (al salir del hogar)', async () => {
+    await assertSucceeds(deleteDoc(doc(as('alice'), 'households', HID, 'members', 'alice')))
   })
 })
 
@@ -461,6 +465,88 @@ describe('invitaciones', () => {
     await assertFails(updateDoc(doc(as('alice'), 'invites', CODE), { createdBy: 'bob' }))
     await assertFails(deleteDoc(doc(as('bob'), 'invites', CODE)))
     await assertSucceeds(deleteDoc(doc(as('alice'), 'invites', CODE)))
+  })
+})
+
+describe('caducidad de invitaciones', () => {
+  const EXPIRED = 'codigo-caducado-largo-99'
+  const DAY = 24 * 60 * 60 * 1000
+
+  async function seedInvite(code: string, ageMs: number) {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'invites', code), {
+        householdId: HID,
+        householdName: 'Casa',
+        createdBy: 'alice',
+        inviterName: 'Ana',
+        createdAt: Timestamp.fromMillis(Date.now() - ageMs),
+      })
+    })
+  }
+
+  const join = (code: string) =>
+    updateDoc(doc(as('bob'), 'households', HID), { members: arrayUnion('bob'), joinCode: code })
+
+  it('una invitación de 6 días aún sirve para leerla y para unirse', async () => {
+    await seedInvite(EXPIRED, 6 * DAY)
+    await assertSucceeds(getDoc(doc(as('bob'), 'invites', EXPIRED)))
+    await assertSucceeds(join(EXPIRED))
+  })
+
+  it('una invitación de más de 7 días no se puede leer ni usar para unirse', async () => {
+    await seedInvite(EXPIRED, 8 * DAY)
+    await assertFails(getDoc(doc(as('bob'), 'invites', EXPIRED)))
+    await assertFails(join(EXPIRED))
+  })
+
+  it('la invitación vigente de otro código sigue sirviendo', async () => {
+    await seedInvite(EXPIRED, 8 * DAY)
+    await assertSucceeds(join(CODE))
+  })
+})
+
+describe('salir del hogar', () => {
+  const leave = (uid: string, members: string[]) =>
+    updateDoc(doc(as(uid), 'households', HID), { members })
+
+  it('un miembro se quita a sí mismo y borra su ficha en el mismo lote', async () => {
+    await addBob()
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'households', HID, 'members', 'bob'), {
+        displayName: 'Bob',
+        color: '#475569',
+        joinedAt: T0,
+      })
+    })
+    const db = as('bob')
+    const batch = writeBatch(db)
+    batch.delete(doc(db, 'households', HID, 'members', 'bob'))
+    batch.update(doc(db, 'households', HID), { members: ['alice'] })
+    await assertSucceeds(batch.commit())
+    // Ya no es miembro: no lee la lista.
+    await assertFails(getDocs(collection(as('bob'), 'households', HID, 'items')))
+  })
+
+  it('no se puede echar a otro miembro ni borrar su ficha', async () => {
+    await addBob()
+    await assertFails(leave('alice', ['alice']))
+    await assertFails(deleteDoc(doc(as('alice'), 'households', HID, 'members', 'bob')))
+  })
+
+  it('el último miembro no puede dejar el hogar vacío', async () => {
+    await assertFails(leave('alice', []))
+  })
+
+  it('al salir no se puede cambiar nada más (nombre, joinCode…)', async () => {
+    await addBob()
+    await assertFails(
+      updateDoc(doc(as('bob'), 'households', HID), { members: ['alice'], name: 'Mío' }),
+    )
+    await assertFails(updateDoc(doc(as('bob'), 'households', HID), { members: ['bob', 'eve'] }))
+  })
+
+  it('un extraño no puede "salir" de un hogar ajeno', async () => {
+    await assertFails(leave('eve', ['alice']))
   })
 })
 

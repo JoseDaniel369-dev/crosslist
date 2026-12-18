@@ -15,6 +15,7 @@ import {
 import {
   createHousehold,
   joinHousehold,
+  leaveHousehold,
   subscribeHousehold,
   subscribeMembers,
   type MemberProfile,
@@ -180,4 +181,12 @@ export async function joinAndConnectHousehold(code: string, profile: MemberProfi
   const { uid } = useApp.getState()
   if (!uid) throw new Error('no-session')
   connectHousehold(await joinHousehold(code, uid, profile))
+}
+
+/** Sale del hogar actual (confirmado por el servidor) y vuelve a la pantalla de inicio. */
+export async function leaveCurrentHousehold(): Promise<void> {
+  const { uid, householdId } = useApp.getState()
+  if (!uid || !householdId) return
+  await leaveHousehold(householdId, uid)
+  disconnectHousehold()
 }

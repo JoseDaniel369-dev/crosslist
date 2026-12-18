@@ -168,6 +168,11 @@ service cloud.firestore {
         && d.createdAt is timestamp;
     }
 
+    // Una invitación vale 7 días desde que se creó.
+    function inviteIsFresh(inviteData) {
+      return inviteData.createdAt > request.time - duration.value(7, 'd');
+    }
+
     // Unirse: solo se añade el propio uid al final de `members`, solo cambian
     // `members` y `joinCode`, y `joinCode` es una invitación de este hogar.
     function isJoining(hid) {
@@ -179,7 +184,17 @@ service cloud.firestore {
         && d.diff(resource.data).affectedKeys().hasOnly(['members', 'joinCode'])
         && isText(d.joinCode, 1, 64)
         && exists(/databases/$(database)/documents/invites/$(d.joinCode))
-        && get(/databases/$(database)/documents/invites/$(d.joinCode)).data.householdId == hid;
+        && get(/databases/$(database)/documents/invites/$(d.joinCode)).data.householdId == hid
+        && inviteIsFresh(get(/databases/$(database)/documents/invites/$(d.joinCode)).data);
+    }
+
+    // Salir: un miembro se quita a sí mismo de `members` (y no deja el hogar vacío:
+    // `isValidHousehold` exige al menos un miembro). Nada más cambia.
+    function isLeaving() {
+      return signedIn()
+        && request.auth.uid in resource.data.members
+        && request.resource.data.members == resource.data.members.removeAll([request.auth.uid])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']);
     }
 
     // ---------------------------------------------------------------
@@ -195,14 +210,15 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && !('joinCode' in request.resource.data);
 
-      // Un miembro solo puede cambiar el nombre; un no miembro solo puede
-      // unirse con un código válido.
+      // Un miembro solo puede cambiar el nombre o salir; un no miembro solo puede
+      // unirse con un código válido y vigente.
       allow update: if (
           signedIn()
           && request.auth.uid in resource.data.members
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
           && isValidHousehold(request.resource.data)
-        ) || (isJoining(hid) && isValidHousehold(request.resource.data));
+        ) || (isLeaving() && isValidHousehold(request.resource.data))
+        || (isJoining(hid) && isValidHousehold(request.resource.data));
 
       allow delete: if false;
 
@@ -217,7 +233,8 @@ service cloud.firestore {
           && request.auth.uid == uid
           && isValidMember(request.resource.data)
           && request.resource.data.joinedAt == resource.data.joinedAt;
-        allow delete: if false;
+        // Solo se borra la propia ficha (al salir del hogar).
+        allow delete: if isMember(hid) && request.auth.uid == uid;
       }
 
       match /items/{itemId} {
@@ -264,9 +281,10 @@ service cloud.firestore {
     // ---------------------------------------------------------------
 
     match /invites/{code} {
-      // Quien conoce el código (largo y aleatorio) puede leer a qué hogar apunta.
-      // No se puede listar: no hay forma de descubrir códigos.
-      allow get: if signedIn();
+      // Quien conoce el código (largo y aleatorio) puede leer a qué hogar apunta,
+      // mientras la invitación esté vigente (7 días). No se puede listar: no hay
+      // forma de descubrir códigos.
+      allow get: if signedIn() && inviteIsFresh(resource.data);
       allow list: if false;
       allow create: if signedIn()
         && code.size() >= 16

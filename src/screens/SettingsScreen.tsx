@@ -1,4 +1,4 @@
-import { Copy, Share2 } from 'lucide-react'
+import { Copy, LogOut, Share2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { renameHousehold, saveMemberProfile } from '../api/households'
@@ -14,6 +14,7 @@ import { copyText, inviteMessage, inviteUrl, shareOrCopy } from '../lib/share'
 import { selectMe, useApp } from '../state/app'
 import { getInviteCode } from '../state/invites'
 import { usePrefs } from '../state/prefs'
+import { leaveCurrentHousehold } from '../state/sync'
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -34,6 +35,7 @@ export function SettingsScreen() {
   const prefs = usePrefs()
   const [nameDraft, setNameDraft] = useState<string | null>(null)
   const [homeDraft, setHomeDraft] = useState<string | null>(null)
+  const [leaving, setLeaving] = useState<'idle' | 'confirm' | 'busy'>('idle')
 
   if (!uid || !householdId || !household) return null
 
@@ -53,6 +55,17 @@ export function SettingsScreen() {
     const clean = cleanName(homeDraft ?? '', 60)
     if (clean && clean !== household!.name) renameHousehold(householdId!, clean)
     setHomeDraft(null)
+  }
+
+  async function leave() {
+    setLeaving('busy')
+    try {
+      await leaveCurrentHousehold()
+    } catch (error) {
+      console.error('salir del hogar:', error)
+      toast.error('No se pudo salir del hogar. Comprueba la conexión y vuelve a intentarlo.')
+      setLeaving('idle')
+    }
   }
 
   function invitePayload() {
@@ -205,6 +218,56 @@ export function SettingsScreen() {
             <Copy aria-hidden className="size-5" strokeWidth={2.5} />
             Copiar enlace de invitación
           </button>
+          <p className="text-[14px] leading-snug font-semibold text-ink-2">
+            Los enlaces de invitación valen 7 días.
+          </p>
+        </div>
+
+        <div className="mt-6 border-t-[1.5px] border-rule pt-5">
+          {members.length <= 1 ? (
+            <p className="text-[15px] leading-snug font-semibold text-ink-2">
+              Eres la única persona de este hogar, así que no puedes salir. Invita a alguien antes
+              o, si ya no lo necesitas, simplemente deja de usarlo.
+            </p>
+          ) : leaving === 'idle' ? (
+            <button
+              type="button"
+              onClick={() => setLeaving('confirm')}
+              className={`${MINOR} w-full text-missing-ink`}
+            >
+              <LogOut aria-hidden className="size-5" strokeWidth={2.5} />
+              Salir del hogar
+            </button>
+          ) : (
+            <div
+              role="group"
+              aria-label="Confirmar salida del hogar"
+              className="flex flex-col gap-3"
+            >
+              <p className="text-[16px] leading-snug font-bold">
+                ¿Salir de «{household.name}»? Dejarás de ver su lista. Lo que añadiste se queda ahí
+                y podrás volver con una invitación nueva.
+              </p>
+              <div className="flex gap-3">
+                <button
+                  type="button"
+                  disabled={leaving === 'busy'}
+                  onClick={() => setLeaving('idle')}
+                  className={`${MINOR} min-w-0 flex-1`}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  disabled={leaving === 'busy'}
+                  onClick={() => void leave()}
+                  className={`${MINOR} min-w-0 flex-1 border-missing-ink text-missing-ink`}
+                >
+                  Sí, salir
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       </Section>
     </div>

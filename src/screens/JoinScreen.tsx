@@ -132,8 +132,8 @@ export function JoinScreen() {
               Esta invitación ya no vale
             </h1>
             <p className="mt-3 text-[18px] leading-snug font-semibold text-ink-2">
-              El enlace está mal copiado o se ha borrado. Pídele a quien te invitó que te mande uno
-              nuevo.
+              El enlace está mal copiado, se ha borrado o ha caducado (valen 7 días). Pídele a quien
+              te invitó que te mande uno nuevo.
             </p>
           </main>
           <div className={THUMB_ZONE}>

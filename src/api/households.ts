@@ -3,6 +3,7 @@
  * Las escrituras que no necesitan respuesta se lanzan sin `await`.
  */
 import {
+  arrayRemove,
   arrayUnion,
   collection,
   doc,
@@ -11,6 +12,7 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  writeBatch,
 } from 'firebase/firestore'
 import type { Household, Invite, Member } from '../domain/types'
 import { db } from '../lib/firebase'
@@ -50,6 +52,18 @@ export async function createHousehold(
     'tu ficha de miembro',
   )
   return ref.id
+}
+
+/**
+ * Sale del hogar: borra la propia ficha y se quita de `members` en un solo lote. Se espera la
+ * confirmación del servidor (es un gesto deliberado y necesita conexión). Los productos que añadió
+ * se quedan en la lista del hogar. Lanza si el servidor lo rechaza (p. ej. es el último miembro).
+ */
+export async function leaveHousehold(hid: string, uid: string): Promise<void> {
+  const batch = writeBatch(db)
+  batch.delete(memberRef(hid, uid))
+  batch.update(householdRef(hid), { members: arrayRemove(uid) })
+  await batch.commit()
 }
 
 export function renameHousehold(hid: string, name: string): void {
