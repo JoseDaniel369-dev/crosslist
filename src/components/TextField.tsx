@@ -48,7 +48,7 @@ export function TextField({
         </p>
       )}
       {hint && (
-        <p id={hintId} className="mt-1.5 text-[13px] font-semibold text-ink-2">
+        <p id={hintId} className="mt-1.5 text-[14px] font-semibold text-ink-2">
           {hint}
         </p>
       )}

@@ -37,7 +37,7 @@ export function QueueList({ items, skipped, onPick }: QueueListProps) {
               <span className={SECTION_TEXT}>{getSection(it.sectionId).short}</span>
               <span className="justify-self-end">
                 {later ? (
-                  <span className="rounded-[5px] bg-signal px-1.5 py-[3px] text-[11px] font-extrabold tracking-[0.08em] text-on-signal">
+                  <span className="rounded-[5px] bg-signal px-1.5 py-[3px] text-[12px] font-extrabold tracking-[0.08em] text-on-signal">
                     MÁS TARDE
                   </span>
                 ) : (
@@ -66,7 +66,7 @@ export function MissingList({ items }: { items: readonly Item[] }) {
         >
           <span className="truncate text-[16px] font-semibold">{itemLabel(it)}</span>
           <span className={SECTION_TEXT}>{getSection(it.sectionId).short}</span>
-          <span className="flex items-center gap-1 justify-self-end text-[11px] font-extrabold tracking-[0.08em] text-missing-ink">
+          <span className="flex items-center gap-1 justify-self-end text-[12px] font-extrabold tracking-[0.08em] text-missing-ink">
             <Ban aria-hidden className="size-3.5" strokeWidth={3} />
             NO HAY
           </span>
