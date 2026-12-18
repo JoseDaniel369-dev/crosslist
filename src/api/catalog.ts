@@ -5,6 +5,7 @@
 import {
   collection,
   doc,
+  getDoc,
   increment,
   onSnapshot,
   serverTimestamp,
@@ -14,11 +15,11 @@ import {
   type WriteBatch,
 } from 'firebase/firestore'
 import { DEFAULT_SECTION_ORDER, type SectionId } from '../data/sections'
-import type { TripSummary } from '../domain/trip'
+import { tripIdFor, type TripSummary } from '../domain/trip'
 import type { ProductMemory, Store } from '../domain/types'
 import { db } from '../lib/firebase'
 import { toProduct, toStore } from './convert'
-import { fireAndForget } from './errors'
+import { errorCode, fireAndForget } from './errors'
 import { commitEach, commitInChunks } from './items'
 
 /** En F1 cada hogar tiene una sola tienda; F2 permite varias. */
@@ -108,7 +109,16 @@ export function finishTrip(
 ): void {
   // Nada que cerrar (p. ej. otro miembro ya terminó la compra y los productos han desaparecido).
   if (summary.purchased.length === 0 && summary.notFound.length === 0) return
-  const tripRef = doc(collection(db, 'households', hid, 'trips'))
+  // Id determinista: si otro miembro cierra esta misma compra a la vez, el segundo lote choca con
+  // la compra ya guardada y cae entero (las compras no se reescriben), sin duplicarla ni contar dos
+  // veces `timesBought`.
+  const tripRef = doc(
+    db,
+    'households',
+    hid,
+    'trips',
+    tripIdFor([...summary.purchased, ...summary.notFound]),
+  )
   const operations: ((batch: WriteBatch) => void)[] = [
     (batch) =>
       batch.set(tripRef, {
@@ -145,7 +155,14 @@ export function finishTrip(
     )
   }
 
-  commitInChunks(operations, 'terminar la compra')
+  commitInChunks(operations, 'terminar la compra', async (error) => {
+    if (errorCode(error) !== 'permission-denied') return false
+    // Solo es benigno si la compra ya está guardada (la cerró otro miembro); si no, es un rechazo real.
+    return getDoc(tripRef).then(
+      (snap) => snap.exists(),
+      () => false,
+    )
+  })
 
   // Reabrir lo que no había va aparte: un `update` sobre un producto que otro miembro borró
   // hace fallar su lote, y no debe llevarse por delante la compra guardada.

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { renameStore, saveSectionOrder } from '../api/catalog'
 import { MINOR } from '../components/buttons'
 import { SectionOrderList } from '../components/SectionOrderList'
+import { showUndoToast } from '../components/undoToast'
 import { TextField } from '../components/TextField'
 import { DEFAULT_SECTION_ORDER, type SectionId } from '../data/sections'
 import { cleanName } from '../domain/members'
@@ -51,6 +52,16 @@ export function StoresScreen() {
     saveSectionOrder(householdId, storeId, next)
   }
 
+  function resetOrder() {
+    const previous = [...shown]
+    saveOrder([...DEFAULT_SECTION_ORDER])
+    showUndoToast({
+      status: 'reordered',
+      name: 'Orden habitual restablecido',
+      onUndo: () => saveOrder(previous),
+    })
+  }
+
   return (
     <div className="pb-6">
       <h1 className="sr-only">Tiendas</h1>
@@ -76,7 +87,7 @@ export function StoresScreen() {
 
       <button
         type="button"
-        onClick={() => saveOrder([...DEFAULT_SECTION_ORDER])}
+        onClick={resetOrder}
         disabled={isDefault}
         className={`${MINOR} mt-5 w-full`}
       >

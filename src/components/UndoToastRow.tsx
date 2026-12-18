@@ -1,6 +1,6 @@
 import { Ban, Check, Clock3, RotateCcw, Trash2, Undo2 } from 'lucide-react'
 
-export type UndoStatus = 'cart' | 'missing' | 'later' | 'removed' | 'reopened'
+export type UndoStatus = 'cart' | 'missing' | 'later' | 'removed' | 'reopened' | 'reordered'
 
 const STATUS = {
   cart: { text: 'EN EL CARRO', Icon: Check, className: 'text-cart' },
@@ -8,6 +8,7 @@ const STATUS = {
   later: { text: 'MÁS TARDE', Icon: Clock3, className: 'text-board-signal' },
   reopened: { text: 'DE NUEVO PENDIENTE', Icon: RotateCcw, className: 'text-board-ink-2' },
   removed: { text: 'QUITADO DE LA LISTA', Icon: Trash2, className: 'text-board-ink-2' },
+  reordered: { text: 'ORDEN DEL RECORRIDO', Icon: RotateCcw, className: 'text-board-ink-2' },
 } as const
 
 export interface UndoToastProps {
@@ -27,7 +28,7 @@ export function UndoToastRow({ status, name, onUndo }: UndoToastProps) {
     <div className="flex h-[59px] w-full items-stretch overflow-hidden rounded-2xl border-[1.5px] border-board-outline bg-board text-flap-ink">
       <div className="flex min-w-0 flex-1 flex-col justify-center pr-3 pl-4">
         <p
-          className={`flex items-center gap-1 text-[11px] font-extrabold tracking-[0.08em] ${className}`}
+          className={`flex items-center gap-1 text-[12px] font-extrabold tracking-[0.08em] ${className}`}
         >
           <Icon aria-hidden className="size-3.5" strokeWidth={3} />
           {text}

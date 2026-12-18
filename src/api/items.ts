@@ -31,30 +31,42 @@ export interface ItemEdit {
 
 const itemRef = (hid: string, id: string) => doc(db, 'households', hid, 'items', id)
 
-/** Ejecuta operaciones en lotes de tamaño seguro, sin esperar. */
+/**
+ * Ejecuta operaciones en lotes de tamaño seguro, sin esperar. Si un lote falla, `isBenign` puede
+ * decidir que el fallo es esperable (p. ej. otro miembro ya hizo lo mismo) y no avisar.
+ */
 export function commitInChunks(
   operations: readonly ((batch: WriteBatch) => void)[],
   what: string,
+  isBenign?: (error: unknown) => Promise<boolean>,
 ): void {
   for (let i = 0; i < operations.length; i += BATCH_LIMIT) {
     const batch = writeBatch(db)
     for (const op of operations.slice(i, i + BATCH_LIMIT)) op(batch)
-    fireAndForget(batch.commit(), what)
+    const commit = batch.commit()
+    fireAndForget(
+      isBenign
+        ? commit.catch(async (error: unknown) => {
+            if (!(await isBenign(error))) throw error
+          })
+        : commit,
+      what,
+    )
   }
 }
 
-/**
- * Una operación por lote. Un lote es atómico: si una sola operación falla (típico: `update` de un
- * producto que otro miembro acaba de borrar, `not-found`), caen todas. Con un lote por operación
- * solo cae la afectada, y ese fallo no se avisa: el producto ya no existe y la lista lo refleja. Solo se usa en
- * actualizaciones de productos que pueden haber desaparecido.
- */
 /**
  * Un `update` sobre un producto que otro miembro ya borró llega como `not-found` en el emulador y
  * como `permission-denied` con las reglas (no hay `resource` contra el que validar la firma).
  */
 const GONE_ITEM_CODES = ['not-found', 'permission-denied']
 
+/**
+ * Una operación por lote. Un lote es atómico: si una sola operación falla (típico: `update` de un
+ * producto que otro miembro acaba de borrar), caen todas. Con un lote por operación solo cae la
+ * afectada, y ese fallo no se avisa: el producto ya no existe y la lista lo refleja. Solo se usa en
+ * actualizaciones de productos que pueden haber desaparecido.
+ */
 export function commitEach(
   operations: readonly ((batch: WriteBatch) => void)[],
   what: string,

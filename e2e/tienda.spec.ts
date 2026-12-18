@@ -92,6 +92,20 @@ test.describe('Tienda: orden de las secciones', () => {
     await expect(restablecer).toBeDisabled()
   })
 
+  test('restablecer se puede deshacer', async ({ page }) => {
+    const restablecer = page.getByRole('button', { name: 'Orden habitual de un súper' })
+    await handle(page, 'Bebidas').press('ArrowUp')
+    await expect(secciones(page).nth(5)).toContainText('Bebidas')
+    await restablecer.click()
+    await expect(secciones(page).nth(6)).toContainText('Bebidas')
+    await page
+      .getByRole('region', { name: 'Avisos' })
+      .getByRole('button', { name: 'Deshacer' })
+      .click()
+    await expect(secciones(page).nth(5)).toContainText('Bebidas')
+    await expect(restablecer).toBeEnabled()
+  })
+
   test('renombrar la tienda se ve en el Modo Objetivo', async ({ page }) => {
     const campo = page.getByLabel('Nombre de la tienda')
     await campo.fill('Mercadona de casa')
