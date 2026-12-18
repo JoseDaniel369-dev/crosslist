@@ -19,8 +19,19 @@ export interface Household {
 export interface Invite {
   code: string
   householdId: string
+  /** Para decir «Ana te invita a Casa» a quien aún no puede leer el hogar. */
+  householdName: string
   createdBy: string
+  inviterName: string
   createdAt: number
+}
+
+/** Ficha de cada miembro del hogar: nombre y color con los que aparece en la lista. */
+export interface Member {
+  uid: string
+  displayName: string
+  color: string
+  joinedAt: number
 }
 
 /** Un producto de la lista viva del hogar. */
@@ -42,21 +53,54 @@ export interface Item {
   checkedBy: string | null
 }
 
+/** Nuevo estado de un producto al tacharlo, saltarlo a «no hay» o reabrirlo. */
+export interface ItemState {
+  id: string
+  status: ItemStatus
+  priceCents: number | null
+}
+
+/** Producto que se va a añadir a la lista (siempre entra como pendiente). */
+export interface NewItem {
+  name: string
+  normName: string
+  qty: number | null
+  unit: string | null
+  note: string | null
+  sectionId: SectionId
+}
+
 export interface Store {
   id: string
   name: string
   sectionOrder: SectionId[]
 }
 
-/** Memoria del hogar sobre un producto: sección elegida y posición aprendida por tienda. */
+/** Último precio unitario de un producto en una tienda, y el anterior (para avisar de subidas en F2). */
+export interface ProductPrice {
+  lastCents: number
+  prevCents: number | null
+  at: number
+}
+
+/** Memoria del hogar sobre un producto: sección elegida, precios y posición aprendida por tienda. */
 export interface ProductMemory {
   normName: string
   displayName: string
   sectionId: SectionId
   timesBought: number
   lastBoughtAt: number | null
+  /** Por storeId. */
+  prices: Record<string, ProductPrice>
   /** Posición normalizada (0..1) en el recorrido de cada tienda, por storeId. */
   rank: Record<string, number>
+}
+
+/** Un producto metido en el carro durante una compra. */
+export interface TripStep {
+  normName: string
+  at: number
+  by: string
 }
 
 /** Una compra terminada: sirve para aprender el recorrido de la tienda. */
@@ -65,7 +109,10 @@ export interface Trip {
   storeId: string
   startedAt: number
   endedAt: number | null
-  /** normNames en el orden en que se metieron en el carro. */
-  sequence: string[]
+  participants: string[]
+  /** Productos en el orden en que se metieron en el carro. */
+  sequence: TripStep[]
+  /** normNames que no había. */
   missing: string[]
+  totalCents: number
 }

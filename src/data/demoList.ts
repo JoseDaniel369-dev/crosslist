@@ -2,6 +2,7 @@
  * Lista de ejemplo: DATOS SINTÉTICOS para el onboarding y el desarrollo.
  * Los precios son orientativos e inventados, no de ninguna cadena real.
  */
+import { normalizeName } from '../domain/normalize'
 import type { Item, SectionId } from '../domain/types'
 
 interface DemoEntry {
@@ -51,14 +52,6 @@ const ENTRIES: DemoEntry[] = [
   { name: 'Guisantes', sectionId: 'congelados', unit: 'bolsa', lastPriceCents: 135 },
   { name: 'Helado de turrón', sectionId: 'congelados', lastPriceCents: 299 },
 ]
-
-export function normalizeName(name: string): string {
-  return name
-    .toLocaleLowerCase('es')
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-}
 
 export function createDemoItems(now = Date.now()): Item[] {
   return ENTRIES.map((e, i) => ({
