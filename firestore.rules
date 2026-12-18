@@ -1,11 +1,42 @@
 rules_version = '2';
 
-// Modelo: cada hogar (households/{hid}) tiene una lista de miembros (uids).
-// Solo los miembros leen y escriben el hogar y sus subcolecciones
-// (items, stores, products, trips). Para unirse hace falta un código de
-// invitación válido (invites/{code}) que apunte a ese hogar.
+// ===============================================================
+// Modelo de datos supuesto (ver docs/PLAN.md §4)
+// ===============================================================
+//
+// households/{hid}
+//   name: string 1..60 · members: list<uid> 1..20 · createdAt: timestamp
+//   joinCode: string ≤ 64 (opcional; solo lo escribe quien se une)
+// households/{hid}/members/{uid}
+//   displayName: string 1..30 · color: "#rrggbb" · joinedAt: timestamp
+// households/{hid}/items/{id}
+//   name, normName: string 1..120 · qty: int 1..99 | null · unit: string ≤ 40 | null
+//   note: string ≤ 200 | null · sectionId: uno de las 12 secciones
+//   status: pending | cart | missing · priceCents: int 0..1.000.000 | null
+//   addedBy: uid · addedAt: timestamp · checkedAt: timestamp | null · checkedBy: uid | null
+// households/{hid}/stores/{id}
+//   name: string 1..40 · sectionOrder: list<sectionId> sin repetidos
+// households/{hid}/products/{normName}
+//   displayName: string 1..120 · sectionId · timesBought: int ≥ 0
+//   lastBoughtAt: timestamp | null · prices: map · rank: map (opcional)
+// households/{hid}/trips/{id}
+//   storeId: string · startedAt: timestamp · endedAt: timestamp | null
+//   participants: list<uid> · sequence: list<map> · missing: list<string> · totalCents: int ≥ 0
+// invites/{code}
+//   householdId: string · householdName: string 1..60 · createdBy: uid
+//   inviterName: string 1..30 · createdAt: timestamp
+//
+// Acceso: solo los miembros de un hogar leen y escriben sus datos. Para unirse
+// hace falta un código de invitación válido. Cualquier colección no listada
+// aquí queda denegada (las de F2 se añadirán con sus validadores).
+// ===============================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------
+    // Funciones de apoyo
+    // ---------------------------------------------------------------
 
     function signedIn() {
       return request.auth != null;
@@ -15,52 +46,233 @@ service cloud.firestore {
       return /databases/$(database)/documents/households/$(hid);
     }
 
+    // Si el hogar no existe, get() falla y la regla deniega.
     function isMember(hid) {
-      return signedIn()
-        && exists(householdPath(hid))
-        && request.auth.uid in get(householdPath(hid)).data.members;
+      return signedIn() && request.auth.uid in get(householdPath(hid)).data.members;
+    }
+
+    function sectionIds() {
+      return ['frutas-verduras', 'panaderia', 'carne-pescado', 'lacteos-huevos', 'despensa',
+              'desayuno-dulces', 'bebidas', 'limpieza', 'higiene', 'mascotas-bebe',
+              'congelados', 'otros'];
+    }
+
+    function isText(value, minLen, maxLen) {
+      return value is string && value.size() >= minLen && value.size() <= maxLen;
+    }
+
+    function isUid(value) {
+      return isText(value, 1, 128);
+    }
+
+    function isCents(value) {
+      return value is int && value >= 0 && value <= 1000000;
+    }
+
+    // ---------------------------------------------------------------
+    // Validadores de dominio (se usan al crear Y al actualizar)
+    // ---------------------------------------------------------------
+
+    function isValidHousehold(d) {
+      return d.keys().hasAll(['name', 'members', 'createdAt'])
+        && d.keys().hasOnly(['name', 'members', 'createdAt', 'joinCode'])
+        && isText(d.name, 1, 60)
+        && d.members is list && d.members.size() >= 1 && d.members.size() <= 20
+        && d.createdAt is timestamp
+        && (!('joinCode' in d) || isText(d.joinCode, 1, 64));
+    }
+
+    function isValidMember(d) {
+      return d.keys().hasAll(['displayName', 'color', 'joinedAt'])
+        && d.keys().hasOnly(['displayName', 'color', 'joinedAt'])
+        && isText(d.displayName, 1, 30)
+        && d.color is string && d.color.matches('^#[0-9a-fA-F]{6}$')
+        && d.joinedAt is timestamp;
+    }
+
+    function isValidItem(d) {
+      return d.keys().hasAll(['name', 'normName', 'qty', 'unit', 'note', 'sectionId', 'status',
+                              'priceCents', 'addedBy', 'addedAt', 'checkedAt', 'checkedBy'])
+        && d.keys().hasOnly(['name', 'normName', 'qty', 'unit', 'note', 'sectionId', 'status',
+                             'priceCents', 'addedBy', 'addedAt', 'checkedAt', 'checkedBy'])
+        && isText(d.name, 1, 120)
+        && isText(d.normName, 1, 120)
+        && (d.qty == null || (d.qty is int && d.qty >= 1 && d.qty <= 99))
+        && (d.unit == null || isText(d.unit, 0, 40))
+        && (d.note == null || isText(d.note, 0, 200))
+        && d.sectionId in sectionIds()
+        && d.status in ['pending', 'cart', 'missing']
+        && (d.priceCents == null || isCents(d.priceCents))
+        && isUid(d.addedBy)
+        && d.addedAt is timestamp
+        && (d.checkedAt == null || d.checkedAt is timestamp)
+        && (d.checkedBy == null || isUid(d.checkedBy));
+    }
+
+    // Quién tachó y cuándo no se puede falsear: al pasar a «carro» o «no hay»
+    // se firma con el uid propio y la hora del servidor; al reabrir se borra;
+    // y si el estado no cambia, no se toca.
+    function checkStateOnUpdate() {
+      let d = request.resource.data;
+      return (d.status == 'pending' && d.checkedAt == null && d.checkedBy == null)
+        || (d.status != 'pending'
+            && d.status == resource.data.status
+            && d.checkedAt == resource.data.checkedAt
+            && d.checkedBy == resource.data.checkedBy)
+        || (d.status != 'pending'
+            && d.checkedAt == request.time
+            && d.checkedBy == request.auth.uid);
+    }
+
+    function isValidStore(d) {
+      return d.keys().hasAll(['name', 'sectionOrder'])
+        && d.keys().hasOnly(['name', 'sectionOrder'])
+        && isText(d.name, 1, 40)
+        && d.sectionOrder is list && d.sectionOrder.size() <= 12
+        && d.sectionOrder.toSet().size() == d.sectionOrder.size()
+        && d.sectionOrder.toSet().hasOnly(sectionIds());
+    }
+
+    function isValidProduct(d) {
+      return d.keys().hasAll(['displayName', 'sectionId', 'timesBought', 'lastBoughtAt'])
+        && d.keys().hasOnly(['displayName', 'sectionId', 'timesBought', 'lastBoughtAt',
+                             'prices', 'rank'])
+        && isText(d.displayName, 1, 120)
+        && d.sectionId in sectionIds()
+        && d.timesBought is int && d.timesBought >= 0 && d.timesBought <= 100000
+        && (d.lastBoughtAt == null || d.lastBoughtAt is timestamp)
+        && (!('prices' in d) || (d.prices is map && d.prices.size() <= 10))
+        && (!('rank' in d) || (d.rank is map && d.rank.size() <= 10));
+    }
+
+    function isValidTrip(d) {
+      return d.keys().hasAll(['storeId', 'startedAt', 'endedAt', 'participants', 'sequence',
+                              'missing', 'totalCents'])
+        && d.keys().hasOnly(['storeId', 'startedAt', 'endedAt', 'participants', 'sequence',
+                             'missing', 'totalCents'])
+        && isText(d.storeId, 1, 64)
+        && d.startedAt is timestamp
+        && (d.endedAt == null || d.endedAt is timestamp)
+        && d.participants is list && d.participants.size() <= 20
+        && d.sequence is list && d.sequence.size() <= 500
+        && d.missing is list && d.missing.size() <= 500
+        && d.totalCents is int && d.totalCents >= 0 && d.totalCents <= 100000000;
+    }
+
+    function isValidInvite(d) {
+      return d.keys().hasAll(['householdId', 'householdName', 'createdBy', 'inviterName', 'createdAt'])
+        && d.keys().hasOnly(['householdId', 'householdName', 'createdBy', 'inviterName', 'createdAt'])
+        && isText(d.householdId, 1, 128)
+        && isText(d.householdName, 1, 60)
+        && isText(d.inviterName, 1, 30)
+        && d.createdAt is timestamp;
     }
 
     // Unirse: solo se añade el propio uid al final de `members`, solo cambian
     // `members` y `joinCode`, y `joinCode` es una invitación de este hogar.
     function isJoining(hid) {
-      let invitePath = /databases/$(database)/documents/invites/$(request.resource.data.joinCode);
+      let d = request.resource.data;
       return signedIn()
         && !(request.auth.uid in resource.data.members)
-        && request.resource.data.members == resource.data.members.concat([request.auth.uid])
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'joinCode'])
-        && exists(invitePath)
-        && get(invitePath).data.householdId == hid;
+        && d.members == resource.data.members.concat([request.auth.uid])
+        && d.members.size() <= 20
+        && d.diff(resource.data).affectedKeys().hasOnly(['members', 'joinCode'])
+        && isText(d.joinCode, 1, 64)
+        && exists(/databases/$(database)/documents/invites/$(d.joinCode))
+        && get(/databases/$(database)/documents/invites/$(d.joinCode)).data.householdId == hid;
     }
+
+    // ---------------------------------------------------------------
+    // Hogares y sus subcolecciones
+    // ---------------------------------------------------------------
 
     match /households/{hid} {
       allow read: if signedIn() && request.auth.uid in resource.data.members;
 
       allow create: if signedIn()
-        && request.resource.data.members == [request.auth.uid];
+        && isValidHousehold(request.resource.data)
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.createdAt == request.time
+        && !('joinCode' in request.resource.data);
 
-      // Un miembro puede editar el hogar (p. ej. el nombre) sin tocar `members`;
-      // un no miembro solo puede unirse con un código válido.
+      // Un miembro solo puede cambiar el nombre; un no miembro solo puede
+      // unirse con un código válido.
       allow update: if (
           signedIn()
           && request.auth.uid in resource.data.members
-          && request.resource.data.members == resource.data.members
-        ) || isJoining(hid);
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && isValidHousehold(request.resource.data)
+        ) || (isJoining(hid) && isValidHousehold(request.resource.data));
 
       allow delete: if false;
 
-      // Subcolecciones de un nivel: items, stores, products, trips.
-      match /{collection}/{docId} {
-        allow read, write: if isMember(hid);
+      // Cada miembro gestiona solo su propia ficha (nombre y color).
+      match /members/{uid} {
+        allow read: if isMember(hid);
+        allow create: if isMember(hid)
+          && request.auth.uid == uid
+          && isValidMember(request.resource.data)
+          && request.resource.data.joinedAt == request.time;
+        allow update: if isMember(hid)
+          && request.auth.uid == uid
+          && isValidMember(request.resource.data)
+          && request.resource.data.joinedAt == resource.data.joinedAt;
+        allow delete: if false;
+      }
+
+      match /items/{itemId} {
+        allow read: if isMember(hid);
+        allow create: if isMember(hid)
+          && isValidItem(request.resource.data)
+          && request.resource.data.status == 'pending'
+          && request.resource.data.checkedAt == null
+          && request.resource.data.checkedBy == null
+          && request.resource.data.addedBy == request.auth.uid
+          && request.resource.data.addedAt == request.time;
+        allow update: if isMember(hid)
+          && isValidItem(request.resource.data)
+          && request.resource.data.addedBy == resource.data.addedBy
+          && request.resource.data.addedAt == resource.data.addedAt
+          && checkStateOnUpdate();
+        allow delete: if isMember(hid);
+      }
+
+      match /stores/{storeId} {
+        allow read: if isMember(hid);
+        allow create, update: if isMember(hid) && isValidStore(request.resource.data);
+        allow delete: if isMember(hid);
+      }
+
+      match /products/{normName} {
+        allow read: if isMember(hid);
+        allow create, update: if isMember(hid)
+          && isText(normName, 1, 120)
+          && isValidProduct(request.resource.data);
+        allow delete: if isMember(hid);
+      }
+
+      match /trips/{tripId} {
+        allow read: if isMember(hid);
+        // Las compras terminadas son historial: se crean una vez y no se reescriben.
+        allow create: if isMember(hid) && isValidTrip(request.resource.data);
+        allow update, delete: if false;
       }
     }
 
+    // ---------------------------------------------------------------
+    // Invitaciones
+    // ---------------------------------------------------------------
+
     match /invites/{code} {
       // Quien conoce el código (largo y aleatorio) puede leer a qué hogar apunta.
+      // No se puede listar: no hay forma de descubrir códigos.
       allow get: if signedIn();
       allow list: if false;
       allow create: if signedIn()
+        && code.size() >= 16
+        && isValidInvite(request.resource.data)
         && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt == request.time
         && isMember(request.resource.data.householdId);
       allow update: if false;
       allow delete: if signedIn() && isMember(resource.data.householdId);

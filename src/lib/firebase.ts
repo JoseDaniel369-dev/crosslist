@@ -37,6 +37,8 @@ export const auth = getAuth(app)
  */
 export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  // Las ediciones parciales pueden traer campos sin valor: se ignoran en vez de fallar.
+  ignoreUndefinedProperties: true,
 })
 
 if (useEmulators) {
