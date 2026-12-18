@@ -1,5 +1,7 @@
 # CrossList 🛒
 
+[![CI](https://github.com/JoseDaniel369-dev/crosslist/actions/workflows/ci.yml/badge.svg)](https://github.com/JoseDaniel369-dev/crosslist/actions/workflows/ci.yml)
+
 **Tu lista de la compra que te guía por el súper.**
 
 CrossList fija un **objetivo** ("Ve a por: Leche"). Lo metes en el carro, se tacha con una animación y aparece el siguiente, en el orden del recorrido de tu supermercado. Por el camino:
@@ -10,8 +12,8 @@ CrossList fija un **objetivo** ("Ve a por: Leche"). Lo metes en el carro, se tac
 
 Gratis, sin anuncios, sin registro, funciona sin cobertura y se instala en Android e iPhone.
 
-> **Estado:** en desarrollo, fase 1. El andamiaje está listo y el diseño y las funcionalidades vienen ahora.
-> El plan completo (funcionalidades, modelo de datos y decisiones) está en [docs/PLAN.md](docs/PLAN.md).
+> **Estado:** la **fase 1 está terminada y publicada** en <https://croist-930bd.web.app>. Falta probarla en móviles reales; después empieza la fase 2.
+> El plan completo (funcionalidades, modelo de datos, decisiones y el orden de construcción de la F1 y la F2) está en [docs/PLAN.md](docs/PLAN.md).
 
 ## ¿Por qué?
 
@@ -50,7 +52,7 @@ Apuntar la lista en un mensaje obliga a releerla entera cada vez que coges algo.
 
 ### 📝 Planificar
 
-- **F1** Añadir con autocompletado: tu historial más ~400 productos con icono.
+- **F1** Añadir con autocompletado: tu historial más ~690 productos de un diccionario propio (sin iconos).
 - **F1** **Pegar la lista desde WhatsApp**: detecta cantidades, quita viñetas y junta duplicados.
 - **F1** Clasificación automática por secciones (y recuerda tus correcciones), cantidad y nota, y compartir como texto.
 - **F2** "Lo de siempre", plantillas y compartir desde WhatsApp directamente a la app (Android).
@@ -105,26 +107,26 @@ npm run dev:emu
 
 ### Conectar con un proyecto real de Firebase
 
-1. Crea un proyecto en <https://console.firebase.google.com> (plan Spark, sin tarjeta).
-2. En **Authentication**, activa los proveedores _Anónimo_ y _Google_.
-3. Crea la **Firestore Database** en la región `europe-southwest1` (Madrid).
-4. Registra una **app web**, ejecuta `cp .env.example .env.local` y rellénalo con su configuración.
-5. Pon el id de tu proyecto en `.firebaserc`, en lugar de `demo-crosslist`.
-6. Ejecuta `npx firebase login` y después `npm run dev` (contra el proyecto real) o `npm run deploy` (para publicar).
+1. Crea un proyecto en <https://console.firebase.google.com> (plan Spark, sin tarjeta; sin Analytics).
+2. En **Authentication**, activa el proveedor _Anónimo_ y **desactiva** la «limpieza automática» de cuentas anónimas: borraría a los miembros del hogar que llevan tiempo sin entrar. _Google_ solo hará falta en la F2 (vincular cuenta).
+3. Crea la **Firestore Database** en modo producción y en una región de la UE (el proyecto actual usa `eur3`).
+4. Registra una **app web**, ejecuta `cp .env.example .env.local` y rellénalo con su configuración (`.env.local` no se sube a git; las claves web de Firebase no son secretas: la seguridad la ponen las reglas).
+5. Añade el id de tu proyecto a `.firebaserc` con el alias `prod` (el alias `default` es `demo-crosslist`, para los emuladores).
+6. Ejecuta `npx firebase login`, publica las reglas y los índices con `npx firebase deploy --only firestore --project prod` y la web con `npm run deploy`.
 
 ## Scripts
 
-| Script                                                  | Qué hace                                                        |
-| ------------------------------------------------------- | --------------------------------------------------------------- |
-| `npm run dev`                                           | App contra el proyecto real (necesita `.env.local`)             |
-| `npm run dev:emu`                                       | Emuladores + app en modo emulador                               |
-| `npm run build`                                         | Typecheck + build de producción con service worker              |
-| `npm run test`                                          | Tests unitarios (Vitest)                                        |
-| `npm run test:rules`                                    | Tests de las reglas de seguridad de Firestore (con el emulador) |
-| `npm run e2e`                                           | Tests E2E en iPhone 13 (WebKit) y Pixel 7 (Chromium)            |
-| `npm run lint` · `npm run typecheck` · `npm run format` | Calidad de código                                               |
-| `npm run pwa:assets`                                    | Regenera iconos y favicon a partir de `public/logo.svg`         |
-| `npm run deploy`                                        | Build y despliegue en Firebase Hosting                          |
+| Script                                                  | Qué hace                                                             |
+| ------------------------------------------------------- | -------------------------------------------------------------------- |
+| `npm run dev`                                           | App contra el proyecto real (necesita `.env.local`)                  |
+| `npm run dev:emu`                                       | Emuladores + app en modo emulador                                    |
+| `npm run build`                                         | Typecheck + build de producción con service worker                   |
+| `npm run test`                                          | Tests unitarios (Vitest)                                             |
+| `npm run test:rules`                                    | Tests de las reglas de seguridad de Firestore (con el emulador)      |
+| `npm run e2e`                                           | Tests E2E en iPhone 13 (WebKit) y Pixel 7 (Chromium), con emuladores |
+| `npm run lint` · `npm run typecheck` · `npm run format` | Calidad de código                                                    |
+| `npm run pwa:assets`                                    | Regenera iconos y favicon a partir de `public/logo.svg`              |
+| `npm run deploy`                                        | Build y despliegue en Hosting **del proyecto real** (alias `prod`)   |
 
 ## Estructura
 
@@ -134,14 +136,15 @@ src/
   lib/         firebase.ts (init + caché offline + emuladores) y APIs del navegador
   domain/      tipos y lógica pura con tests (parseList, categorize, queue, pricing, progress…)
   data/        secciones del súper y diccionario de productos
-  api/         acceso a Firestore (CRUD + hooks en tiempo real)
-  state/       sesión de compra (Zustand)
+  api/         acceso a Firestore (hogares, lista, catálogo; escrituras sin esperar)
+  state/       sesión de compra, hogar y preferencias (Zustand)
   screens/     Lista, Comprar (Modo Objetivo), Tiendas, Ajustes, Unirse
   components/  piezas de UI reutilizables
 tests/rules/   tests de firestore.rules
 e2e/           tests Playwright en tamaño móvil
 docs/          PLAN.md (plan y decisiones), ESTADO.md (dónde va el desarrollo), PUESTA-EN-MARCHA.md, design/ (boceto aprobado)
 scripts/       instalar-skills.sh (skills de Claude Code del proyecto)
+.github/       ci.yml: formato, tipos, lint, tests, reglas, E2E y build en cada push
 DESIGN.md      sistema de diseño "Panel de salidas"
 ```
 
@@ -150,8 +153,9 @@ DESIGN.md      sistema de diseño "Panel de salidas"
 - [x] Investigación de mercado y plan
 - [x] Andamiaje: PWA, Firebase con emuladores, reglas de seguridad y tests
 - [x] Dirección de diseño "Panel de salidas" ([DESIGN.md](DESIGN.md)) y Modo Objetivo con la lista de ejemplo
-- [ ] **F1**: dominio → hogar → lista → Modo Objetivo conectado → tienda → pulido → despliegue
-- [ ] **F2**: gamificación completa, presupuesto, varias tiendas con aprendizaje, presencia en vivo, historial
+- [x] **F1**: dominio, hogar compartido, lista, Modo Objetivo, tienda con orden de secciones editable, pulido (temas, accesibilidad, layout) y despliegue en Firebase
+- [ ] Probar la F1 en móviles reales (Android e iPhone) con una compra de verdad
+- [ ] **F2** (plan detallado en [docs/PLAN.md §8](docs/PLAN.md)): varias tiendas, precio avanzado y presupuesto, tiempo y resumen, aprendizaje del recorrido, cantidades parciales, plantillas, presencia en vivo, gamificación, historial, copia de seguridad y modo zurdo
 
 ## Licencia
 

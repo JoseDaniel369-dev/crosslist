@@ -2,7 +2,7 @@
 
 > **Para Claude:** lee este archivo al empezar una sesión nueva, sobre todo en otro ordenador, donde no está la memoria de sesiones anteriores. Mantenlo al día al cerrar cada bloque de trabajo.
 
-Última actualización: **17/12/2026**. Todo está en `main` en GitHub y no queda nada sin subir.
+Última actualización: **18/12/2026**. **La F1 está terminada, commiteada en `main` y desplegada** en <https://croist-930bd.web.app>. Lo siguiente es probarla en móviles reales y empezar la F2 (plan en [`PLAN.md`](PLAN.md) §8).
 
 Si el ordenador es nuevo, sigue antes [`PUESTA-EN-MARCHA.md`](PUESTA-EN-MARCHA.md): programas, identidad de git, skills y comprobaciones.
 
@@ -10,34 +10,57 @@ Si el ordenador es nuevo, sigue antes [`PUESTA-EN-MARCHA.md`](PUESTA-EN-MARCHA.m
 
 Fase **F1**, según [`PLAN.md`](PLAN.md) §6:
 
-| Paso                          | Estado                                                                                                                                      |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Dirección de diseño        | ✅ Terminado: "Panel de salidas", [`DESIGN.md`](../DESIGN.md)                                                                               |
-| 2. Dominio                    | 🟡 Hechos `ordering`, `queue`, `pricing` y `progress` con tests. **Faltan** `normalize`, `parseList` y `categorize`                         |
-| 3. Hogar                      | ⏳ **Siguiente**                                                                                                                            |
-| 4. Lista                      | ⏳                                                                                                                                          |
-| 5. Modo Objetivo              | 🟡 Pantalla hecha con la lista de ejemplo en memoria. Falta conectarla al hogar, deslizar "Al carro", voz, pantalla encendida y vista Lista |
-| 6. Tienda                     | ⏳                                                                                                                                          |
-| 7. Pulido                     | ⏳ (incluye el selector de tema y alto contraste en Ajustes)                                                                                |
-| 8. Firebase real y despliegue | ⏳ Necesita que el usuario cree el proyecto (ver README)                                                                                    |
+| Paso                          | Estado                                                                                                                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Dirección de diseño        | ✅ Terminado: "Panel de salidas", [`DESIGN.md`](../DESIGN.md)                                                                                                                                                                                           |
+| 2. Dominio                    | ✅ Terminado: `ordering`, `queue`, `pricing`, `progress`, `normalize`, `parseList` y `categorize` (con diccionario), con tests                                                                                                                          |
+| 3. Hogar                      | ✅ Terminado: auth anónima, onboarding de 3 pasos, crear hogar, invitar y unirse por enlace, miembros con color, ajustes, reglas y API                                                                                                                  |
+| 4. Lista                      | ✅ Terminado: añadir con sugerencias, pegar de WhatsApp con vista previa, editar, cambiar sección (el hogar lo aprende), quitar con deshacer, compartir como texto                                                                                      |
+| 5. Modo Objetivo              | ✅ Terminado: conectado al hogar, deslizar (derecha = Al carro, izquierda = Saltar), añadir sobre la marcha, Vista Lista, aviso de sección completada, confeti al terminar, voz, vibración, sonido y pantalla encendida                                 |
+| 6. Tienda                     | ✅ Terminado: nombre de la tienda y orden de secciones editable (arrastrar, flechas, Subir/Bajar) con «Orden habitual»                                                                                                                                  |
+| 7. Pulido                     | ✅ Terminado: tema y alto contraste, accesibilidad (validar al enviar, títulos y foco por ruta, alternativa a arrastrar), `fix-layout-shift`, `web-design-guidelines` y revisión a 320 px                                                               |
+| 8. Firebase real y despliegue | ✅ **Desplegado el 18/12**: <https://croist-930bd.web.app> (proyecto `croist-930bd`, plan Spark, Firestore `eur3`). Reglas, índices y Hosting publicados; crear hogar y añadir un producto probados en el proyecto real. Falta probar en móviles reales |
+| 9. Revisión y CI              | ✅ **18/12**: revisión del código (ver §2.8), cabeceras de seguridad en Hosting, compras inmutables en las reglas y CI en GitHub Actions (`.github/workflows/ci.yml`)                                                                                   |
 
-**Estado de las comprobaciones:** typecheck y lint limpios; 36 tests unitarios, 11 tests de reglas y 14 E2E (iPhone 13 WebKit y Pixel 7 Chromium) en verde; el build genera el service worker con las fuentes.
+**Estado de las comprobaciones:** typecheck, lint y prettier limpios; 222 tests unitarios, 39 de reglas (emulador) y 62 E2E + 8 omitidos (iPhone 13 WebKit y Pixel 7 Chromium) en verde; el build genera el service worker. `npm run e2e` levanta solo los emuladores de Auth y Firestore. El E2E «dos dispositivos» solo corre en Chromium: el WebKit de Playwright en Windows pierde peticiones del emulador.
 
 ## 2. Siguientes pasos, en orden
 
-1. **Terminar el dominio** (`src/domain`, funciones puras con su `*.test.ts`):
-   - `normalize.ts`: minúsculas, sin tildes ni cantidades, singular básico ("tomates" → "tomate"). Ahora hay una versión mínima, `normalizeName`, en `src/data/demoList.ts`; muévela al dominio.
-   - `parseList.ts`: texto pegado de WhatsApp → `{ name, qty, unit }[]`. Debe manejar viñetas, números, emojis, "2x", "x2", "1kg", "media docena" y duplicados. Prueba con mensajes reales.
-   - `categorize.ts` y `src/data/products.es.json`: unos 400 productos con alias, sección e icono. El orden de búsqueda es la memoria del hogar, luego el nombre exacto, luego la primera palabra y, si nada encaja, "Otros".
-2. **Hogar** (paso 3). Carga antes las skills `firebase-auth-basics`, `firebase-firestore`, `firestore-rules-creation` y `firebase-security-rules-auditor`.
-   - Auth anónima automática al abrir.
-   - Crear "Mi hogar".
-   - Invitar con `/unirse/:code`: la ruta y `JoinScreen` ya existen como esqueleto.
-   - Miembros con color.
-   - Hooks de `src/api`: es la única capa que habla con Firestore y convierte `Timestamp` a epoch ms.
-   - Las reglas y sus 11 tests ya cubren hogar, miembros e invitaciones. Cualquier campo nuevo se refleja en `firestore.rules` y en `tests/rules/`.
-3. **Conectar el Modo Objetivo**: `src/state/shopSession.ts` toma ahora `createDemoItems()`. Pasará a leer los productos del hogar y a escribir sin `await` (offline-first). La cola, el deshacer y el precio ya están resueltos en el estado y el dominio.
-4. **Lista** (paso 4): añadir con autocompletado, pegar desde WhatsApp, editar cantidad y nota, agrupar por secciones y compartir como texto. Antes de diseñarla, carga `impeccable` (el contexto se lee de `PRODUCT.md` y `DESIGN.md`) y sigue el mundo del panel de salidas.
+1. ✅ **Dominio terminado** (`src/domain`, funciones puras con su `*.test.ts`):
+   - ✅ `normalize.ts`: `normalizeName` (minúsculas, sin tildes ni cantidades, singular básico, conserva la «ñ»), `foldText` y `singularize`. `demoList.ts` ya lo importa de aquí.
+   - ✅ `parseList.ts`: texto pegado → `{ name, qty, unit }[]`. Convención: `qty` = unidades ("2 leches" → 2; `null` es uno); `unit` = texto para mostrar ("1 kg", "1,5 L", "docena", "media docena"), porque un peso no multiplica el precio. Quita cabeceras de WhatsApp, viñetas, numeración, casillas y emojis; separa por comas y une repetidos (misma unidad suma cantidades). **No** extrae envases ("2 bolsas de basura" se queda tal cual).
+   - ✅ `categorize.ts` y `src/data/products.es.json` (~690 entradas, **sin icono**: el usuario lo decidió el 18/12). El diccionario es `{ sección: [productos] }` y los sinónimos son entradas más; se normalizan con `normalizeName`, así que se escriben con tildes y en cualquier número. `categorize(nombre, memoria?)` devuelve `{ sectionId, source }` y busca: memoria del hogar (`Map` normName → sección, la construirá `src/api`), frase más larga desde el principio del nombre (incluye el nombre exacto y la primera palabra), frases posteriores ("botellas de agua" → "agua") y "Otros". Un test impide repetir un producto en dos secciones y comprueba que la lista de ejemplo coincide con el diccionario. Para ampliar: añade la entrada al JSON; si un producto va mal, añade la frase completa en su sección (gana la más larga).
+2. ✅ **Hogar** (paso 3). `src/api` (única capa con Firestore: `households`, `items`, `catalog`, `auth`, `errors`, `convert`), `src/state/app.ts` + `sync.ts` (arranque, conexión al hogar, `localStorage crosslist.householdId`) y las pantallas `Gate`, `WelcomeScreen`, `JoinScreen` y `SettingsScreen`. Detalles que conviene recordar:
+   - Crear un hogar **espera** la confirmación del servidor (gesto de primera vez, exige red); los oyentes de subcolecciones esperan a que el hogar deje de ser escritura local pendiente, para no recibir `permission-denied`.
+   - La memoria de precios y secciones se actualiza al **terminar la compra** (`finishTrip`, un lote), no al meter al carro; así Deshacer es simple.
+   - Las reglas se combinan con OR: no hay comodín `/{collection}/{docId}`. Validadores en crear y actualizar, esquema estricto y firma de tachado.
+   - `/probar` es la lista de ejemplo (`useDemoSession`, en memoria); la compra real usa `useShopSession`.
+3. ✅ **Lista** (paso 4): `ListScreen` con `AddItemField` (las sugerencias sustituyen a la lista mientras se escribe, sin empujarla), `PastePanel`, `ItemEditor` y deshacer al quitar. Dominio nuevo: `suggest`, `addItems` (`planAdd`, recorta a los límites de las reglas), `shareText` y `groupBySection`. La barra inferior mide 56 px y `THUMB_ZONE_ABOVE_NAV` depende de ese valor.
+4. ✅ **Modo Objetivo con el hogar** (paso 5):
+   - **Deslizar** (`src/lib/useSwipe.ts`): sigue al dedo 1:1 escribiendo `transform` directo; al soltar vuelve con transición CSS y confirma por distancia (34 % del ancho) o por velocidad con al menos 64 px. `touch-action: pan-y`; no empieza sobre botones ni campos.
+   - **Vista Lista** (`ShopList`): tocar tacha en su sitio y volver a tocar reabre (`reopen` en el almacén, con su deshacer). «No hay» va aparte.
+   - **Añadir sobre la marcha** con el hook `useAddItems` (compartido con la Lista); un producto de una sección anterior pasa a ser el objetivo.
+   - **Celebraciones**: «X completada» en la línea de la sección y `ConfettiBurst` solo al pasar a «Todo listo» durante la compra (sin movimiento reducido no se pinta).
+   - **Preferencias del dispositivo** (`state/prefs.ts`, en Ajustes → Compra): voz, vibración, sonido y pantalla encendida; solo se ofrecen las que el dispositivo admite (`lib/device.ts`).
+   - `JoinScreen` distingue «invitación inválida» de «sin conexión» (antes lo confundía).
+5. ✅ **Tienda** (paso 6): `StoresScreen` + `SectionOrderList`. La fila arrastrada sigue al dedo 1:1 (`transform` directo, autoscroll en los bordes); las demás se apartan con transición corta y al soltar se asienta (200 ms) y se guarda. Alternativas sin arrastrar (WCAG 2.5.7): flechas ↑↓ en el asa y, al tocar el asa, barra Subir/Bajar/Listo. `moveItem` y `dragTargetIndex` son puros (`ordering.ts`). Sin tienda cargada (primer viaje al servidor pendiente) se muestra un aviso. Los E2E de Tienda se omiten en WebKit (pérdida de peticiones del emulador en Windows).
+6. 🔧 **Pulido** (paso 7):
+   - ✅ Tema (Automático/Claro/Oscuro) y alto contraste en Ajustes → Aspecto (`lib/theme.ts`, `usePrefs`); un script en `index.html` lo aplica antes del primer pintado y la barra del navegador sigue al fondo.
+   - ✅ Accesibilidad: los formularios se validan al enviar (`aria-invalid` + mensaje + foco, ya no se deshabilita el botón), `RouteEffects` pone el título de la pestaña y mueve el foco al `<main>` al navegar, el panel de bienvenida deja de girar tras 5 s, región `role="status"` fija en las sugerencias y `scroll-padding-bottom` para que la barra no tape el campo enfocado.
+   - ✅ `fix-layout-shift` (medido con Chrome, Slow 4G, sin caché, 390 y 1440 px, contra el build): Modo Objetivo pasaba de CLS 0,069 a 0 (el párrafo «Siguiente» sin contenido no reservaba su línea, el botón «Añadir» subía y bajaba al llegar la cola, y los contenedores de pantalla no tenían `w-full`); Lista: «Compartir» ya no aparece al llegar los productos (se deshabilita). Quedan 0 desplazamientos en todas las pantallas. No se grabó vídeo (sin ffmpeg).
+   - ✅ PWA revisada (manifiesto y service worker correctos).
+   - ✅ `web-design-guidelines`: sin `transition: all`, sin `div onClick`, sin `outline-none` sin sustituto; `autocomplete="off"` por defecto en `TextField` y en el pegado; `translate="no"` en la marca.
+   - ✅ Revisión a 320 px con Chrome sobre el build (claro, oscuro y alto contraste): sin desbordes horizontales ni errores de consola. Encontró un fallo real: la fila Saltar · Deshacer · No hay se salía 24 px en el Modo Objetivo (ahora los dos botones de texto se reparten el ancho). El alto contraste es un esquema único (blanco/negro) que sustituye al tema; Ajustes lo dice.
+   - ⏳ Sin hacer del todo: pasada completa de `better-interface` con las siete skills de dominio (se cubrieron accesibilidad, maquetación y pautas web; contraste medido por pares, tipografía y copy quedan sin barrido formal). «Orden habitual» en Tienda no tiene deshacer.
+7. 🔧 **Firebase real y despliegue** (paso 8). Hecho en la consola (desde Chrome): proyecto `croist-930bd`, app web «CrossList web», Auth anónima habilitada **sin** «limpieza automática» (borraría a miembros inactivos del hogar), Firestore `eur3` en modo producción, sin Analytics ni Gemini. `.env.local` (ignorado por git) lleva la config web; `.firebaserc` tiene el alias `prod`, y `npm run deploy` despliega con `--project prod`. Desplegado con `npx firebase deploy --only firestore --project prod` y `npm run deploy`. Para republicar: `npm run deploy`. En la base real quedó un hogar de prueba («Mi hogar», miembro «Prueba», producto «Leche»); se puede borrar desde la consola de Firestore.
+
+8. ✅ **Revisión y depuración** (18/12). Se revisó el código buscando fallos y se corrigió:
+   - **Compra perdida si otro miembro borraba un producto:** `finishTrip` metía la compra, los borrados y las reaperturas de «No hay» en un único lote atómico; si otro miembro había borrado un producto que se reabría, caía **todo** el lote. Ahora las reaperturas (y `setItemStates`) van en lotes propios (`commitEach`, `src/api/items.ts`) y el rechazo por producto inexistente (`not-found` o `permission-denied`, porque sin documento las reglas no validan la firma) no se avisa. Test: `e2e/offline.spec.ts` (falla con el lote único antiguo). Un `finishTrip` sin nada que cerrar ya no escribe una compra vacía.
+   - **Compras reescribibles:** las reglas permitían `update` en `trips`; ahora son inmutables (test en `tests/rules`).
+   - **Cabeceras de seguridad** en Hosting (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`).
+   - `engines.node` alineado con `.nvmrc` (24); borrado `Placeholder.tsx` (sin uso); `npm audit` sin vulnerabilidades.
+   - **Revisado y descartado:** el service worker no recarga la página al actualizarse (`registerSW.js` solo registra, no hay `virtual:pwa-register`), así que no interrumpe una compra; `Timestamp` pendiente se lee con `serverTimestamps: 'estimate'`.
+   - **Conocido y pospuesto a la F2** (ver `PLAN.md` §8): invitaciones sin caducidad, no se puede salir del hogar, dos miembros terminando a la vez duplican la compra, «Orden habitual» sin deshacer.
 
 ## 3. Decisiones del usuario (no las cambies sin preguntar)
 
@@ -86,5 +109,5 @@ Fase **F1**, según [`PLAN.md`](PLAN.md) §6:
 | `src/components/QueueList.tsx`                      | Cola ("Lo tengo delante") y lista de "No había"                                       |
 | `src/components/UndoToastRow.tsx` y `undoToast.tsx` | Aviso de deshacer (Sonner sin estilos, un único aviso)                                |
 | `src/state/shopSession.ts`                          | Estado de la compra (Zustand) con pila de deshacer                                    |
-| `src/data/demoList.ts`                              | Lista de ejemplo sintética (se sustituirá por el hogar)                               |
+| `src/data/demoList.ts`                              | Lista de ejemplo sintética (solo para `/probar`)                                      |
 | `src/index.css`                                     | Sistema de diseño: tokens, temas, paletas y animaciones                               |

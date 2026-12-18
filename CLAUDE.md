@@ -6,6 +6,8 @@ PWA de lista de la compra que **guía la compra en vivo**. Fija un objetivo ("Ve
 
 **`docs/PLAN.md` es la fuente de verdad**: funcionalidades aprobadas (F1 y F2), modelo de datos y orden de construcción. Léelo antes de diseñar o implementar algo.
 
+La F1 está terminada y desplegada (<https://croist-930bd.web.app>, alias `prod`). El orden de construcción de la F2 está en `docs/PLAN.md` §8: sigue ese orden y su secuencia por bloque.
+
 - No añadas nada de "Fuera de alcance" salvo que el usuario lo pida.
 - Si algo cambia, actualiza `docs/PLAN.md` y `README.md`.
 
@@ -13,6 +15,7 @@ PWA de lista de la compra que **guía la compra en vivo**. Fija un objetivo ("Ve
 
 - `npm run dev:emu`: emuladores de Firebase + app (no necesita proyecto real).
 - `npm run typecheck` · `npm run lint` · `npm run test` · `npm run test:rules` · `npm run e2e` · `npm run build`.
+- `npm run deploy`: build y Hosting en el proyecto real (`--project prod`); las reglas se publican aparte con `npx firebase deploy --only firestore --project prod`.
 - Antes de dar algo por terminado: typecheck, lint y los tests afectados deben pasar.
 - El CLI de Firebase está fijado como devDependency: usa `npx firebase …`, **nunca** `npx -y firebase-tools@latest`.
 

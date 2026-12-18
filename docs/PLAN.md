@@ -81,7 +81,7 @@ El **modo guiado con precio, progreso y gamificación, gratis, en español y par
 
 | Fase | Funcionalidad                                                                                                                                    |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| F1   | **Añadir rápido** con autocompletado: tu historial + diccionario de ~400 productos con icono                                                     |
+| F1   | **Añadir rápido** con autocompletado: tu historial + diccionario de ~690 productos (sin icono)                                                   |
 | F1   | **Pegar desde WhatsApp o notas**: detecta productos y cantidades ("2 leches", "1kg patatas"), quita viñetas y junta duplicados, con vista previa |
 | F1   | **Clasificación automática por secciones**; si corriges una, se recuerda para todo el hogar                                                      |
 | F1   | **Cantidad y nota** por producto ("la marca verde")                                                                                              |
@@ -175,64 +175,66 @@ Escáner de código de barras, detección del súper por ubicación, dictado por
 | `households/{hid}/members/{uid}`       | `displayName, color, joinedAt`                                                                                                                          | F1   |
 | `households/{hid}/items/{id}`          | `name, normName, qty, unit, note, sectionId, status ('pending'\|'cart'\|'missing'), priceCents, qtyInCart (F2), addedBy, addedAt, checkedBy, checkedAt` | F1   |
 | `households/{hid}/stores/{id}`         | `name, sectionOrder: string[]`                                                                                                                          | F1   |
-| `households/{hid}/products/{normName}` | `displayName, sectionId, icon, timesBought, lastBoughtAt, prices: { [storeId]: { lastCents, prevCents, at } }, rank: { [storeId]: number } (F2)`        | F1   |
+| `households/{hid}/products/{normName}` | `displayName, sectionId, timesBought, lastBoughtAt, prices: { [storeId]: { lastCents, prevCents, at } }, rank: { [storeId]: number } (F2)`              | F1   |
 | `households/{hid}/trips/{id}`          | `storeId, startedAt, endedAt, participants[], sequence: { normName, at, by }[], missing[], totalCents, budgetCents (F2), score (F2), backtracks (F2)`   | F1   |
 | `households/{hid}/sessions/{uid}`      | Presencia en vivo: `storeId, currentSectionId, done, total, assignedSections[], updatedAt`                                                              | F2   |
 | `households/{hid}/templates/{id}`      | `name, items[]`                                                                                                                                         | F2   |
 | `households/{hid}/meta/gamification`   | `streak, records, unlocked: { [achievementId]: at }`                                                                                                    | F2   |
-| `invites/{code}`                       | `householdId, createdBy, createdAt`                                                                                                                     | F1   |
+| `invites/{code}`                       | `householdId, householdName, createdBy, inviterName, createdAt`                                                                                         | F1   |
 
 **Reglas:**
 
 - Solo los miembros acceden al hogar y a sus subcolecciones.
 - Para unirse, el usuario solo puede añadir su propio uid y debe traer un `joinCode` que exista y apunte a ese hogar.
-- Ya está implementado en `firestore.rules`, con 11 tests.
+- Ya está implementado en `firestore.rules`, con 39 tests. Las compras (`trips`) son historial: se crean una vez y no se actualizan ni se borran.
+- Las colecciones de la F2 (`sessions`, `templates`, `meta/gamification`) y los campos nuevos (`qtyInCart`, `budgetCents`, `score`…) **no** están aún en las reglas: se añaden, con su test, en el paso de la F2 que los usa.
 
 ## 5. Lógica clave (`src/domain`, funciones puras con tests)
 
-| Módulo            | Qué hace                                                                                                                                          | Fase |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| `normalize.ts`    | Minúsculas, sin tildes ni cantidades, singular básico ("tomates" → "tomate")                                                                      | F1   |
-| `parseList.ts`    | Texto pegado → `{ name, qty, unit }[]`: viñetas, números, emojis, "2x", "x2", "1kg", "media docena", duplicados                                   | F1   |
-| `categorize.ts`   | Busca en la memoria del hogar, luego en `data/products.es.json` (nombre exacto y después primera palabra) y, si no hay nada, "Otros"              | F1   |
-| `ordering.ts`     | Clave de orden 0..1: el `rank` aprendido (F2) o, si no hay, la posición de la sección en el orden de la tienda                                    | F1   |
-| `queue.ts`        | Cola del Modo Objetivo: objetivo actual, siguientes, saltados al final, "lo tengo delante" y productos añadidos sobre la marcha                   | F1   |
-| `pricing.ts`      | Leer "1,15" como 115 céntimos, total de línea × cantidad, total del carro, último precio sugerido; subida o bajada en F2                          | F1   |
-| `progress.ts`     | Hechos y total, por sección, secciones completadas                                                                                                | F1   |
-| `learning.ts`     | Media móvil exponencial (EMA, α = 0,4) de la posición en el recorrido por tienda. Descarta compras de menos de 3 productos o de tachado en ráfaga | F2   |
-| `scoring.ts`      | Puntuación 0–100: olvidos 40, ruta limpia 25, tiempo 20, presupuesto 15 (si no hay presupuesto, su peso se reparte)                               | F2   |
-| `achievements.ts` | Reglas de logros, rachas y récords a partir de las compras                                                                                        | F2   |
+| Módulo            | Qué hace                                                                                                                                                                                                                     | Fase |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| `normalize.ts`    | Minúsculas, sin tildes ni cantidades, singular básico ("tomates" → "tomate")                                                                                                                                                 | F1   |
+| `parseList.ts`    | Texto pegado → `{ name, qty, unit }[]`: viñetas, números, emojis, "2x", "x2", "1kg", "media docena", duplicados                                                                                                              | F1   |
+| `categorize.ts`   | Busca en la memoria del hogar, luego en `data/products.es.json` (la frase más larga desde el principio del nombre, que incluye el nombre exacto y la primera palabra; después frases posteriores) y, si no hay nada, "Otros" | F1   |
+| `ordering.ts`     | Clave de orden 0..1: el `rank` aprendido (F2) o, si no hay, la posición de la sección en el orden de la tienda                                                                                                               | F1   |
+| `queue.ts`        | Cola del Modo Objetivo: objetivo actual, siguientes, saltados al final, "lo tengo delante" y productos añadidos sobre la marcha                                                                                              | F1   |
+| `pricing.ts`      | Leer "1,15" como 115 céntimos, total de línea × cantidad, total del carro, último precio sugerido; subida o bajada en F2                                                                                                     | F1   |
+| `progress.ts`     | Hechos y total, por sección, secciones completadas                                                                                                                                                                           | F1   |
+| `learning.ts`     | Media móvil exponencial (EMA, α = 0,4) de la posición en el recorrido por tienda. Descarta compras de menos de 3 productos o de tachado en ráfaga                                                                            | F2   |
+| `scoring.ts`      | Puntuación 0–100: olvidos 40, ruta limpia 25, tiempo 20, presupuesto 15 (si no hay presupuesto, su peso se reparte)                                                                                                          | F2   |
+| `achievements.ts` | Reglas de logros, rachas y récords a partir de las compras                                                                                                                                                                   | F2   |
 
 **Orden por defecto de las secciones:** Frutas y verduras → Panadería → Carne/Pescado → Lácteos y huevos → Despensa → Desayuno y dulces → Bebidas → Limpieza → Higiene → Mascotas/Bebé → **Congelados** → Otros.
 
 ## 6. Orden de construcción de la F1
 
 1. ✅ **Dirección de diseño** con `impeccable` y `ui-ux-pro-max`: "Panel de salidas", con tokens en `src/index.css`, el sistema en `DESIGN.md` y la pantalla del Modo Objetivo construida con la lista de ejemplo.
-2. **Dominio**: `normalize`, `parseList`, `categorize` (con el diccionario), `ordering`, `queue`, `pricing` y `progress`, todos con tests. Ya hechos: `ordering`, `queue`, `pricing` y `progress`.
-3. **Hogar**:
+2. ✅ **Dominio**: `normalize`, `parseList`, `categorize` (con el diccionario), `ordering`, `queue`, `pricing` y `progress`, todos con tests. ✅ Terminado.
+3. ✅ **Hogar**:
    - auth anónima;
    - crear hogar;
    - invitar y unirse;
    - miembros con color;
    - hooks de `src/api`.
-4. **Lista**:
+4. ✅ **Lista**:
    - añadir con autocompletado;
    - pegar desde WhatsApp;
    - editar cantidad y nota;
    - agrupar por secciones;
    - compartir como texto.
-5. **Modo Objetivo** (ya hecho con la lista de ejemplo: panel y cola, "Al carro", precio y total, progreso y mapa de secciones, deshacer, saltar y no hay; falta conectarlo al hogar):
+5. ✅ **Modo Objetivo** (terminado y conectado al hogar):
    - tarjeta del objetivo y cola;
-   - "Al carro" con botón y gesto;
+   - "Al carro" con botón y gesto de deslizar (a la izquierda, "Saltar");
    - precio con total en vivo;
    - progreso y mapa de secciones;
-   - celebraciones;
+   - celebraciones (sección completada y confeti al terminar);
    - deshacer, saltar y no hay;
+   - añadir sobre la marcha;
    - vista Lista;
-   - pantalla encendida, voz y vibración.
-6. **Tienda** con el orden de secciones editable arrastrando.
-7. **Pulido**: onboarding, temas, accesibilidad, PWA y auditorías (`better-interface`, `web-design-guidelines`, `fix-layout-shift`).
-8. **Proyecto real de Firebase**, despliegue en Hosting y prueba en móviles reales.
+   - pantalla encendida, voz, vibración y sonido (opcionales, en Ajustes).
+6. ✅ **Tienda** con el orden de secciones editable arrastrando.
+7. ✅ **Pulido**: onboarding, temas, accesibilidad, PWA y auditorías (`web-design-guidelines`, `fix-layout-shift`, revisión a 320 px). La pasada formal completa de `better-interface` queda para el cierre de la F2.
+8. ✅ **Proyecto real de Firebase** y despliegue en Hosting (<https://croist-930bd.web.app>). Pendiente: **prueba en móviles reales** (Android e iPhone) con una compra de verdad.
 
 ## 7. Verificación
 
@@ -244,3 +246,46 @@ Escáner de código de barras, detección del súper por ubicación, dictado por
   - funcionamiento sin conexión.
 - Revisión visual de cada pantalla con `playwright-cli` (capturas en tamaño móvil) y auditorías de diseño y accesibilidad.
 - Prueba real: instalar en Android e iPhone y hacer una compra con un rato en modo avión.
+
+## 8. Orden de construcción de la F2
+
+La F2 se construye en bloques pequeños que se entregan y despliegan por separado. Cada bloque sigue siempre la misma secuencia:
+
+1. **Dominio puro** con sus tests (`src/domain`, sin Firebase ni React).
+2. **Datos y reglas**: campos o colecciones nuevas en `firestore.rules`, con su test en `tests/rules/` (crear y actualizar, esquema estricto, tamaños).
+3. **API y estado** (`src/api`, `src/state`): escrituras sin `await`, UI optimista.
+4. **UI** con las skills de `CLAUDE.md` (móvil primero, zona del pulgar, objetivos de 56 px o más, `prefers-reduced-motion`).
+5. **E2E** del flujo nuevo (los de dos dispositivos, solo en Chromium).
+6. **Auditoría**: layout shift, 320 px, accesibilidad.
+7. **Documentación** (`ESTADO.md`, `PLAN.md`, `README.md`) y **despliegue** (`npx firebase deploy --only firestore --project prod` y `npm run deploy`).
+
+**Condiciones previas:** probar la F1 en móviles reales y recoger lo que moleste. Todo lo que apague puntuación, logros, sonidos o confeti respeta el **Modo zen** desde el primer bloque que lo toque.
+
+| Paso  | Bloque                | Qué incluye                                                                                                                                                                                     | Datos y reglas                                                                                                   | Módulos nuevos                                                  |
+| ----- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| F2.0  | Preparación           | Tienda activa en el estado (hoy se usa una fija: `DEFAULT_STORE_ID`); deshacer en «Orden habitual»; ancho máximo de la Lista en escritorio                                                      | —                                                                                                                | `state/activeStore.ts`                                          |
+| F2.1  | Varias tiendas        | Alta, renombrar, borrar y elegir tienda; cada una con su orden de secciones y sus precios                                                                                                       | `stores` ya admite varias; la tienda activa no se puede borrar si es la única                                    | —                                                               |
+| F2.2  | Precio avanzado       | Aviso «+0,10 € desde la última vez» (usa `prevCents`); presupuesto con barra y avisos al 80 % y al 100 %; estimaciones («~47 €», «te faltan ~12 €»)                                             | `trips.budgetCents` opcional (entero ≥ 0)                                                                        | `domain/budget.ts`, `domain/estimate.ts`                        |
+| F2.3  | Tiempo y resumen      | Cronómetro, tiempo restante según el ritmo, Badging API (pendientes en el icono, si el dispositivo lo admite) y pantalla de resumen al terminar                                                 | `trips.startedAt` ya existe                                                                                      | `domain/pace.ts`, `screens/TripSummary`                         |
+| F2.4  | Aprender el recorrido | Media móvil exponencial (α = 0,4) de la posición de cada producto por tienda al terminar; se descartan compras de menos de 3 productos o con tachado en ráfaga; `ordering` usa `rank` si existe | `products.rank` ya permitido en las reglas                                                                       | `domain/learning.ts`                                            |
+| F2.5  | Cantidades parciales  | «Metes 4 de 6, quedan 2»: `qtyInCart`; la cola, el total y el progreso son proporcionales                                                                                                       | `items.qtyInCart` (entero 0..99, ≤ `qty`) en crear, actualizar y la firma de tachado                             | cambios en `queue.ts`, `pricing.ts`, `trip.ts`                  |
+| F2.6  | Planificar            | «Lo de siempre» (productos con más `timesBought`), plantillas y compartir desde WhatsApp a la app (Web Share Target, solo Android)                                                              | `templates/{id}` (`name`, `items[]` con límites); `share_target` en el manifiesto y ruta `/compartir`            | `domain/frequent.ts`, `domain/templates.ts`                     |
+| F2.7  | Hogar en vivo         | Presencia («Ana está en Lácteos · 5/12»), encargos en directo («Nuevo · de Ana»), repartir secciones y vincular Google                                                                          | `sessions/{uid}` (escribe solo su dueño, leen los miembros); proveedor Google y dominio autorizado en la consola | `domain/assignment.ts`, `api/presence.ts`, `api/accountLink.ts` |
+| F2.8  | Gamificación          | Puntuación 0-100 (olvidos 40, ruta limpia 25, tiempo 20, presupuesto 15), récords, rachas semanales, logros, marcador amistoso y **Modo zen**                                                   | `meta/gamification` (solo miembros; validador de mapas y tamaños); `trips.score` y `trips.backtracks`            | `domain/scoring.ts`, `domain/achievements.ts`                   |
+| F2.9  | Historial             | Lista de compras (fecha, tienda, total, duración, productos), repetir una compra y estadísticas (gasto por semana, mes y tienda; más comprados)                                                 | Índices en `firestore.indexes.json`; `trips` sigue siendo inmutable                                              | `domain/stats.ts`, `screens/History`                            |
+| F2.10 | Privacidad y datos    | Copia de seguridad (exportar e importar JSON), **salir del hogar** y **borrar mis datos**                                                                                                       | Regla para que un miembro se quite solo de `members`; el último miembro borra el hogar desde el cliente          | `domain/backup.ts`                                              |
+| F2.11 | Zurdo y diestro       | Botones y zona del pulgar espejados; el gesto de deslizar se invierte                                                                                                                           | Preferencia local (`usePrefs.hand`)                                                                              | —                                                               |
+
+**Dependencias:** F2.0 antes de F2.1 y F2.4; F2.2 y F2.3 antes de F2.8 (la puntuación usa presupuesto y tiempo); F2.4 antes de F2.9; F2.5 toca `queue`, `pricing` y `trip`, así que va antes de F2.8 para no recalcular. F2.10 va el último de los que tocan datos porque necesita conocer todas las colecciones.
+
+**Riesgos y decisiones a vigilar:**
+
+- **Cuota de Spark** (50 000 lecturas y 20 000 escrituras al día): la presencia solo escribe al cambiar de sección o de producto, **no** con latido; cada `isMember` de las reglas cuesta una lectura extra (`get()`), así que se mide antes de F2.7.
+- **Invitaciones sin caducidad:** hoy un código vale para siempre. Decidir en F2.10 si caduca (p. ej. a los 7 días) o se puede revocar desde Ajustes.
+- **Borrar datos sin Cloud Functions** (no están en Spark): el borrado de subcolecciones lo hace el cliente, así que debe poder reanudarse si se corta.
+- **Dos miembros terminando la compra a la vez** duplican la entrada en `trips` y suman dos veces `timesBought`. Aceptable en la F1; en F2.9, con estadísticas, usar un id de compra determinista.
+- **Web Share Target** solo existe en Android; **Badging** en iPhone exige la PWA instalada y permiso.
+- **WebKit de Playwright en Windows** pierde peticiones del emulador: los E2E de dos dispositivos se ejecutan solo en Chromium (en CI, en Linux, se puede probar a activarlos en WebKit).
+- **Vincular Google** requiere habilitar el proveedor en la consola y añadir el dominio de Hosting a los autorizados; hay que gestionar `credential-already-in-use` (la cuenta de Google ya tenía otro hogar).
+
+**Definición de hecho de cada bloque:** typecheck, lint, prettier, tests unitarios, de reglas y E2E en verde; sin desplazamientos de maquetación (CLS 0) ni desbordes a 320 px; desplegado y probado en producción; documentación al día.

@@ -55,15 +55,28 @@ bash scripts/instalar-skills.sh
 ## 5. Comprobar que todo funciona
 
 ```bash
-npm run typecheck && npm run lint && npm run test   # 36 tests de dominio
-npm run test:rules                                  # 11 tests de reglas (emulador, Java)
-npm run e2e                                         # 14 tests en iPhone y Android
+npm run typecheck && npm run lint && npm run test   # 222 tests unitarios
+npm run test:rules                                  # 39 tests de reglas (emulador, Java)
+npm run e2e                                         # 61 tests en iPhone y Android (7 se omiten en WebKit)
 npm run build
 npm run dev:emu                                     # app + emuladores en http://localhost:5173
 ```
 
 El Modo Objetivo con la lista de ejemplo está en <http://localhost:5173/comprar>. Para verlo en el móvil, abre la dirección de red que muestra Vite (con el móvil en la misma wifi).
 
-## 6. Seguir con el desarrollo
+## 6. Publicar en el proyecto real de Firebase (opcional)
+
+Solo hace falta para desplegar; para desarrollar bastan los emuladores.
+
+```bash
+npx firebase login                       # abre el navegador (cuenta del proyecto)
+cp .env.example .env.local               # y rellena la configuración web de la app (consola de Firebase → Configuración del proyecto)
+npx firebase deploy --only firestore --project prod   # reglas e índices
+npm run deploy                           # build + Hosting en https://croist-930bd.web.app
+```
+
+`.env.local` no se clona (está en `.gitignore`): hay que recrearlo en cada ordenador. El alias `prod` ya está en `.firebaserc`.
+
+## 7. Seguir con el desarrollo
 
 Abre Claude Code en la carpeta del proyecto y pídele que lea **`docs/ESTADO.md`**: ahí están el punto exacto en el que se quedó el trabajo, los siguientes pasos y las decisiones tomadas.
