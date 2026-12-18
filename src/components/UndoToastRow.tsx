@@ -1,11 +1,13 @@
-import { Ban, Check, Clock3, Undo2 } from 'lucide-react'
+import { Ban, Check, Clock3, RotateCcw, Trash2, Undo2 } from 'lucide-react'
 
-export type UndoStatus = 'cart' | 'missing' | 'later'
+export type UndoStatus = 'cart' | 'missing' | 'later' | 'removed' | 'reopened'
 
 const STATUS = {
   cart: { text: 'EN EL CARRO', Icon: Check, className: 'text-cart' },
   missing: { text: 'NO HAY', Icon: Ban, className: 'text-board-error' },
   later: { text: 'MÁS TARDE', Icon: Clock3, className: 'text-board-signal' },
+  reopened: { text: 'DE NUEVO PENDIENTE', Icon: RotateCcw, className: 'text-board-ink-2' },
+  removed: { text: 'QUITADO DE LA LISTA', Icon: Trash2, className: 'text-board-ink-2' },
 } as const
 
 export interface UndoToastProps {

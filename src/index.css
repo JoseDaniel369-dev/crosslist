@@ -233,6 +233,16 @@
     outline-offset: 3px;
   }
 
+  /* Las zonas fijas de abajo (navegación y zona del pulgar) no deben tapar el campo enfocado. */
+  html {
+    scroll-padding-bottom: 12rem;
+  }
+
+  /* Contenedores a los que solo se da el foco por código (cambio de pantalla). */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+
   * {
     scrollbar-color: var(--c-rule) transparent;
     scrollbar-width: thin;
@@ -321,6 +331,11 @@
     animation: fade-in 140ms var(--ease-out) both;
   }
 
+  /* Cambio de paso o de pantalla: solo opacidad, corto. */
+  .enter {
+    animation: fade-in 180ms var(--ease-out) both;
+  }
+
   .roll {
     display: inline-flex;
     font-variant-numeric: tabular-nums;
@@ -340,6 +355,37 @@
 
   .roll__char--in {
     animation: roll-in 180ms var(--ease-out) both;
+  }
+
+  /* Aviso de sección completada: aparece desde casi su tamaño, sin partir de cero. */
+  .pop {
+    animation: pop 200ms var(--ease-out) both;
+  }
+
+  /* Confeti discreto al terminar: una sola ráfaga corta desde el panel. */
+  .confetti__piece {
+    animation: confetti 950ms var(--ease-out) var(--delay) both;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}
+
+@keyframes confetti {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot));
+    opacity: 0;
   }
 }
 
@@ -383,7 +429,12 @@
 /* ───────────────────────── Movimiento reducido ───────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .roll__char--in {
+  .roll__char--in,
+  .pop {
     animation-name: fade-in;
+  }
+
+  .confetti {
+    display: none;
   }
 }
