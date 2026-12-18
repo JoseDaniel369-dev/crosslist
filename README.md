@@ -91,7 +91,7 @@ Apuntar la lista en un mensaje obliga a releerla entera cada vez que coges algo.
 
 ## Empezar
 
-Requisitos: **Node 24** (`.nvmrc`) y **Java 21+** (para los emuladores de Firebase). Para preparar un ordenador de desarrollo desde cero (git, skills de Claude Code, navegadores de los tests), sigue [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md).
+Requisitos: **Node 24** (`.nvmrc`) y **Java 25+** (para los emuladores de Firebase). Para preparar un ordenador de desarrollo desde cero (git, skills de Claude Code, navegadores de los tests), sigue [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md).
 
 ```bash
 git clone https://github.com/JoseDaniel369-dev/crosslist.git

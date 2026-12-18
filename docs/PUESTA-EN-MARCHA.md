@@ -4,19 +4,19 @@ Todo lo necesario para seguir desarrollando CrossList desde otro equipo. Se hace
 
 ## 1. Programas
 
-| Programa          | Versión         | Para qué                                         |
-| ----------------- | --------------- | ------------------------------------------------ |
-| Node.js           | 24 (`.nvmrc`)   | La app, los tests y el CLI de Firebase           |
-| Git               | cualquiera      | Control de versiones (en Windows trae Git Bash)  |
-| Java (JDK)        | 21 o superior   | Emuladores de Firebase (aquí se ha usado la 25)  |
-| GitHub CLI (`gh`) | cualquiera      | Iniciar sesión en GitHub y hacer push            |
-| Python 3          | 3.10 o superior | La skill `ui-ux-pro-max` (en Windows: `py -3 …`) |
-| Claude Code       | la última       | El asistente, con las skills del proyecto        |
+| Programa          | Versión         | Para qué                                             |
+| ----------------- | --------------- | ---------------------------------------------------- |
+| Node.js           | 24 (`.nvmrc`)   | La app, los tests y el CLI de Firebase               |
+| Git               | cualquiera      | Control de versiones (en Windows trae Git Bash)      |
+| Java (JDK)        | 25 o superior   | Emuladores de Firebase (los exige firebase-tools 16) |
+| GitHub CLI (`gh`) | cualquiera      | Iniciar sesión en GitHub y hacer push                |
+| Python 3          | 3.10 o superior | La skill `ui-ux-pro-max` (en Windows: `py -3 …`)     |
+| Claude Code       | la última       | El asistente, con las skills del proyecto            |
 
 En Windows se instalan rápido con `winget`:
 
 ```powershell
-winget install OpenJS.NodeJS.LTS Git.Git Microsoft.OpenJDK.21 GitHub.cli Python.Python.3.13
+winget install OpenJS.NodeJS.LTS Git.Git Microsoft.OpenJDK.25 GitHub.cli Python.Python.3.13
 ```
 
 ## 2. Código y dependencias
