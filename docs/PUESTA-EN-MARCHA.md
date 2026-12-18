@@ -55,9 +55,9 @@ bash scripts/instalar-skills.sh
 ## 5. Comprobar que todo funciona
 
 ```bash
-npm run typecheck && npm run lint && npm run test   # 222 tests unitarios
-npm run test:rules                                  # 39 tests de reglas (emulador, Java)
-npm run e2e                                         # 61 tests en iPhone y Android (7 se omiten en WebKit)
+npm run typecheck && npm run lint && npm run test   # 228 tests unitarios
+npm run test:rules                                  # 48 tests de reglas (emulador, Java)
+npm run e2e                                         # 66 tests en iPhone y Android (10 se omiten en WebKit)
 npm run build
 npm run dev:emu                                     # app + emuladores en http://localhost:5173
 ```
