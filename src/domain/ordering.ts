@@ -1,6 +1,6 @@
 /**
- * Orden de recorrido: por la posición de la sección en el orden de la tienda y,
- * dentro de la sección, por orden de alta. (En F2 entra el rango aprendido.)
+ * Orden de recorrido: por la posición de la sección en el orden de la tienda y, dentro de la
+ * sección, por la posición aprendida (`learning.ts`) y, si no la hay, por orden de alta.
  */
 import type { Item, SectionId } from './types'
 
@@ -9,14 +9,32 @@ export function sectionIndex(sectionId: SectionId, order: readonly SectionId[]):
   return i === -1 ? order.length : i
 }
 
-export function sortByRoute<T extends Pick<Item, 'sectionId' | 'addedAt'>>(
+/** Posición aprendida (0..1) de cada producto en el recorrido, por nombre normalizado. */
+export type Ranks = Readonly<Record<string, number>>
+
+type Routable = Pick<Item, 'sectionId' | 'addedAt'> & { normName?: string }
+
+/**
+ * Las secciones mandan (son las que el usuario ordena y las que enseña la tira). Dentro de una
+ * sección, primero lo que ya se conoce del recorrido, por su posición aprendida, y después lo
+ * demás por orden de alta. Así una posición aprendida de otra época no descoloca secciones.
+ */
+export function sortByRoute<T extends Routable>(
   items: readonly T[],
   order: readonly SectionId[],
+  ranks?: Ranks,
 ): T[] {
-  return [...items].sort(
-    (a, b) =>
-      sectionIndex(a.sectionId, order) - sectionIndex(b.sectionId, order) || a.addedAt - b.addedAt,
-  )
+  const rankOf = (it: T) => (ranks && it.normName ? ranks[it.normName] : undefined)
+  return [...items].sort((a, b) => {
+    const bySection = sectionIndex(a.sectionId, order) - sectionIndex(b.sectionId, order)
+    if (bySection !== 0) return bySection
+    const ra = rankOf(a)
+    const rb = rankOf(b)
+    if (ra !== undefined && rb !== undefined && ra !== rb) return ra - rb
+    if (ra !== undefined && rb === undefined) return -1
+    if (ra === undefined && rb !== undefined) return 1
+    return a.addedAt - b.addedAt
+  })
 }
 
 /**
@@ -39,12 +57,13 @@ export interface SectionGroup<T> {
 }
 
 /** Agrupa por sección en el orden del recorrido; las secciones vacías no salen. */
-export function groupBySection<T extends Pick<Item, 'sectionId' | 'addedAt'>>(
+export function groupBySection<T extends Routable>(
   items: readonly T[],
   order: readonly SectionId[],
+  ranks?: Ranks,
 ): SectionGroup<T>[] {
   const groups: SectionGroup<T>[] = []
-  for (const item of sortByRoute(items, order)) {
+  for (const item of sortByRoute(items, order, ranks)) {
     const last = groups.at(-1)
     if (last && last.sectionId === item.sectionId) last.items.push(item)
     else groups.push({ sectionId: item.sectionId, items: [item] })

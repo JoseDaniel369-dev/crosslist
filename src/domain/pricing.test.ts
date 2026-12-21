@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { cartTotal, formatPrice, formatPriceInput, lineTotal, parsePrice } from './pricing'
+import {
+  cartTotal,
+  describePriceChange,
+  formatPrice,
+  formatPriceDiff,
+  formatPriceInput,
+  lineTotal,
+  parsePrice,
+  priceChange,
+  unitsInCart,
+  unitsMissing,
+} from './pricing'
 import { makeItem } from './testItems'
 
 describe('parsePrice', () => {
@@ -42,5 +53,61 @@ describe('totales', () => {
       makeItem({ id: 'atún', status: 'missing', priceCents: 300 }),
     ]
     expect(cartTotal(items)).toBe(290)
+  })
+})
+
+describe('priceChange', () => {
+  it('sube, baja o no cambia', () => {
+    expect(priceChange(115, 125)).toEqual({ diffCents: 10, direction: 'up' })
+    expect(priceChange(125, 120)).toEqual({ diffCents: -5, direction: 'down' })
+    expect(priceChange(115, 115)).toBeNull()
+  })
+
+  it('sin precio previo o sin precio nuevo no hay comparación', () => {
+    expect(priceChange(null, 115)).toBeNull()
+    expect(priceChange(undefined, 115)).toBeNull()
+    expect(priceChange(115, null)).toBeNull()
+  })
+
+  it('se escribe con signo y euros', () => {
+    expect(formatPriceDiff(10)).toMatch(/^\+0,10\s€$/)
+    expect(formatPriceDiff(-5)).toMatch(/^\u22120,05\s€$/)
+  })
+
+  it('se describe para leerlo en voz alta', () => {
+    expect(describePriceChange({ diffCents: 10, direction: 'up' })).toMatch(
+      /^Sube 0,10\s€ desde la última vez$/,
+    )
+    expect(describePriceChange({ diffCents: -5, direction: 'down' })).toMatch(
+      /^Baja 0,05\s€ desde la última vez$/,
+    )
+  })
+})
+
+describe('cantidades parciales', () => {
+  it('unitsInCart: todas las pedidas, o las que se metieron si son menos', () => {
+    expect(unitsInCart(makeItem({ id: 'a', status: 'cart', qty: 6 }))).toBe(6)
+    expect(unitsInCart(makeItem({ id: 'a', status: 'cart', qty: 6, qtyInCart: 4 }))).toBe(4)
+    expect(unitsInCart(makeItem({ id: 'a', status: 'cart', qty: null }))).toBe(1)
+    expect(unitsInCart(makeItem({ id: 'a', status: 'pending', qty: 6, qtyInCart: 4 }))).toBe(0)
+  })
+
+  it('unitsInCart no pasa de lo pedido ni baja de cero', () => {
+    expect(unitsInCart(makeItem({ id: 'a', status: 'cart', qty: 2, qtyInCart: 9 }))).toBe(2)
+    expect(unitsInCart(makeItem({ id: 'a', status: 'cart', qty: 2, qtyInCart: -3 }))).toBe(0)
+  })
+
+  it('unitsMissing: lo que falta de una compra parcial', () => {
+    expect(unitsMissing(makeItem({ id: 'a', status: 'cart', qty: 6, qtyInCart: 4 }))).toBe(2)
+    expect(unitsMissing(makeItem({ id: 'a', status: 'cart', qty: 6 }))).toBe(0)
+    expect(unitsMissing(makeItem({ id: 'a', status: 'pending', qty: 6 }))).toBe(0)
+  })
+
+  it('el total del carro es proporcional a lo que entró', () => {
+    const items = [
+      makeItem({ id: 'yogur', status: 'cart', qty: 6, qtyInCart: 4, priceCents: 50 }),
+      makeItem({ id: 'leche', status: 'cart', qty: 2, priceCents: 115 }),
+    ]
+    expect(cartTotal(items)).toBe(4 * 50 + 2 * 115)
   })
 })

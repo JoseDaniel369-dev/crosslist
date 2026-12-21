@@ -3,7 +3,7 @@
  * había, quién participó y cuánto costó. Con esto se guarda la compra y se
  * actualiza la memoria del hogar (F2 lo usará también para aprender el recorrido).
  */
-import { cartTotal } from './pricing'
+import { cartTotal, unitsInCart, unitsMissing } from './pricing'
 import type { Item, TripStep } from './types'
 
 export interface TripSummary {
@@ -19,6 +19,8 @@ export interface TripSummary {
   purchased: Item[]
   /** Productos que no había (vuelven a pendientes para la próxima compra). */
   notFound: Item[]
+  /** Compras parciales: de lo pedido entró menos y lo que falta vuelve a la lista. */
+  partial: { item: Item; bought: number; remaining: number }[]
 }
 
 export function summarizeTrip(items: readonly Item[], now: number): TripSummary {
@@ -44,6 +46,9 @@ export function summarizeTrip(items: readonly Item[], now: number): TripSummary 
     totalCents: cartTotal(items),
     purchased,
     notFound,
+    partial: purchased
+      .filter((it) => unitsMissing(it) > 0)
+      .map((item) => ({ item, bought: unitsInCart(item), remaining: unitsMissing(item) })),
   }
 }
 

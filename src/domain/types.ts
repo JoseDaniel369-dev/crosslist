@@ -47,6 +47,11 @@ export interface Item {
   status: ItemStatus
   /** Precio unitario en céntimos apuntado al meterlo en el carro (el total de línea = precio × cantidad). */
   priceCents: number | null
+  /**
+   * Cantidades parciales: cuántas unidades se metieron al carro cuando son menos que `qty` («4 de 6»).
+   * `null` = todas las pedidas. Solo significa algo con `status: 'cart'`.
+   */
+  qtyInCart: number | null
   addedBy: string
   addedAt: number
   checkedAt: number | null
@@ -58,6 +63,8 @@ export interface ItemState {
   id: string
   status: ItemStatus
   priceCents: number | null
+  /** Unidades metidas al carro si son menos que las pedidas; ausente o `null` = todas. */
+  qtyInCart?: number | null
 }
 
 /** Producto que se va a añadir a la lista (siempre entra como pendiente). */
@@ -115,4 +122,12 @@ export interface Trip {
   /** normNames que no había. */
   missing: string[]
   totalCents: number
+  /** Presupuesto que se puso a esta compra, si se puso. */
+  budgetCents: number | null
+  /** Puntuación 0–100; `null` si se hizo en modo zen o es anterior a la F2. */
+  score: number | null
+  /** Veces que se volvió a una sección ya dejada atrás. */
+  backtracks: number | null
+  /** Productos que se dejaron pendientes (ni al carro ni «no hay»). */
+  forgotten: number | null
 }

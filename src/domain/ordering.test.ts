@@ -107,3 +107,34 @@ describe('dragTargetIndex', () => {
     expect(dragTargetIndex(0, 100, 60, 0)).toBe(0)
   })
 })
+
+describe('sortByRoute con posición aprendida', () => {
+  const order = ['frutas-verduras', 'lacteos-huevos'] as const
+  const mk = (id: string, sectionId: 'frutas-verduras' | 'lacteos-huevos', addedAt: number) => ({
+    id,
+    normName: id,
+    sectionId,
+    addedAt,
+  })
+
+  it('dentro de la sección manda lo aprendido y lo nuevo va después por orden de alta', () => {
+    const items = [
+      mk('nuevo', 'frutas-verduras', 1),
+      mk('b', 'frutas-verduras', 2),
+      mk('a', 'frutas-verduras', 3),
+    ]
+    const sorted = sortByRoute(items, order, { a: 0.1, b: 0.4 })
+    expect(sorted.map((i) => i.id)).toEqual(['a', 'b', 'nuevo'])
+  })
+
+  it('las secciones siguen mandando aunque la posición aprendida diga otra cosa', () => {
+    const items = [mk('leche', 'lacteos-huevos', 1), mk('manzana', 'frutas-verduras', 2)]
+    const sorted = sortByRoute(items, order, { leche: 0.05, manzana: 0.9 })
+    expect(sorted.map((i) => i.id)).toEqual(['manzana', 'leche'])
+  })
+
+  it('sin posiciones aprendidas se comporta como antes', () => {
+    const items = [mk('b', 'frutas-verduras', 5), mk('a', 'frutas-verduras', 1)]
+    expect(sortByRoute(items, order).map((i) => i.id)).toEqual(['a', 'b'])
+  })
+})

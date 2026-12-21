@@ -81,3 +81,44 @@ describe('tripIdFor', () => {
     expect(id.length).toBeLessThan(20)
   })
 })
+
+describe('compras parciales', () => {
+  const items = [
+    makeItem({
+      id: 'yogur',
+      normName: 'yogur',
+      status: 'cart',
+      qty: 6,
+      qtyInCart: 4,
+      priceCents: 50,
+      checkedAt: 100,
+      checkedBy: 'ana',
+    }),
+    makeItem({
+      id: 'leche',
+      normName: 'leche',
+      status: 'cart',
+      qty: 2,
+      priceCents: 115,
+      checkedAt: 200,
+      checkedBy: 'ana',
+    }),
+  ]
+
+  it('el total es proporcional y lo que falta se anota', () => {
+    const summary = summarizeTrip(items, NOW)
+    expect(summary.totalCents).toBe(4 * 50 + 2 * 115)
+    expect(summary.partial).toHaveLength(1)
+    expect(summary.partial[0]).toMatchObject({ bought: 4, remaining: 2 })
+    expect(summary.partial[0]!.item.id).toBe('yogur')
+  })
+
+  it('el producto parcial también cuenta como comprado', () => {
+    const summary = summarizeTrip(items, NOW)
+    expect(summary.purchased.map((i) => i.id)).toEqual(['yogur', 'leche'])
+  })
+
+  it('sin compras parciales no hay nada pendiente', () => {
+    expect(summarizeTrip([items[1]!], NOW).partial).toEqual([])
+  })
+})

@@ -11,6 +11,7 @@ export function makeItem(partial: Partial<Item> & Pick<Item, 'id'>): Item {
     sectionId: 'otros',
     status: 'pending',
     priceCents: null,
+    qtyInCart: null,
     addedBy: 'test',
     addedAt: 0,
     checkedAt: null,

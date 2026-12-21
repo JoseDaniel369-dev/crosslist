@@ -33,11 +33,61 @@ export function lineTotal(unitCents: number, qty: number | null): number {
   return Math.round(unitCents * (qty && qty > 0 ? qty : 1))
 }
 
-/** Total del carro: suma de las líneas en el carro que tienen precio. */
+/**
+ * Unidades que de verdad están en el carro: todas las pedidas, o las que se metieron si eran menos
+ * («4 de 6»). Sin cantidad pedida es una unidad. 0 si el producto no está en el carro.
+ */
+export function unitsInCart(item: Pick<Item, 'status' | 'qty' | 'qtyInCart'>): number {
+  if (item.status !== 'cart') return 0
+  const wanted = item.qty && item.qty > 0 ? item.qty : 1
+  if (item.qtyInCart == null) return wanted
+  return Math.min(Math.max(item.qtyInCart, 0), wanted)
+}
+
+/** Unidades pedidas que no entraron al carro (0 salvo en las compras parciales). */
+export function unitsMissing(item: Pick<Item, 'status' | 'qty' | 'qtyInCart'>): number {
+  if (item.status !== 'cart') return 0
+  return (item.qty && item.qty > 0 ? item.qty : 1) - unitsInCart(item)
+}
+
+/** Total del carro: suma de las líneas en el carro que tienen precio, proporcional a lo metido. */
 export function cartTotal(items: readonly Item[]): number {
   return items.reduce(
     (sum, it) =>
-      it.status === 'cart' && it.priceCents != null ? sum + lineTotal(it.priceCents, it.qty) : sum,
+      it.status === 'cart' && it.priceCents != null
+        ? sum + lineTotal(it.priceCents, unitsInCart(it))
+        : sum,
     0,
   )
+}
+
+export interface PriceChange {
+  /** Diferencia en céntimos: positiva si sube, negativa si baja. */
+  diffCents: number
+  direction: 'up' | 'down'
+}
+
+/**
+ * Cómo ha cambiado un precio desde la última vez que se apuntó. `null` si no hay con qué comparar o
+ * si es el mismo precio.
+ */
+export function priceChange(
+  lastCents: number | null | undefined,
+  nowCents: number | null,
+): PriceChange | null {
+  if (lastCents == null || nowCents == null || lastCents === nowCents) return null
+  const diffCents = nowCents - lastCents
+  return { diffCents, direction: diffCents > 0 ? 'up' : 'down' }
+}
+
+/** «+0,10 €» / «−0,05 €» (con el signo menos tipográfico). */
+export function formatPriceDiff(diffCents: number): string {
+  const sign = diffCents > 0 ? '+' : '\u2212'
+  return `${sign}${formatPrice(Math.abs(diffCents))}`
+}
+
+/** Para leerlo en voz alta: «Sube 0,10 € desde la última vez». */
+export function describePriceChange(change: PriceChange): string {
+  const verb = change.direction === 'up' ? 'Sube' : 'Baja'
+  return `${verb} ${formatPrice(Math.abs(change.diffCents))} desde la última vez`
 }
