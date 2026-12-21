@@ -12,7 +12,7 @@ CrossList fija un **objetivo** ("Ve a por: Leche"). Lo metes en el carro, se tac
 
 Gratis, sin anuncios, sin registro, funciona sin cobertura y se instala en Android e iPhone.
 
-> **Estado:** la **fase 1 está terminada y publicada** en <https://croist-930bd.web.app>. Probada en un móvil real sin fallos; empieza la fase 2.
+> **Estado:** las **fases 1 y 2 están terminadas y publicadas** en <https://croist-930bd.web.app>, y se han probado en un móvil real.
 > El plan completo (funcionalidades, modelo de datos, decisiones y el orden de construcción de la F1 y la F2) está en [docs/PLAN.md](docs/PLAN.md).
 
 ## ¿Por qué?
@@ -108,7 +108,7 @@ npm run dev:emu
 ### Conectar con un proyecto real de Firebase
 
 1. Crea un proyecto en <https://console.firebase.google.com> (plan Spark, sin tarjeta; sin Analytics).
-2. En **Authentication**, activa el proveedor _Anónimo_ y **desactiva** la «limpieza automática» de cuentas anónimas: borraría a los miembros del hogar que llevan tiempo sin entrar. _Google_ solo hará falta en la F2 (vincular cuenta).
+2. En **Authentication**, activa el proveedor _Anónimo_ y **desactiva** la «limpieza automática» de cuentas anónimas: borraría a los miembros del hogar que llevan tiempo sin entrar. _Google_ es opcional: solo hace falta para vincular una cuenta y recuperar el hogar en otro móvil (Ajustes → Cuenta); recuerda autorizar también el dominio de Hosting.
 3. Crea la **Firestore Database** en modo producción y en una región de la UE (el proyecto actual usa `eur3`).
 4. Registra una **app web**, ejecuta `cp .env.example .env.local` y rellénalo con su configuración (`.env.local` no se sube a git; las claves web de Firebase no son secretas: la seguridad la ponen las reglas).
 5. Añade el id de tu proyecto a `.firebaserc` con el alias `prod` (el alias `default` es `demo-crosslist`, para los emuladores).
@@ -138,7 +138,7 @@ src/
   data/        secciones del súper y diccionario de productos
   api/         acceso a Firestore (hogares, lista, catálogo; escrituras sin esperar)
   state/       sesión de compra, hogar y preferencias (Zustand)
-  screens/     Lista, Comprar (Modo Objetivo), Tiendas, Ajustes, Unirse
+  screens/     Lista, Comprar (Modo Objetivo), Resumen, Historial, Tiendas, Ajustes, Unirse, Compartir
   components/  piezas de UI reutilizables
 tests/rules/   tests de firestore.rules
 e2e/           tests Playwright en tamaño móvil
@@ -155,7 +155,10 @@ DESIGN.md      sistema de diseño "Panel de salidas"
 - [x] Dirección de diseño "Panel de salidas" ([DESIGN.md](DESIGN.md)) y Modo Objetivo con la lista de ejemplo
 - [x] **F1**: dominio, hogar compartido, lista, Modo Objetivo, tienda con orden de secciones editable, pulido (temas, accesibilidad, layout) y despliegue en Firebase
 - [x] Probar la F1 en un móvil real con una compra de verdad (repetir en el otro sistema y sin cobertura)
-- [ ] **F2** (plan detallado en [docs/PLAN.md §8](docs/PLAN.md)): varias tiendas, precio avanzado y presupuesto, tiempo y resumen, aprendizaje del recorrido, cantidades parciales, plantillas, presencia en vivo, gamificación, historial, copia de seguridad y modo zurdo
+- [x] **F2** implementada (plan en [docs/PLAN.md §8](docs/PLAN.md), decisiones en §9): varias tiendas, precio avanzado y presupuesto, tiempo y resumen, aprendizaje del recorrido, cantidades parciales, plantillas, presencia en vivo, gamificación, historial, copia de seguridad y modo zurdo
+- [x] Auditorías de la F2: contraste (AA en claro, oscuro y alto contraste), pautas de interfaz, movimiento y anchos de 320 a 1920 px
+- [x] Desplegar la F2 (reglas y Hosting), activar Google en la consola de Firebase y probarla en un móvil real
+- [ ] Probar en el otro sistema (Android o iPhone), sin cobertura y con dos móviles comprando a la vez
 
 ## Licencia
 
