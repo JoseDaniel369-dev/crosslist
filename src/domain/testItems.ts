@@ -1,4 +1,4 @@
-/** Fábrica de productos para tests del dominio. */
+/** Product factory for domain tests. */
 import type { Item } from './types'
 
 export function makeItem(partial: Partial<Item> & Pick<Item, 'id'>): Item {

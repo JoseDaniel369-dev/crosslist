@@ -19,8 +19,8 @@ interface TripPlanPanelProps {
 }
 
 /**
- * «Antes de ir»: la tienda de hoy, lo que costará la lista según los últimos precios y, si quieres,
- * un presupuesto. Cerrado ocupa una sola fila de 56 px que no cambia de altura al llegar los datos.
+ * «Antes de ir»: today's store, what the list will cost at the latest prices and, if you want,
+ * a budget. Closed, it takes a single 56 px row that does not change height when the data arrives.
  */
 export function TripPlanPanel({
   items,

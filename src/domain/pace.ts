@@ -1,18 +1,18 @@
 /**
- * Tiempo de la compra: cronómetro, ritmo y tiempo restante estimado. Funciones puras sobre
- * milisegundos; el reloj vivo está en `components/TripClock.tsx`.
+ * Trip time: timer, pace and estimated time left. Pure functions over
+ * milliseconds; the live clock is in `components/TripClock.tsx`.
  */
 
-/** Hacen falta al menos estos productos resueltos para que el ritmo diga algo. */
+/** At least this many resolved products are needed for the pace to say anything. */
 export const MIN_RESOLVED_FOR_PACE = 3
-/** …y al menos este tiempo, para no extrapolar a partir de un tachado en ráfaga. */
+/** …and at least this much time, to avoid extrapolating from a burst of cross-offs. */
 export const MIN_ELAPSED_FOR_PACE_MS = 30_000
-/** Un viaje que lleva más de esto abierto es de otro día: el cronómetro no cuenta. */
+/** A trip open for longer than this is from another day: the timer does not count. */
 export const MAX_TRIP_MS = 6 * 60 * 60 * 1000
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** Cronómetro: «4:07» o «1:04:07». */
+/** Timer: «4:07» or «1:04:07». */
 export function formatClock(ms: number): string {
   const total = Math.max(Math.floor(ms / 1000), 0)
   const h = Math.floor(total / 3600)
@@ -21,7 +21,7 @@ export function formatClock(ms: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`
 }
 
-/** Duración para leer: «45 s», «23 min», «1 h 05 min». */
+/** Readable duration: «45 s», «23 min», «1 h 05 min». */
 export function formatDuration(ms: number): string {
   const totalSeconds = Math.max(Math.round(ms / 1000), 0)
   if (totalSeconds < 60) return `${totalSeconds} s`
@@ -32,27 +32,27 @@ export function formatDuration(ms: number): string {
   return `${h} h ${pad(m)} min`
 }
 
-/** Milisegundos por producto resuelto, o `null` si aún no hay base para decirlo. */
+/** Milliseconds per resolved product, or `null` if there is no basis to say yet. */
 export function paceMsPerItem(elapsedMs: number, resolved: number): number | null {
   if (resolved < MIN_RESOLVED_FOR_PACE || elapsedMs < MIN_ELAPSED_FOR_PACE_MS) return null
   return elapsedMs / resolved
 }
 
-/** Tiempo restante estimado según tu ritmo de esta compra. `null` si todavía no se puede saber. */
+/** Estimated time left from your pace on this trip. `null` if it cannot be known yet. */
 export function remainingMs(elapsedMs: number, resolved: number, pending: number): number | null {
   const pace = paceMsPerItem(elapsedMs, resolved)
   if (pace === null) return null
   return Math.round(pace * Math.max(pending, 0))
 }
 
-/** «~8 min»: la estimación se redondea a minutos (mínimo 1). */
+/** «~8 min»: the estimate is rounded to minutes (minimum 1). */
 export function formatRemaining(ms: number): string {
   return `~${Math.max(Math.round(ms / 60_000), 1)} min`
 }
 
 /**
- * Cuándo empezó la compra: el instante guardado en este dispositivo si es de hoy y no es absurdo y,
- * si no, el primer tachado. `null` si todavía no ha empezado nada.
+ * When the trip started: the moment saved on this device if it is from today and makes sense and,
+ * otherwise, the first cross-off. `null` if nothing has started yet.
  */
 export function tripStart(
   savedStart: number | null,

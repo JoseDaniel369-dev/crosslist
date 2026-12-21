@@ -3,13 +3,13 @@ import { initialOf } from '../domain/members'
 interface AvatarProps {
   name: string
   color: string
-  /** Lado en px. */
+  /** Side in px. */
   size?: number
 }
 
 /**
- * Quién es quién: el color del miembro con su inicial. Decorativo: el nombre
- * siempre va escrito al lado, así que no depende del color.
+ * Who is who: the member's color with their initial. Decorative: the name
+ * is always written next to it, so it does not depend on color.
  */
 export function Avatar({ name, color, size = 36 }: AvatarProps) {
   return (

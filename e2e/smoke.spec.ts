@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { createHousehold } from './helpers'
 
-test('sin hogar, la app lleva al onboarding y de ahí a la lista', async ({ page }) => {
+test('without a household, the app goes to the onboarding and from there to the list', async ({
+  page,
+}) => {
   await createHousehold(page)
   await expect(page.getByRole('heading', { name: 'Lista de la compra' })).toBeAttached()
 
@@ -10,33 +12,33 @@ test('sin hogar, la app lleva al onboarding y de ahí a la lista', async ({ page
   await expect(page.getByRole('heading', { name: 'Hogar' })).toBeVisible()
   await expect(page.getByLabel('Nombre del hogar')).toHaveValue('Casa')
 
-  // El Modo Objetivo va a pantalla completa y se vuelve con la flecha.
+  // Target mode is full screen and you go back with the arrow.
   await nav.getByRole('link', { name: 'Comprar' }).click()
   await expect(page.getByRole('heading', { name: 'Modo Objetivo' })).toBeAttached()
   await page.getByRole('link', { name: 'Volver a la lista' }).click()
   await expect(page.getByRole('heading', { name: 'Lista de la compra' })).toBeAttached()
 })
 
-test('el hogar se recuerda al recargar', async ({ page }) => {
+test('the household is remembered after a reload', async ({ page }) => {
   await createHousehold(page)
   await page.reload()
   await expect(page.getByLabel('Añadir un producto')).toBeVisible()
   await expect(page).not.toHaveURL(/bienvenida/)
 })
 
-test('una invitación que no existe lo dice', async ({ page }) => {
+test('an invite that does not exist says so', async ({ page }) => {
   await page.goto('/unirse/codigo-que-no-existe-0000')
   await expect(page.getByRole('heading', { name: 'Esta invitación ya no vale' })).toBeVisible()
 })
 
-test('la lista de ejemplo funciona sin hogar', async ({ page }) => {
+test('the sample list works without a household', async ({ page }) => {
   await page.goto('/bienvenida')
   await page.getByRole('link', { name: 'Probar con una lista de ejemplo' }).click()
   await expect(page).toHaveURL(/\/probar$/)
   await expect(page.getByRole('heading', { name: 'Modo Objetivo' })).toBeAttached()
 })
 
-test('el formulario se valida al enviar, no deshabilitando el botón', async ({ page }) => {
+test('the form is validated on submit instead of disabling the button', async ({ page }) => {
   await page.goto('/bienvenida')
   await page.getByRole('button', { name: 'Empezar' }).click()
   await page.getByRole('button', { name: 'Siguiente' }).click()
@@ -48,7 +50,7 @@ test('el formulario se valida al enviar, no deshabilitando el botón', async ({ 
   await expect(page.getByText('Escribe tu nombre.')).toHaveCount(0)
 })
 
-test('cada pantalla pone su título y mueve el foco al contenido', async ({ page }) => {
+test('each screen sets its title and moves the focus to the content', async ({ page }) => {
   await createHousehold(page)
   await expect(page).toHaveTitle('Lista de la compra · CrossList')
   await page

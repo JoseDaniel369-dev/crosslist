@@ -10,44 +10,44 @@ import {
 } from './pace'
 
 describe('formatClock', () => {
-  it('minutos y segundos, y horas si hace falta', () => {
+  it('minutes and seconds, and hours when needed', () => {
     expect(formatClock(0)).toBe('0:00')
     expect(formatClock(247_000)).toBe('4:07')
     expect(formatClock(3_847_000)).toBe('1:04:07')
   })
 
-  it('un tiempo negativo se queda en cero', () => {
+  it('a negative time stays at zero', () => {
     expect(formatClock(-5000)).toBe('0:00')
   })
 })
 
 describe('formatDuration', () => {
-  it('segundos, minutos y horas', () => {
+  it('seconds, minutes and hours', () => {
     expect(formatDuration(45_000)).toBe('45 s')
     expect(formatDuration(23 * 60_000)).toBe('23 min')
     expect(formatDuration(65 * 60_000)).toBe('1 h 05 min')
   })
 
-  it('redondea al minuto más cercano', () => {
+  it('rounds to the nearest minute', () => {
     expect(formatDuration(89_000)).toBe('1 min')
     expect(formatDuration(59 * 60_000 + 40_000)).toBe('1 h 00 min')
   })
 })
 
-describe('ritmo y tiempo restante', () => {
-  it('no hay ritmo con pocos productos o poco tiempo', () => {
+describe('pace and time left', () => {
+  it('there is no pace with few products or little time', () => {
     expect(paceMsPerItem(120_000, 2)).toBeNull()
     expect(paceMsPerItem(20_000, 5)).toBeNull()
   })
 
-  it('extrapola con el ritmo de esta compra', () => {
+  it('extrapolates with the pace of this trip', () => {
     expect(paceMsPerItem(300_000, 5)).toBe(60_000)
     expect(remainingMs(300_000, 5, 10)).toBe(600_000)
     expect(remainingMs(300_000, 5, 0)).toBe(0)
     expect(remainingMs(300_000, 2, 10)).toBeNull()
   })
 
-  it('el restante se escribe en minutos con un mínimo de uno', () => {
+  it('the time left is written in minutes with a minimum of one', () => {
     expect(formatRemaining(600_000)).toBe('~10 min')
     expect(formatRemaining(10_000)).toBe('~1 min')
   })
@@ -55,16 +55,16 @@ describe('ritmo y tiempo restante', () => {
 
 describe('tripStart', () => {
   const now = 1_700_000_000_000
-  it('usa el inicio guardado si es reciente', () => {
+  it('uses the saved start if it is recent', () => {
     expect(tripStart(now - 600_000, now - 100_000, now)).toBe(now - 600_000)
   })
 
-  it('si el guardado es de otro día o futuro, cae al primer tachado', () => {
+  it('if the saved one is from another day or in the future, falls back to the first cross-off', () => {
     expect(tripStart(now - MAX_TRIP_MS - 1, now - 100_000, now)).toBe(now - 100_000)
     expect(tripStart(now + 5000, null, now)).toBeNull()
   })
 
-  it('sin nada guardado ni tachados, no ha empezado', () => {
+  it('with nothing saved and no cross-offs, it has not started', () => {
     expect(tripStart(null, null, now)).toBeNull()
   })
 })

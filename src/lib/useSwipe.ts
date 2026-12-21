@@ -6,23 +6,23 @@ interface SwipeOptions {
   /** Deslizar a la izquierda. */
   onLeft: () => void
   enabled: boolean
-  /** Con movimiento reducido el elemento sigue al dedo pero vuelve sin animar. */
+  /** With reduced motion the element follows the finger but returns without animating. */
   reduced: boolean
 }
 
-/** Fracción del ancho a partir de la cual el gesto se confirma. */
+/** Fraction of the width from which the gesture is confirmed. */
 const DISTANCE = 0.34
-/** Velocidad (px/ms) a partir de la cual un gesto corto también se confirma. */
+/** Speed (px/ms) from which a short gesture is also confirmed. */
 const VELOCITY = 0.55
-/** Recorrido mínimo (px) para que un gesto rápido cuente: un roce no es un gesto. */
+/** Minimum travel (px) for a fast gesture to count: a brush is not a gesture. */
 const MIN_FLICK = 64
-/** Movimiento horizontal mínimo para decidir que es un gesto y no un toque. */
+/** Minimum horizontal movement to decide it is a gesture and not a tap. */
 const INTENT = 10
-/** Más allá de esta fracción del ancho el elemento ofrece resistencia (banda elástica). */
+/** Beyond this fraction of the width the element resists (rubber band). */
 const TRAVEL = 0.55
-/** Cancelar: vuelta elástica con la curva de cajón; el usuario se ha arrepentido. */
+/** Cancel: elastic return with the drawer curve; the user changed their mind. */
 const RETURN = 'transform 260ms cubic-bezier(0.32, 0.72, 0, 1)'
-/** Confirmar: es la respuesta del sistema, así que vuelve seca. */
+/** Confirm: it is the system's response, so it returns crisply. */
 const COMMIT = 'transform 180ms var(--ease-out)'
 const CONTROLS = 'input, button, a, textarea, select, [role="button"]'
 
@@ -38,13 +38,13 @@ interface Drag {
 }
 
 /**
- * Deslizar a izquierda o derecha sobre un elemento (Al carro / Saltar).
+ * Swipe left or right over an element (Al carro / Saltar).
  *
- * - Mientras el dedo está abajo, el elemento va 1:1 con él: se escribe `transform`
- *   directamente, sin estado de React ni transición.
- * - Al soltar, vuelve con una transición CSS (se puede recoger a mitad) y, si pasó
- *   el umbral de distancia o de velocidad, se lanza la acción a la vez.
- * - `touch-action: pan-y`: el scroll vertical sigue siendo del navegador.
+ * - While the finger is down, the element moves 1:1 with it: `transform` is written
+ *   directly, with no React state or transition.
+ * - On release, it returns with a CSS transition (it can be caught halfway) and, if it passed
+ *   the distance or speed threshold, the action fires at the same time.
+ * - `touch-action: pan-y`: vertical scrolling still belongs to the browser.
  */
 export function useSwipe<T extends HTMLElement, U extends HTMLElement>(options: SwipeOptions) {
   const target = useRef<T>(null)
@@ -78,7 +78,7 @@ export function useSwipe<T extends HTMLElement, U extends HTMLElement>(options: 
       !cancelled &&
       (Math.abs(dx) > d.width * DISTANCE ||
         (Math.abs(dx) >= MIN_FLICK && Math.abs(d.velocity) > VELOCITY))
-    // Una vuelta lenta con un dedo que iba en sentido contrario no confirma nada.
+    // A slow return with a finger moving the opposite way confirms nothing.
     const direction = dx === 0 ? 0 : Math.sign(dx)
     const agrees = d.velocity === 0 || Math.sign(d.velocity) === direction
     const confirmed = committed && agrees
@@ -119,7 +119,7 @@ export function useSwipe<T extends HTMLElement, U extends HTMLElement>(options: 
           e.currentTarget.setPointerCapture(e.pointerId)
         }
         const dt = Math.max(e.timeStamp - d.t, 1)
-        // Velocidad suavizada: un solo evento atípico no decide el gesto.
+        // Smoothed speed: a single odd event does not decide the gesture.
         d.velocity = 0.6 * ((e.clientX - d.x) / dt) + 0.4 * d.velocity
         d.x = e.clientX
         d.t = e.timeStamp

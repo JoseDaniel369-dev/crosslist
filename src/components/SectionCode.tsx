@@ -1,8 +1,8 @@
 import { sectionCode, type SectionId } from '../data/sections'
 
 /**
- * Chip con el código de sección, como el que lleva el panel («01 · FRUTAS»).
- * Decorativo: el nombre de la sección siempre va escrito al lado.
+ * Chip with the section code, like the one on the board («01 · FRUTAS»).
+ * Decorative: the section name is always written next to it.
  */
 export function SectionCode({ id }: { id: SectionId }) {
   return (

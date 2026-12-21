@@ -16,10 +16,10 @@ const STEPS = 3
 const DEFAULT_HOUSEHOLD_NAME = 'Mi hogar'
 const SAMPLE_WORDS = ['LECHE', 'PAN DE BARRA', 'TOMATES PERA', 'HUEVOS L', 'AGUA MINERAL', 'CAFÉ']
 const CYCLE_MS = 2200
-/** El panel solo cambia dos veces: un movimiento que dura más de 5 s necesitaría un botón de pausa. */
+/** The board only changes twice: motion lasting more than 5 s would need a pause button. */
 const CHANGES = 2
 
-/** Un panel de paletas que va fijando productos: enseña la idea sin explicarla. */
+/** A split-flap board that settles on products: it shows the idea without explaining it. */
 function SampleBoard() {
   const [index, setIndex] = useState(0)
   useEffect(() => {
@@ -35,8 +35,8 @@ function SampleBoard() {
 }
 
 /**
- * Onboarding de tres pasos: qué es, quién eres y cómo se llama tu hogar.
- * Quien viene por una invitación no pasa por aquí (ver JoinScreen).
+ * Three-step onboarding: what it is, who you are and what your household is called.
+ * Whoever comes through an invite does not go through here (see JoinScreen).
  */
 export function WelcomeScreen() {
   const navigate = useNavigate()
@@ -44,7 +44,7 @@ export function WelcomeScreen() {
   const error = useApp((s) => s.error)
   const householdId = useApp((s) => s.householdId)
 
-  // La dirección del último cambio de paso decide por qué lado entra el contenido nuevo.
+  // The direction of the last step change decides which side the new content enters from.
   const [nav, setNav] = useState({ step: 1, dir: 1 })
   const step = nav.step
   const setStep = (next: number) =>
@@ -87,7 +87,7 @@ export function WelcomeScreen() {
     }
   }
 
-  /** Dispositivo nuevo: entrar con la cuenta de Google vinculada recupera el hogar. */
+  /** New device: signing in with the linked Google account recovers the household. */
   async function recoverWithGoogle() {
     setGoogleState('busy')
     try {
@@ -126,7 +126,7 @@ export function WelcomeScreen() {
           <p className="text-[15px] font-bold text-ink-2 tabular-nums">
             Paso {step} de {STEPS}
           </p>
-          {/* Las mismas celdas que la tira de secciones; el texto ya dice el paso, así que no depende del relleno. */}
+          {/* The same cells as the section strip; the text already says the step, so it does not rely on the fill. */}
           <div aria-hidden="true" className="flex gap-1">
             {Array.from({ length: STEPS }, (_, i) => (
               <span

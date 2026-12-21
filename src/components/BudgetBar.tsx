@@ -8,8 +8,8 @@ interface BudgetBarProps {
 }
 
 /**
- * Barra del presupuesto: se llena con lo gastado. El estado se dice con palabras e icono además de
- * con el color del relleno: queda poco (≥ 80 %) y te has pasado (≥ 100 %).
+ * Budget bar: it fills with what has been spent. The state is said with words and an icon as well as
+ * with the fill color: little left (≥ 80 %) and over budget (≥ 100 %).
  */
 export function BudgetBar({ spentCents, budgetCents }: BudgetBarProps) {
   const status = budgetStatus(spentCents, budgetCents)

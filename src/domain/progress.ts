@@ -1,6 +1,6 @@
 /**
- * Progreso de la compra: total, por sección y secciones completadas.
- * "Resuelto" = en el carro o "no hay": ya no queda nada que hacer con él en esta compra.
+ * Trip progress: total, per section and completed sections.
+ * "Resolved" = in the cart or "no hay": nothing is left to do with it on this trip.
  */
 import { sectionIndex } from './ordering'
 import type { Item, SectionId } from './types'
@@ -10,7 +10,7 @@ export interface TripProgress {
   inCart: number
   missing: number
   pending: number
-  /** 0..1 de productos resueltos. */
+  /** 0..1 of resolved products. */
   ratio: number
   complete: boolean
 }
@@ -34,14 +34,14 @@ export type SectionState = 'done' | 'current' | 'upcoming'
 
 export interface SectionProgress {
   sectionId: SectionId
-  /** Posición en el recorrido de la tienda, empezando en 1 (código de la sección). */
+  /** Position on the store's route, starting at 1 (the section code). */
   code: number
   total: number
   resolved: number
   state: SectionState
 }
 
-/** Una entrada por sección con productos, en orden de recorrido. */
+/** One entry per section with products, in route order. */
 export function sectionProgress(
   items: readonly Pick<Item, 'status' | 'sectionId'>[],
   order: readonly SectionId[],

@@ -3,16 +3,16 @@ import { useId } from 'react'
 interface PriceFieldProps {
   value: string
   onChange: (value: string) => void
-  /** Texto de ayuda a la derecha: "último precio", "opcional"… */
+  /** Help text on the right: "último precio", "opcional"… */
   hint: string
   invalid: boolean
-  /** Total de la línea ya formateado ("2,30 €") si hay cantidad > 1. */
+  /** Line total already formatted ("2,30 €") if the quantity is > 1. */
   lineTotal: string | null
 }
 
 /**
- * Precio unitario en la propia tarjeta, precargado con el último precio.
- * Al tocarlo se selecciona todo para escribir encima. Teclado decimal.
+ * Unit price on the card itself, prefilled with the last price.
+ * Tapping it selects everything to type over it. Decimal keyboard.
  */
 export function PriceField({ value, onChange, hint, invalid, lineTotal }: PriceFieldProps) {
   const hintId = useId()

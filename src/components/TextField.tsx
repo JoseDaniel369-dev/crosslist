@@ -4,14 +4,14 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'on
   label: string
   value: string
   onChange: (value: string) => void
-  /** Ayuda bajo el campo. */
+  /** Help below the field. */
   hint?: string
-  /** Error de validación: marca el campo como inválido y se lee junto a él. */
+  /** Validation error: marks the field as invalid and is read together with it. */
   error?: string | null
   inputRef?: Ref<HTMLInputElement>
 }
 
-/** Campo de texto del vestíbulo: 56 px, borde de 1,5 px y 16 px como mínimo (iOS no hace zoom). */
+/** Concourse text field: 56 px, 1.5 px border and at least 16 px (iOS does not zoom). */
 export function TextField({
   label,
   value,

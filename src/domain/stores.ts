@@ -1,26 +1,26 @@
 /**
- * Varias tiendas por hogar: cuál es la activa y qué se puede hacer con ellas.
- * Funciones puras; el id de la tienda activa vive en `state/activeStore.ts`.
+ * Several stores per household: which one is active and what can be done with them.
+ * Pure functions; the active store id lives in `state/activeStore.ts`.
  */
 import type { Store } from './types'
 
-/** Tienda que se crea sola la primera vez (los hogares de la F1 ya la tienen). */
+/** Store created automatically the first time (F1 households already have it). */
 export const DEFAULT_STORE_ID = 'principal'
 
 /**
- * Tope de tiendas por hogar. Las reglas limitan `prices` y `rank` de cada producto a 10 entradas
- * (una por tienda), así que 8 deja margen para tiendas borradas con restos.
+ * Cap on stores per household. The rules limit each product's `prices` and `rank` to 10 entries
+ * (one per store), so 8 leaves room for deleted stores with leftovers.
  */
 export const MAX_STORES = 8
 
-/** Orden estable para mostrar: por nombre, sin distinguir tildes ni mayúsculas. */
+/** Stable display order: by name, ignoring accents and case. */
 export function sortStores(stores: readonly Store[]): Store[] {
   return [...stores].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }))
 }
 
 /**
- * La tienda activa: la elegida en este dispositivo si sigue existiendo; si no, la habitual
- * (`principal`) y, si tampoco está, la primera por nombre. `null` si el hogar no tiene tiendas.
+ * The active store: the one chosen on this device if it still exists; otherwise the usual one
+ * (`principal`) and, if that is missing too, the first by name. `null` if the household has no stores.
  */
 export function pickActiveStore(
   stores: readonly Store[],
@@ -35,7 +35,7 @@ export function pickActiveStore(
   )
 }
 
-/** La única tienda del hogar no se puede borrar: el Modo Objetivo necesita un recorrido. */
+/** The household's only store cannot be deleted: target mode needs a route. */
 export function canDeleteStore(stores: readonly Store[]): boolean {
   return stores.length > 1
 }
@@ -45,7 +45,7 @@ export function canAddStore(stores: readonly Store[]): boolean {
 }
 
 /**
- * Nombre para una tienda nueva que no choque con las existentes:
+ * Name for a new store that does not clash with the existing ones:
  * «Mi súper» → «Mi súper 2» → «Mi súper 3».
  */
 export function uniqueStoreName(base: string, stores: readonly Store[]): string {
@@ -58,7 +58,7 @@ export function uniqueStoreName(base: string, stores: readonly Store[]): string 
   return base
 }
 
-/** El nombre de una tienda, o «Tienda eliminada» si ya no existe (las compras se conservan). */
+/** A store's name, or «Tienda eliminada» if it no longer exists (trips are kept). */
 export function storeNameOf(stores: readonly Store[], storeId: string): string {
   return stores.find((s) => s.id === storeId)?.name ?? 'Tienda eliminada'
 }

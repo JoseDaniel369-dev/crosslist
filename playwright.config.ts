@@ -13,7 +13,7 @@ export default defineConfig({
     trace: 'on-first-retry',
     locale: 'es-ES',
   },
-  // La app se prueba en tamaño móvil: iPhone (WebKit) y Android (Chromium).
+  // The app is tested at phone size: iPhone (WebKit) and Android (Chromium).
   projects: [
     { name: 'iphone', use: { ...devices['iPhone 13'] } },
     { name: 'android', use: { ...devices['Pixel 7'] } },

@@ -19,31 +19,31 @@ const names = (q: string, history: ProductMemory[] = [], onList = none) =>
   suggest(q, history, onList).map((s) => s.name)
 
 describe('suggest', () => {
-  it('sin texto no sugiere nada', () => {
+  it('without text it suggests nothing', () => {
     expect(names('')).toEqual([])
     expect(names('   ')).toEqual([])
   })
 
-  it('completa desde el diccionario por el principio del nombre', () => {
+  it('completes from the dictionary by the start of the name', () => {
     const result = names('lech')
     expect(result).toContain('Leche')
     expect(result).toContain('Leche entera')
     expect(result.indexOf('Leche')).toBeLessThan(result.indexOf('Leche entera'))
   })
 
-  it('ignora tildes y mayúsculas', () => {
+  it('ignores accents and case', () => {
     expect(names('PLATA')).toContain('Plátano')
     expect(names('cafe')).toContain('Café')
   })
 
-  it('también encuentra por una palabra intermedia, detrás de las que empiezan por el texto', () => {
+  it('also finds by a word in the middle, after the ones that start with the text', () => {
     const result = names('avena')
     expect(result.length).toBeGreaterThan(1)
     expect(result[0]).toBe('Avena')
     expect(result).toContain('Leche de avena')
   })
 
-  it('lo que el hogar ya compró va primero, y lo más frecuente arriba', () => {
+  it('what the household already bought goes first, and the most frequent on top', () => {
     const history = [
       product({ normName: 'leche de coco', displayName: 'Leche de coco', timesBought: 2 }),
       product({ normName: 'leche de tigre', displayName: 'Leche de tigre', timesBought: 9 }),
@@ -53,7 +53,7 @@ describe('suggest', () => {
     expect(result[0]?.source).toBe('history')
   })
 
-  it('el historial manda sobre el diccionario si es el mismo producto', () => {
+  it('the history beats the dictionary if it is the same product', () => {
     const history = [
       product({ normName: 'leche', displayName: 'Leche del pueblo', sectionId: 'despensa' }),
     ]
@@ -65,21 +65,21 @@ describe('suggest', () => {
     })
   })
 
-  it('no sugiere lo que ya está en la lista', () => {
+  it('does not suggest what is already on the list', () => {
     expect(names('leche', [], new Set(['leche']))).not.toContain('Leche')
   })
 
-  it('respeta el límite y no repite', () => {
+  it('respects the limit and does not repeat', () => {
     const result = names('a')
     expect(result.length).toBeLessThanOrEqual(6)
     expect(new Set(result).size).toBe(result.length)
   })
 
-  it('un texto sin coincidencias da lista vacía', () => {
+  it('a text without matches gives an empty list', () => {
     expect(names('xyzzyq')).toEqual([])
   })
 
-  it('devuelve la sección para clasificar al instante', () => {
+  it('returns the section to sort right away', () => {
     expect(suggest('detergente', [], none)[0]).toMatchObject({
       name: 'Detergente',
       sectionId: 'limpieza',

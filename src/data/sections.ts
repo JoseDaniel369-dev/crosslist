@@ -1,8 +1,8 @@
 /**
- * Secciones del supermercado en el orden de recorrido por defecto
- * (súper típico en España: Mercadona, Lidl/Aldi, Carrefour/Alcampo/Eroski).
- * Cada tienda puede reordenarlas. Los congelados van casi al final para que
- * no se descongelen en el carro. `short` es la etiqueta corta del panel.
+ * Supermarket sections in the default route order
+ * (a typical supermarket in Spain: Mercadona, Lidl/Aldi, Carrefour/Alcampo/Eroski).
+ * Each store can reorder them. Frozen food goes almost last so it does
+ * not thaw in the cart. `short` is the short label on the board.
  */
 export const SECTIONS = [
   { id: 'frutas-verduras', name: 'Frutas y verduras', short: 'Frutas' },
@@ -30,12 +30,12 @@ export function getSection(id: SectionId): Section {
   return byId.get(id) ?? byId.get('otros')!
 }
 
-/** El id de sección si es válido; cualquier otra cosa cae en «Otros». */
+/** The section id if it is valid; anything else falls into «Otros». */
 export function sectionOrOther(value: unknown): SectionId {
   return typeof value === 'string' && byId.has(value as SectionId) ? (value as SectionId) : 'otros'
 }
 
-/** Número de recorrido de la sección en el orden por defecto: «01», «02»… */
+/** Route number of the section in the default order: «01», «02»… */
 export function sectionCode(id: SectionId): string {
   const i = SECTIONS.findIndex((s) => s.id === id)
   return String((i < 0 ? SECTIONS.length - 1 : i) + 1).padStart(2, '0')

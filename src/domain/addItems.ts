@@ -1,6 +1,6 @@
 /**
- * Plan para añadir productos a la lista (a mano o pegados): clasifica cada
- * uno, y si ya había uno pendiente igual, suma la cantidad en lugar de
+ * Plan to add products to the list (by hand or pasted): sorts each
+ * one, and if an identical one was already pending, adds up the quantity instead of
  * duplicarlo.
  */
 import type { SectionId } from '../data/sections'
@@ -10,7 +10,7 @@ import type { ParsedItem } from './parseList'
 import type { Item, NewItem } from './types'
 
 export const MAX_QTY = 99
-/** Límites de las reglas de Firestore: un producto que los pase haría fallar el lote entero. */
+/** Firestore rules limits: a product that exceeds them would make the whole batch fail. */
 export const MAX_NAME = 120
 export const MAX_UNIT = 40
 
@@ -28,7 +28,7 @@ export interface QtyMerge {
 
 export interface AddPlan {
   creates: NewItem[]
-  /** Productos pendientes que ya estaban: se les suma la cantidad. */
+  /** Pending products that were already there: their quantity is increased. */
   merges: QtyMerge[]
 }
 

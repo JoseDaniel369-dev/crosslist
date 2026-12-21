@@ -15,8 +15,8 @@ import { useLastTrip } from '../state/lastTrip'
 import { usePrefs } from '../state/prefs'
 
 /**
- * Resumen al terminar la compra: tiempo, productos, total y lo que no había. Se enseña una vez, en
- * cuanto se cierra la compra; el historial conserva el resto.
+ * Summary when the trip finishes: time, products, total and what was not available. It is shown once, as
+ * soon as the trip closes; the history keeps the rest.
  */
 export function TripSummary() {
   const report = useLastTrip((s) => s.report)

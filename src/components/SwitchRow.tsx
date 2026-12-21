@@ -7,7 +7,7 @@ interface SwitchRowProps {
   onChange: (checked: boolean) => void
 }
 
-/** Interruptor de ajustes: el estado va escrito («Sí»/«No») además de la posición. */
+/** Settings switch: the state is written («Sí»/«No») as well as shown by the position. */
 export function SwitchRow({ label, description, checked, onChange }: SwitchRowProps) {
   const id = useId()
   return (

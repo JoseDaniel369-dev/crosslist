@@ -14,15 +14,15 @@ interface FrequentPanelProps {
 }
 
 /**
- * «Lo de siempre»: lo que más compra el hogar, a un toque. Un producto añadido se queda en la fila
- * con una marca, así no se pierde el sitio ni se añade dos veces.
+ * «Lo de siempre»: what the household buys most, one tap away. An added product stays in its row
+ * with a mark, so it does not lose its place or get added twice.
  */
 export function FrequentPanel({ products, items, onAdd, onClose }: FrequentPanelProps) {
   const pending = useMemo(
     () => new Set(items.filter((it) => it.status === 'pending').map((it) => it.normName)),
     [items],
   )
-  // La lista que se ofrece se congela al abrir: al añadir uno no desaparece de debajo del dedo.
+  // The offered list is frozen when opened: adding one does not make it vanish from under the finger.
   const [offered] = useState(() => frequentProducts(products, pending, 24))
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set())
 

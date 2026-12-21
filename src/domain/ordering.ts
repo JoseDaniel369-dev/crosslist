@@ -1,6 +1,6 @@
 /**
- * Orden de recorrido: por la posición de la sección en el orden de la tienda y, dentro de la
- * sección, por la posición aprendida (`learning.ts`) y, si no la hay, por orden de alta.
+ * Route order: by the section's position in the store's order and, inside the
+ * section, by the learned position (`learning.ts`) and, without one, by the order added.
  */
 import type { Item, SectionId } from './types'
 
@@ -9,15 +9,15 @@ export function sectionIndex(sectionId: SectionId, order: readonly SectionId[]):
   return i === -1 ? order.length : i
 }
 
-/** Posición aprendida (0..1) de cada producto en el recorrido, por nombre normalizado. */
+/** Learned position (0..1) of each product on the route, by normalized name. */
 export type Ranks = Readonly<Record<string, number>>
 
 type Routable = Pick<Item, 'sectionId' | 'addedAt'> & { normName?: string }
 
 /**
- * Las secciones mandan (son las que el usuario ordena y las que enseña la tira). Dentro de una
- * sección, primero lo que ya se conoce del recorrido, por su posición aprendida, y después lo
- * demás por orden de alta. Así una posición aprendida de otra época no descoloca secciones.
+ * Sections rule (they are what the user orders and what the strip shows). Inside a
+ * section, first what is already known about the route, by its learned position, and then the
+ * rest by order added. That way a learned position from another time does not shuffle sections.
  */
 export function sortByRoute<T extends Routable>(
   items: readonly T[],
@@ -38,9 +38,9 @@ export function sortByRoute<T extends Routable>(
 }
 
 /**
- * Completa un orden de secciones guardado: quita las desconocidas y repetidas
- * y añade al final las que falten, para que ninguna sección quede sin sitio
- * si en el futuro se añaden nuevas.
+ * Completes a saved section order: removes unknown and repeated ones
+ * and appends the missing ones, so no section is left without a place
+ * if new ones are added in the future.
  */
 export function completeOrder(
   saved: readonly SectionId[],
@@ -56,7 +56,7 @@ export interface SectionGroup<T> {
   items: T[]
 }
 
-/** Agrupa por sección en el orden del recorrido; las secciones vacías no salen. */
+/** Groups by section in route order; empty sections are left out. */
 export function groupBySection<T extends Routable>(
   items: readonly T[],
   order: readonly SectionId[],
@@ -71,7 +71,7 @@ export function groupBySection<T extends Routable>(
   return groups
 }
 
-/** Mueve el elemento de `from` a `to` (índices ya válidos) sin tocar el original. */
+/** Moves the element from `from` to `to` (indexes already valid) without touching the original. */
 export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
   const next = [...list]
   if (from === to || from < 0 || to < 0 || from >= next.length || to >= next.length) return next
@@ -80,7 +80,7 @@ export function moveItem<T>(list: readonly T[], from: number, to: number): T[] {
   return next
 }
 
-/** Índice al que llega una fila arrastrada `offset` px desde su posición, con filas de `rowHeight`. */
+/** Index a row dragged `offset` px from its position lands on, with rows of `rowHeight`. */
 export function dragTargetIndex(from: number, offset: number, rowHeight: number, count: number) {
   if (rowHeight <= 0 || count === 0) return from
   return Math.min(Math.max(Math.round(from + offset / rowHeight), 0), count - 1)

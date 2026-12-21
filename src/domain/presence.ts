@@ -1,10 +1,10 @@
-/** Presencia en vivo: quién está comprando ahora y por dónde va. */
+/** Live presence: who is shopping right now and where they are. */
 import { getSection } from '../data/sections'
 import type { SectionId } from './types'
 
 /**
- * La presencia solo se escribe al cambiar de sección o de producto (no hay latido, para no gastar
- * la cuota gratuita), así que una sesión sin cambios en este tiempo se da por terminada.
+ * Presence is only written when the section or the product changes (there is no heartbeat, to save
+ * the free quota), so a session without changes for this long is considered finished.
  */
 export const PRESENCE_TTL_MS = 30 * 60 * 1000
 
@@ -18,7 +18,7 @@ export interface Session {
   updatedAt: number | null
 }
 
-/** ¿Está comprando ahora? Reciente, con productos y sin haber salido del Modo Objetivo. */
+/** Shopping right now? Recent, with products and without having left target mode. */
 export function isShopping(session: Session, now: number): boolean {
   return (
     session.updatedAt !== null &&
@@ -28,7 +28,7 @@ export function isShopping(session: Session, now: number): boolean {
   )
 }
 
-/** «Ana está en Lácteos · 5/12» (o «Ana está comprando · 5/12» si ya no hay sección). */
+/** «Ana está en Lácteos · 5/12» (or «Ana está comprando · 5/12» if there is no section anymore). */
 export function describePresence(name: string, session: Session): string {
   const where = session.currentSectionId
     ? `en ${getSection(session.currentSectionId).short}`

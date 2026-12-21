@@ -1,32 +1,32 @@
 rules_version = '2';
 
 // ===============================================================
-// Modelo de datos supuesto (ver docs/PLAN.md §4)
+// Expected data model (see docs/PLAN.md §4)
 // ===============================================================
 //
 // households/{hid}
 //   name: string 1..60 · members: list<uid> 1..20 · createdAt: timestamp
-//   joinCode: string ≤ 64 (opcional; solo lo escribe quien se une)
+//   joinCode: string ≤ 64 (optional; only written by whoever joins)
 // households/{hid}/members/{uid}
 //   displayName: string 1..30 · color: "#rrggbb" · joinedAt: timestamp
 // households/{hid}/items/{id}
 //   name, normName: string 1..120 · qty: int 1..99 | null · unit: string ≤ 40 | null
-//   note: string ≤ 200 | null · sectionId: uno de las 12 secciones
+//   note: string ≤ 200 | null · sectionId: one of the 12 sections
 //   status: pending | cart | missing · priceCents: int 0..1.000.000 | null
-//   qtyInCart: int 0..99, ≤ qty (≤ 1 sin cantidad) | null · opcional (cantidades parciales)
+//   qtyInCart: int 0..99, ≤ qty (≤ 1 without qty) | null · optional (partial quantities)
 //   addedBy: uid · addedAt: timestamp · checkedAt: timestamp | null · checkedBy: uid | null
 // households/{hid}/stores/{id}
-//   name: string 1..40 · sectionOrder: list<sectionId> sin repetidos
+//   name: string 1..40 · sectionOrder: list<sectionId> without duplicates
 // households/{hid}/products/{normName}
 //   displayName: string 1..120 · sectionId · timesBought: int ≥ 0
-//   lastBoughtAt: timestamp | null · prices: map · rank: map (opcional)
+//   lastBoughtAt: timestamp | null · prices: map · rank: map (optional)
 // households/{hid}/trips/{id}
 //   storeId: string · startedAt: timestamp · endedAt: timestamp | null
 //   participants: list<uid> · sequence: list<map> · missing: list<string> · totalCents: int ≥ 0
-//   budgetCents: int ≥ 0 (opcional) · score: int 0..100 (opcional) · backtracks, forgotten: int ≥ 0 (opcionales)
-// households/{hid}/sessions/{uid}   presencia en vivo; la escribe su dueño (y cualquier miembro, solo el reparto)
+//   budgetCents: int ≥ 0 (optional) · score: int 0..100 (optional) · backtracks, forgotten: int ≥ 0 (optional)
+// households/{hid}/sessions/{uid}   live presence; written by its owner (and by any member, only the split)
 //   storeId: string · currentSectionId: sectionId | null · done, total: int ≥ 0
-//   assignedSections: list<sectionId> sin repetidos · updatedAt: timestamp (hora del servidor)
+//   assignedSections: list<sectionId> without duplicates · updatedAt: timestamp (server time)
 // households/{hid}/templates/{id}
 //   name: string 1..40 · items: list (≤ 100)
 // households/{hid}/meta/gamification
@@ -35,16 +35,16 @@ rules_version = '2';
 //   householdId: string · householdName: string 1..60 · createdBy: uid
 //   inviterName: string 1..30 · createdAt: timestamp
 //
-// Acceso: solo los miembros de un hogar leen y escriben sus datos. Para unirse
-// hace falta un código de invitación válido. Cualquier colección no listada
-// aquí queda denegada (las de F2 se añadirán con sus validadores).
+// Access: only the members of a household read and write its data. Joining
+// needs a valid invite code. Any collection not listed
+// here is denied.
 // ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
     // ---------------------------------------------------------------
-    // Funciones de apoyo
+    // Helper functions
     // ---------------------------------------------------------------
 
     function signedIn() {
@@ -55,7 +55,7 @@ service cloud.firestore {
       return /databases/$(database)/documents/households/$(hid);
     }
 
-    // Si el hogar no existe, get() falla y la regla deniega.
+    // If the household does not exist, get() fails and the rule denies.
     function isMember(hid) {
       return signedIn() && request.auth.uid in get(householdPath(hid)).data.members;
     }
@@ -79,7 +79,7 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
-    // Validadores de dominio (se usan al crear Y al actualizar)
+    // Domain validators (used on create AND on update)
     // ---------------------------------------------------------------
 
     function isValidHousehold(d) {
@@ -120,7 +120,7 @@ service cloud.firestore {
         && (d.checkedBy == null || isUid(d.checkedBy));
     }
 
-    // Cantidades parciales: lo metido al carro nunca supera lo pedido (una unidad si no hay cantidad).
+    // Partial quantities: what goes into the cart never exceeds what was asked for (one unit if there is no quantity).
     function isValidQtyInCart(d) {
       return !('qtyInCart' in d)
         || d.qtyInCart == null
@@ -128,9 +128,9 @@ service cloud.firestore {
             && ((d.qty == null && d.qtyInCart <= 1) || (d.qty != null && d.qtyInCart <= d.qty)));
     }
 
-    // Quién tachó y cuándo no se puede falsear: al pasar a «carro» o «no hay»
-    // se firma con el uid propio y la hora del servidor; al reabrir se borra;
-    // y si el estado no cambia, no se toca.
+    // Who crossed off and when cannot be faked: moving to «cart» or «missing»
+    // signs with your own uid and the server time; reopening clears it;
+    // and if the status does not change, it is left alone.
     function checkStateOnUpdate() {
       let d = request.resource.data;
       return (d.status == 'pending' && d.checkedAt == null && d.checkedBy == null)
@@ -230,13 +230,13 @@ service cloud.firestore {
         && d.createdAt is timestamp;
     }
 
-    // Una invitación vale 7 días desde que se creó.
+    // An invite is valid for 7 days from its creation.
     function inviteIsFresh(inviteData) {
       return inviteData.createdAt > request.time - duration.value(7, 'd');
     }
 
-    // Unirse: solo se añade el propio uid al final de `members`, solo cambian
-    // `members` y `joinCode`, y `joinCode` es una invitación de este hogar.
+    // Joining: only your own uid is appended to `members`, only
+    // `members` and `joinCode` change, and `joinCode` is an invite for this household.
     function isJoining(hid) {
       let d = request.resource.data;
       return signedIn()
@@ -250,8 +250,8 @@ service cloud.firestore {
         && inviteIsFresh(get(/databases/$(database)/documents/invites/$(d.joinCode)).data);
     }
 
-    // Salir: un miembro se quita a sí mismo de `members` (y no deja el hogar vacío:
-    // `isValidHousehold` exige al menos un miembro). Nada más cambia.
+    // Leaving: a member removes themselves from `members` (and does not leave the household empty:
+    // `isValidHousehold` requires at least one member). Nothing else changes.
     function isLeaving() {
       return signedIn()
         && request.auth.uid in resource.data.members
@@ -260,7 +260,7 @@ service cloud.firestore {
     }
 
     // ---------------------------------------------------------------
-    // Hogares y sus subcolecciones
+    // Households and their subcollections
     // ---------------------------------------------------------------
 
     match /households/{hid} {
@@ -272,8 +272,8 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && !('joinCode' in request.resource.data);
 
-      // Un miembro solo puede cambiar el nombre o salir; un no miembro solo puede
-      // unirse con un código válido y vigente.
+      // A member can only rename or leave; a non-member can only
+      // join with a valid, unexpired code.
       allow update: if (
           signedIn()
           && request.auth.uid in resource.data.members
@@ -282,11 +282,11 @@ service cloud.firestore {
         ) || (isLeaving() && isValidHousehold(request.resource.data))
         || (isJoining(hid) && isValidHousehold(request.resource.data));
 
-      // Solo el último miembro puede borrar el hogar entero («borrar mis datos»), y el cliente
-      // vacía antes las subcolecciones (mientras sigue siendo miembro).
+      // Only the last member can delete the whole household ("delete my data"), and the client
+      // empties the subcollections first (while still a member).
       allow delete: if signedIn() && resource.data.members == [request.auth.uid];
 
-      // Cada miembro gestiona solo su propia ficha (nombre y color).
+      // Each member manages only their own profile (name and color).
       match /members/{uid} {
         allow read: if isMember(hid);
         allow create: if isMember(hid)
@@ -297,7 +297,7 @@ service cloud.firestore {
           && request.auth.uid == uid
           && isValidMember(request.resource.data)
           && request.resource.data.joinedAt == resource.data.joinedAt;
-        // Solo se borra la propia ficha (al salir del hogar).
+        // Only your own profile can be deleted (when leaving the household).
         allow delete: if isMember(hid) && request.auth.uid == uid;
       }
 
@@ -334,15 +334,15 @@ service cloud.firestore {
 
       match /trips/{tripId} {
         allow read: if isMember(hid);
-        // Las compras terminadas son historial: se crean una vez y no se reescriben.
+        // Finished trips are history: they are created once and never rewritten.
         allow create: if isMember(hid) && isValidTrip(request.resource.data);
         allow update: if false;
-        // Solo se borran al borrar el hogar: cuando quien lo hace es el único miembro.
+        // They are only deleted when the household is deleted: when whoever does it is the only member.
         allow delete: if isMember(hid) && get(householdPath(hid)).data.members.size() == 1;
       }
 
-      // Presencia en vivo: cada uno escribe la suya; cualquier miembro puede repartir secciones
-      // (solo `assignedSections`) a quien está comprando.
+      // Live presence: each member writes their own; any member can split sections
+      // (only `assignedSections`) for whoever is shopping.
       match /sessions/{uid} {
         allow read: if isMember(hid);
         allow create: if isMember(hid) && request.auth.uid == uid
@@ -374,11 +374,11 @@ service cloud.firestore {
     // ---------------------------------------------------------------
 
     match /invites/{code} {
-      // Quien conoce el código (largo y aleatorio) puede leer a qué hogar apunta,
-      // mientras la invitación esté vigente (7 días). No se puede listar: no hay
-      // forma de descubrir códigos.
+      // Whoever knows the code (long and random) can read which household it points to,
+      // while the invite is valid (7 days). It cannot be listed: there is no
+      // way to discover codes.
       allow get: if signedIn() && inviteIsFresh(resource.data);
-      // Un miembro puede listar las invitaciones de su hogar (para borrarlas al borrar el hogar).
+      // A member can list the invites of their household (to delete them when deleting the household).
       allow list: if signedIn() && isMember(resource.data.householdId);
       allow create: if signedIn()
         && code.size() >= 16

@@ -1,7 +1,7 @@
 /**
- * Autocompletado al añadir un producto: primero lo que el hogar ya ha
- * comprado (lo más frecuente arriba) y después el diccionario. Lo que ya está
- * en la lista no se vuelve a sugerir.
+ * Autocomplete when adding a product: first what the household has already
+ * bought (the most frequent on top) and then the dictionary. What is already
+ * on the list is not suggested again.
  */
 import type { SectionId } from '../data/sections'
 import { DICTIONARY_ENTRIES } from './categorize'
@@ -23,7 +23,7 @@ function capitalize(text: string): string {
   return text.charAt(0).toLocaleUpperCase('es') + text.slice(1)
 }
 
-/** 0 = empieza por la búsqueda, 1 = alguna palabra empieza por ella, null = no coincide. */
+/** 0 = starts with the query, 1 = some word starts with it, null = no match. */
 function matchRank(normName: string, query: string): 0 | 1 | null {
   if (normName.startsWith(query)) return 0
   return normName.split(' ').some((word) => word.startsWith(query)) ? 1 : null

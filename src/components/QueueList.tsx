@@ -9,15 +9,15 @@ const SECTION_TEXT = 'truncate text-xs font-extrabold tracking-[0.08em] text-ink
 interface QueueListProps {
   items: readonly Item[]
   skipped: readonly string[]
-  /** Productos que otro miembro ha añadido durante la compra (id → quién). */
+  /** Products another member added during the trip (id → who). */
   fresh?: Readonly<Record<string, string>>
-  /** "Lo tengo delante": convierte la fila en el objetivo sin reordenar la cola. */
+  /** "Lo tengo delante": turns the row into the target without reordering the queue. */
   onPick: (id: string) => void
 }
 
 /**
- * Próximas salidas: Producto · Sección · Estado. Cada fila se puede tocar y mide
- * 56 px táctiles (el mínimo del proyecto) + 1,5 de junta.
+ * Next departures: Product · Section · Status. Every row can be tapped and is
+ * 56 px tall (the project's minimum) + 1.5 of seam.
  */
 export function QueueList({ items, skipped, fresh = {}, onPick }: QueueListProps) {
   if (items.length === 0) return null
@@ -60,7 +60,7 @@ export function QueueList({ items, skipped, fresh = {}, onPick }: QueueListProps
   )
 }
 
-/** Lo que no había, como filas del panel con su estado. Solo lectura. */
+/** What was not available, as board rows with their status. Read only. */
 export function MissingList({ items }: { items: readonly Item[] }) {
   if (items.length === 0) return null
   return (

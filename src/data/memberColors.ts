@@ -1,7 +1,7 @@
 /**
- * Colores con los que cada miembro del hogar aparece en la lista. Todos dan
- * al menos 4,5:1 con texto blanco (la inicial) y se distinguen entre sí por
- * tono y por luminosidad. Nunca es la única señal: siempre va con la inicial.
+ * Colors each household member appears with on the list. All of them give
+ * at least 4.5:1 with white text (the initial) and differ from each other in
+ * hue and lightness. It is never the only signal: the initial always goes with it.
  */
 export const MEMBER_COLORS = [
   { value: '#c2410c', name: 'Naranja' },

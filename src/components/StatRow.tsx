@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
 /**
- * Fila de un panel de datos: la etiqueta a la izquierda y la cifra tabular a la derecha, 56 px.
- * La etiqueta parte de ancho 0 y crece en el hueco, así que nunca se aplasta: si el valor es largo
- * (el nombre de una tienda), es el valor el que se parte, hasta un 65 % del ancho como mucho.
+ * Row of a data panel: the label on the left and the tabular figure on the right, 56 px.
+ * The label starts at width 0 and grows into the gap, so it is never squashed: if the value is long
+ * (a store name), the value is what wraps, up to 65 % of the width at most.
  */
 export function StatRow({ label, children }: { label: string; children: ReactNode }) {
   return (

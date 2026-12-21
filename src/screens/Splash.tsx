@@ -1,4 +1,4 @@
-/** Pantalla mientras arranca la sesión: solo el nombre, sin spinner (casi nunca llega a verse). */
+/** Screen while the session starts: only the name, no spinner (it is almost never seen). */
 export function Splash() {
   return (
     <div className="grid min-h-dvh place-items-center">

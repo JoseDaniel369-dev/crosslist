@@ -13,7 +13,7 @@ import { useApp } from '../state/app'
 import { useShopSession } from '../state/shopSession'
 import { useAddItems } from '../state/useAddItems'
 
-/** Una compra del historial: lo que se compró, lo que no había y repetirla en un toque. */
+/** A trip from the history: what was bought, what was not available, and repeating it in one tap. */
 export function TripDetail() {
   const { id } = useParams()
   const navigate = useNavigate()

@@ -80,7 +80,7 @@ export function SettingsScreen() {
   const [importing, setImporting] = useState(false)
   const [erasing, setErasing] = useState<'idle' | 'confirm' | 'busy'>('idle')
   const fileInput = useRef<HTMLInputElement>(null)
-  // Al abrir una confirmación, el foco pasa a su primer botón (el que la abrió desaparece).
+  // When a confirmation opens, focus moves to its first button (the one that opened it disappears).
   const cancelImport = useRef<HTMLButtonElement>(null)
   const cancelErase = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -103,7 +103,7 @@ export function SettingsScreen() {
       setBadge(0)
       return
     }
-    // iPhone exige el permiso de notificaciones para el número del icono; Android no.
+    // iPhone requires notification permission for the icon number; Android does not.
     const allowed = await ensureBadgePermission()
     if (!allowed) {
       toast.error('Sin el permiso de notificaciones, el icono no puede enseñar el número.')

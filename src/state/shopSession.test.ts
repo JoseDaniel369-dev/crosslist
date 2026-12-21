@@ -15,10 +15,10 @@ beforeEach(() => {
   })
 })
 
-describe('sesión de compra (lista de ejemplo)', () => {
+describe('shopping session (sample list)', () => {
   const first = () => get().items[0]!
 
-  it('al carro marca el producto, recuerda el precio y se deshace', () => {
+  it('into the cart marks the product, remembers the price and can be undone', () => {
     const { id, normName } = first()
     get().putInCart(id, 250)
     expect(status(id)).toBe('cart')
@@ -30,7 +30,7 @@ describe('sesión de compra (lista de ejemplo)', () => {
     expect(get().prices[normName]).not.toBe(250)
   })
 
-  it('«no hay» y su deshacer', () => {
+  it('«no hay» and its undo', () => {
     const { id } = first()
     get().markMissing(id)
     expect(status(id)).toBe('missing')
@@ -38,7 +38,7 @@ describe('sesión de compra (lista de ejemplo)', () => {
     expect(status(id)).toBe('pending')
   })
 
-  it('reabrir devuelve a pendiente y se puede deshacer, recuperando el precio', () => {
+  it('reopening returns it to pending and can be undone, recovering the price', () => {
     const { id } = first()
     get().putInCart(id, 199)
     get().reopen(id)
@@ -50,12 +50,12 @@ describe('sesión de compra (lista de ejemplo)', () => {
     expect(get().items.find((it) => it.id === id)?.priceCents).toBe(199)
   })
 
-  it('reabrir un pendiente no hace nada ni ensucia el deshacer', () => {
+  it('reopening a pending product does nothing and leaves undo untouched', () => {
     get().reopen(first().id)
     expect(get().undoStack).toHaveLength(0)
   })
 
-  it('saltar manda al final de la cola y se deshace', () => {
+  it('skipping sends it to the end of the queue and can be undone', () => {
     const { id } = first()
     get().skip(id)
     expect(get().skipped).toEqual([id])
@@ -63,7 +63,7 @@ describe('sesión de compra (lista de ejemplo)', () => {
     expect(get().skipped).toEqual([])
   })
 
-  it('al carro un producto ya resuelto se ignora', () => {
+  it('putting an already resolved product in the cart is ignored', () => {
     const { id } = first()
     get().putInCart(id, 100)
     const depth = get().undoStack.length
@@ -71,13 +71,13 @@ describe('sesión de compra (lista de ejemplo)', () => {
     expect(get().undoStack).toHaveLength(depth)
   })
 
-  it('la pila de deshacer tiene tope', () => {
+  it('the undo stack has a cap', () => {
     for (const it of get().items) get().skip(it.id)
     for (let i = 0; i < 40; i++) get().skip(get().items[0]!.id)
     expect(get().undoStack.length).toBeLessThanOrEqual(30)
   })
 
-  it('terminar la lista de ejemplo la reinicia', () => {
+  it('finishing the sample list resets it', () => {
     get().putInCart(first().id, 100)
     get().finish()
     expect(get().items.every((it) => it.status === 'pending')).toBe(true)
@@ -85,10 +85,10 @@ describe('sesión de compra (lista de ejemplo)', () => {
   })
 })
 
-describe('cantidades parciales (lista de ejemplo)', () => {
+describe('partial quantities (sample list)', () => {
   const withQty = () => get().items.find((it) => (it.qty ?? 1) > 1)!
 
-  it('meter menos de lo pedido deja la compra parcial y se deshace', () => {
+  it('putting in less than requested leaves a partial purchase and can be undone', () => {
     const { id, qty } = withQty()
     get().putInCart(id, 100, qty! - 1)
     const item = get().items.find((it) => it.id === id)!
@@ -101,19 +101,19 @@ describe('cantidades parciales (lista de ejemplo)', () => {
     expect(back.qtyInCart).toBeNull()
   })
 
-  it('meter todas (o más) no es parcial', () => {
+  it('putting in all of them (or more) is not partial', () => {
     const { id, qty } = withQty()
     get().putInCart(id, 100, qty!)
     expect(get().items.find((it) => it.id === id)?.qtyInCart).toBeNull()
   })
 
-  it('una sola unidad pedida nunca es parcial', () => {
+  it('a single requested unit is never partial', () => {
     const single = get().items.find((it) => (it.qty ?? 1) === 1)!
     get().putInCart(single.id, 100, 1)
     expect(get().items.find((it) => it.id === single.id)?.qtyInCart).toBeNull()
   })
 
-  it('reabrir limpia la cantidad parcial', () => {
+  it('reopening clears the partial quantity', () => {
     const { id, qty } = withQty()
     get().putInCart(id, 100, 1)
     get().reopen(id)

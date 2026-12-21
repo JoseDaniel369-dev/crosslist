@@ -18,9 +18,9 @@ export interface UndoToastProps {
 }
 
 /**
- * Aviso como una fila del panel de salidas: el estado en pequeño arriba, el
- * producto entero debajo y «Deshacer» como segmento de 56 px a la derecha. Sin
- * sombra: lo separa el borde.
+ * Toast shaped like a departures board row: the status small on top, the
+ * whole product below and «Deshacer» as a 56 px segment on the right. No
+ * shadow: the border separates it.
  */
 export function UndoToastRow({ status, name, onUndo }: UndoToastProps) {
   const { text, Icon, className } = STATUS[status]

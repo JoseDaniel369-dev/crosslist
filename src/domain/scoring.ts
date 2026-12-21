@@ -1,32 +1,32 @@
 /**
- * Puntuación de cada compra, de 0 a 100:
- *   sin olvidos 40 · ruta limpia 25 · tiempo frente a tu media 20 · presupuesto cumplido 15.
+ * Score of each trip, from 0 to 100:
+ *   nothing forgotten 40 · clean route 25 · time against your average 20 · budget met 15.
  *
- * - **Olvidos**: productos que seguían pendientes al terminar (ni en el carro ni «no hay»).
- * - **Ruta limpia**: veces que volviste a una sección que ya habías dejado atrás.
- * - **Tiempo**: tu ritmo (ms por producto) frente a la media de tus compras anteriores.
- * - **Presupuesto**: gastar lo que te propusiste.
+ * - **Forgotten**: products still pending when finishing (neither in the cart nor «no hay»).
+ * - **Clean route**: times you went back to a section you had already left behind.
+ * - **Time**: your pace (ms per product) compared with the average of your previous trips.
+ * - **Budget**: spending what you set out to spend.
  *
- * Lo que no se puede medir (sin presupuesto, sin compras anteriores con las que comparar) no suma
- * ni resta: su peso se reparte entre lo demás, así que una compra sin presupuesto puede llegar a 100.
+ * What cannot be measured (no budget, no previous trips to compare with) neither adds
+ * nor takes off: its weight is spread over the rest, so a trip without a budget can reach 100.
  */
 import { isBurst } from './learning'
 import type { SectionId } from './types'
 
 export const WEIGHTS = { forgetting: 40, route: 25, time: 20, budget: 15 } as const
 
-/** Cada vuelta atrás a una sección ya pasada resta una cuarta parte de la nota de ruta. */
+/** Each return to a section already passed takes off a quarter of the route score. */
 export const BACKTRACK_PENALTY = 0.25
-/** Para comparar el ritmo con la media hacen falta al menos estas compras anteriores. */
+/** At least this many previous trips are needed to compare the pace with the average. */
 export const MIN_HISTORY = 2
-/** Cuántas compras anteriores entran en la media de ritmo. */
+/** How many previous trips go into the pace average. */
 export const HISTORY_WINDOW = 10
 
 const clamp01 = (n: number) => Math.min(Math.max(n, 0), 1)
 
 /**
- * Vueltas atrás: cuántas veces el recorrido entra en una sección en la que ya había estado antes
- * (y que había dejado). Estar varios productos seguidos en la misma sección no cuenta.
+ * Returns: how many times the route enters a section it had already been in before
+ * (and had left). Several products in a row in the same section do not count.
  */
 export function countBacktracks(sections: readonly SectionId[]): number {
   const seen = new Set<SectionId>()
@@ -44,15 +44,15 @@ export function countBacktracks(sections: readonly SectionId[]): number {
 export interface PastTrip {
   startedAt: number
   endedAt: number
-  /** Cuándo entró cada producto al carro. */
+  /** When each product went into the cart. */
   steps: readonly { at: number }[]
-  /** Productos que no había. */
+  /** Products that were not available. */
   missing: number
 }
 
 /**
- * Ritmo habitual: ms por producto, media de las últimas compras en las que se midió bien el
- * tiempo (con duración positiva y sin tachado en ráfaga). `null` si hay pocas para comparar.
+ * Usual pace: ms per product, average of the last trips where the time was measured
+ * properly (positive duration and no burst of cross-offs). `null` if there are too few to compare.
  */
 export function usualPace(trips: readonly PastTrip[]): number | null {
   const paces: number[] = []
@@ -68,16 +68,16 @@ export function usualPace(trips: readonly PastTrip[]): number | null {
 }
 
 export interface ScoreInput {
-  /** Productos de la compra: los que entraron, los que no había y los que se dejaron pendientes. */
+  /** Products of the trip: the ones that went in, the ones not available and the ones left pending. */
   total: number
   forgotten: number
   backtracks: number
-  /** Duración y productos resueltos, para el ritmo. `null` si no se pudo medir. */
+  /** Duration and resolved products, for the pace. `null` if it could not be measured. */
   durationMs: number | null
   resolved: number
-  /** Ritmo habitual de compras anteriores (`usualPace`). */
+  /** Usual pace from previous trips (`usualPace`). */
   usualMsPerItem: number | null
-  /** ¿El tachado fue en ráfaga (no refleja el ritmo real)? */
+  /** Was the crossing off a burst (not reflecting the real pace)? */
   burst: boolean
   totalCents: number
   budgetCents: number | null
@@ -86,14 +86,14 @@ export interface ScoreInput {
 export interface ScoreBreakdown {
   /** 0–100, entero. */
   score: number
-  /** Puntos (sobre el peso de cada parte, ya repartidos); `null` = no se midió. */
+  /** Points (over the weight of each part, already spread); `null` = not measured. */
   forgetting: number
   route: number
   time: number | null
   budget: number | null
 }
 
-/** Fracción 0..1 de cada parte; `null` si no se puede medir. */
+/** 0..1 fraction of each part; `null` if it cannot be measured. */
 export function scoreParts(input: ScoreInput) {
   const forgetting = input.total <= 0 ? 1 : clamp01(1 - input.forgotten / input.total)
   const route = clamp01(1 - input.backtracks * BACKTRACK_PENALTY)
@@ -139,7 +139,7 @@ export function scoreTrip(input: ScoreInput): ScoreBreakdown {
   }
 }
 
-/** Una compra perfecta: sin olvidos, sin vueltas atrás y con buena nota. */
+/** A perfect trip: nothing forgotten, no returns and a good score. */
 export function isPerfect(score: number, forgotten: number, backtracks: number): boolean {
   return forgotten === 0 && backtracks === 0 && score >= 80
 }
@@ -148,7 +148,7 @@ export interface ScoreSegment {
   key: keyof typeof WEIGHTS
   label: string
   points: number
-  /** Máximo de puntos de esta parte con las demás que se midieron. */
+  /** Maximum points of this part given the other parts that were measured. */
   max: number
 }
 
@@ -159,7 +159,7 @@ const SEGMENT_LABELS: Record<keyof typeof WEIGHTS, string> = {
   budget: 'Presupuesto',
 }
 
-/** Las partes medidas de la nota, con su máximo, para dibujarlas como tramos. */
+/** The measured parts of the score, with their maximum, to draw them as segments. */
 export function scoreSegments(score: ScoreBreakdown): ScoreSegment[] {
   const parts = (Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[]).filter((k) => score[k] !== null)
   const weightSum = parts.reduce((sum, k) => sum + WEIGHTS[k], 0)

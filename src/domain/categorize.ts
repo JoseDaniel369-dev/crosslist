@@ -1,12 +1,12 @@
 /**
- * Sección del súper para un producto escrito a mano.
+ * Supermarket section for a product written by hand.
  *
- * Orden de búsqueda:
- * 1. La memoria del hogar (lo que ya se ha elegido para ese producto).
- * 2. El diccionario `data/products.es.json`, con la frase más larga que
- *    empiece el nombre ("tomate frito casero" → "tomate frito", y si no,
- *    "tomate"). Incluye el nombre exacto y la primera palabra.
- * 3. El diccionario, con frases que empiezan más adelante ("botella de agua"
+ * Search order:
+ * 1. The household memory (what was already chosen for that product).
+ * 2. The `data/products.es.json` dictionary, with the longest phrase that
+ *    starts the name ("tomate frito casero" → "tomate frito", and otherwise
+ *    "tomate"). It includes the exact name and the first word.
+ * 3. The dictionary, with phrases that start later on ("botella de agua"
  *    → "agua"), de izquierda a derecha.
  * 4. "Otros".
  */
@@ -24,9 +24,9 @@ export interface Category {
 type Dictionary = Partial<Record<SectionId, readonly string[]>>
 
 export interface CategoryIndex {
-  /** Nombre normalizado → sección. */
+  /** Normalized name → section. */
   bySection: Map<string, SectionId>
-  /** Nombres normalizados que aparecen en más de una sección (gana la primera). */
+  /** Normalized names that appear in more than one section (the first one wins). */
   conflicts: string[]
 }
 
@@ -47,7 +47,7 @@ export function buildCategoryIndex(dictionary: Dictionary): CategoryIndex {
 
 const index = buildCategoryIndex(products)
 
-/** Un producto del diccionario, tal como se escribe y ya normalizado (para sugerencias). */
+/** A dictionary product, as written and already normalized (for suggestions). */
 export interface DictionaryEntry {
   name: string
   normName: string
@@ -71,8 +71,8 @@ function lookup(words: string[]): SectionId | undefined {
 }
 
 /**
- * @param memory Secciones elegidas por el hogar, por nombre normalizado
- *   (`normalizeName`). La capa `src/api` la construye desde `ProductMemory`.
+ * @param memory Sections chosen by the household, by normalized name
+ *   (`normalizeName`). The `src/api` layer builds it from `ProductMemory`.
  */
 export function categorize(name: string, memory?: ReadonlyMap<string, SectionId>): Category {
   const normName = normalizeName(name)

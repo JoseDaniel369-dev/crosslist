@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { foldText, normalizeName, singularize } from './normalize'
 
 describe('foldText', () => {
-  it('pasa a minúsculas y quita tildes, pero conserva la ñ', () => {
+  it('lower-cases and removes accents, but keeps the ñ', () => {
     expect(foldText('JAMÓN Cocido')).toBe('jamon cocido')
     expect(foldText('Piña')).toBe('piña')
     expect(foldText('Pingüino')).toBe('pinguino')
@@ -44,17 +44,17 @@ describe('singularize', () => {
 })
 
 describe('normalizeName', () => {
-  it('minúsculas, sin tildes y en singular', () => {
+  it('lower case, no accents and singular', () => {
     expect(normalizeName('Plátanos de Canarias')).toBe('platano de canaria')
     expect(normalizeName('  Jamón   cocido ')).toBe('jamon cocido')
     expect(normalizeName('Garbanzos')).toBe('garbanzo')
   })
 
-  it('"tomates" y "tomate" son el mismo producto', () => {
+  it('"tomates" and "tomate" are the same product', () => {
     expect(normalizeName('Tomates')).toBe(normalizeName('tomate'))
   })
 
-  it('quita las cantidades y sus unidades', () => {
+  it('removes quantities and their units', () => {
     expect(normalizeName('Tomates 1 kg')).toBe('tomate')
     expect(normalizeName('Tomates 1kg')).toBe('tomate')
     expect(normalizeName('Leche entera 1,5 L')).toBe('leche entera')
@@ -64,20 +64,20 @@ describe('normalizeName', () => {
     expect(normalizeName('Pan 500 g')).toBe('pan')
   })
 
-  it('quita la puntuación', () => {
+  it('removes punctuation', () => {
     expect(normalizeName('¡Leche!')).toBe('leche')
     expect(normalizeName('pan, queso.')).toBe('pan queso')
   })
 
-  it('no confunde piña con pina', () => {
+  it('does not mix up piña and pina', () => {
     expect(normalizeName('Piña')).toBe('piña')
   })
 
-  it('conserva números que forman parte del nombre', () => {
+  it('keeps numbers that are part of the name', () => {
     expect(normalizeName('7up')).toBe('7up')
   })
 
-  it('un texto vacío o solo de cantidades da cadena vacía', () => {
+  it('an empty text or one made only of quantities gives an empty string', () => {
     expect(normalizeName('')).toBe('')
     expect(normalizeName('2 kg')).toBe('')
   })

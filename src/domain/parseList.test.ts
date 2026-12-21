@@ -7,16 +7,16 @@ const item = (name: string, qty: number | null = null, unit: string | null = nul
   unit,
 })
 
-describe('parseList: formato de la lista', () => {
-  it('una línea por producto', () => {
+describe('parseList: list format', () => {
+  it('one line per product', () => {
     expect(parseList('leche\npan\nhuevos')).toEqual([item('Leche'), item('Pan'), item('Huevos')])
   })
 
-  it('acepta saltos de línea de Windows y líneas en blanco', () => {
+  it('accepts Windows line breaks and blank lines', () => {
     expect(parseList('leche\r\n\r\npan\r\n')).toEqual([item('Leche'), item('Pan')])
   })
 
-  it('quita viñetas y casillas', () => {
+  it('removes bullets and checkboxes', () => {
     expect(parseList('- leche\n* pan\n• huevos\n[ ] arroz\n[x] sal\n☐ aceite\n✅ café')).toEqual([
       item('Leche'),
       item('Pan'),
@@ -28,7 +28,7 @@ describe('parseList: formato de la lista', () => {
     ])
   })
 
-  it('quita la numeración sin confundirla con cantidades', () => {
+  it('removes numbering without mistaking it for quantities', () => {
     expect(parseList('1. leche\n2) pan\n3 - huevos')).toEqual([
       item('Leche'),
       item('Pan'),
@@ -36,7 +36,7 @@ describe('parseList: formato de la lista', () => {
     ])
   })
 
-  it('quita emojis, también los de número', () => {
+  it('removes emoji, number ones too', () => {
     expect(parseList('🥛 Leche\nPan 🍞\n1️⃣ Huevos\n👩🏽‍🌾 Fruta')).toEqual([
       item('Leche'),
       item('Pan'),
@@ -45,15 +45,15 @@ describe('parseList: formato de la lista', () => {
     ])
   })
 
-  it('separa varios productos de una misma línea', () => {
+  it('splits several products on the same line', () => {
     expect(parseList('leche, pan; huevos')).toEqual([item('Leche'), item('Pan'), item('Huevos')])
   })
 
-  it('no parte la coma decimal', () => {
+  it('does not split on the decimal comma', () => {
     expect(parseList('leche 1,5 L, pan')).toEqual([item('Leche', null, '1,5 L'), item('Pan')])
   })
 
-  it('ignora títulos y avisos del chat', () => {
+  it('ignores chat titles and notices', () => {
     expect(
       parseList(
         'Lista de la compra:\nLa compra\n<Multimedia omitido>\nleche\nSe eliminó este mensaje',
@@ -61,7 +61,7 @@ describe('parseList: formato de la lista', () => {
     ).toEqual([item('Leche')])
   })
 
-  it('quita la cabecera de los mensajes de WhatsApp', () => {
+  it('removes the header of WhatsApp messages', () => {
     expect(
       parseList(
         '[17/12/26, 12:30:45] Ana: leche\n17/12/2026, 12:31 - Luis: 2 yogures\n[17/12/26, 9:05 p. m.] Ana: pan',
@@ -69,13 +69,13 @@ describe('parseList: formato de la lista', () => {
     ).toEqual([item('Leche'), item('Yogures', 2), item('Pan')])
   })
 
-  it('un texto vacío o sin productos da lista vacía', () => {
+  it('an empty text or one without products gives an empty list', () => {
     expect(parseList('')).toEqual([])
     expect(parseList('  \n 🙂 \n- \n12')).toEqual([])
   })
 })
 
-describe('parseList: cantidades', () => {
+describe('parseList: quantities', () => {
   it.each([
     ['2 leches', item('Leches', 2)],
     ['6 huevos', item('Huevos', 6)],
@@ -93,17 +93,17 @@ describe('parseList: cantidades', () => {
     expect(parseList(texto)).toEqual([esperado])
   })
 
-  it('no toma por cantidad lo que forma parte del nombre', () => {
+  it('does not take part of the name as a quantity', () => {
     expect(parseList('7up')).toEqual([item('7up')])
     expect(parseList('Leche 0%')).toEqual([item('Leche 0%')])
   })
 
-  it('ignora cantidades absurdas', () => {
+  it('ignores absurd quantities', () => {
     expect(parseList('150 leches')).toEqual([item('150 leches')])
   })
 })
 
-describe('parseList: unidades', () => {
+describe('parseList: units', () => {
   it.each([
     ['1kg tomates', item('Tomates', null, '1 kg')],
     ['1 kg de tomates', item('Tomates', null, '1 kg')],
@@ -125,34 +125,34 @@ describe('parseList: unidades', () => {
     expect(parseList(texto)).toEqual([esperado])
   })
 
-  it('no confunde palabras que empiezan como una unidad', () => {
+  it('does not mix up words that start like a unit', () => {
     expect(parseList('2 gambas')).toEqual([item('Gambas', 2)])
     expect(parseList('3 limones')).toEqual([item('Limones', 3)])
     expect(parseList('un lunes')).toEqual([item('Lunes')])
   })
 
-  it('combina cantidad y unidad', () => {
+  it('combines quantity and unit', () => {
     expect(parseList('2 bolsas de patatas 1kg')).toEqual([item('Bolsas de patatas', 2, '1 kg')])
   })
 })
 
-describe('parseList: repetidos', () => {
-  it('une los repetidos y suma las cantidades', () => {
+describe('parseList: repeated items', () => {
+  it('merges repeated items and adds up the quantities', () => {
     expect(parseList('leche\n2 leches\nLeche')).toEqual([item('Leche', 4)])
   })
 
-  it('une aunque cambie el plural o las tildes', () => {
+  it('merges even if the plural or the accents change', () => {
     expect(parseList('Tomates\ntomate\nTOMATES')).toEqual([item('Tomates', 3)])
   })
 
-  it('con la misma unidad suma; con distinta unidad los deja aparte', () => {
+  it('with the same unit it adds up; with a different unit it keeps them apart', () => {
     expect(parseList('tomates 1kg\ntomates 1kg\ntomates 2kg')).toEqual([
       item('Tomates', 2, '1 kg'),
       item('Tomates', null, '2 kg'),
     ])
   })
 
-  it('conserva el orden de la primera aparición', () => {
+  it('keeps the order of first appearance', () => {
     expect(parseList('pan\nleche\npan')).toEqual([item('Pan', 2), item('Leche')])
   })
 })

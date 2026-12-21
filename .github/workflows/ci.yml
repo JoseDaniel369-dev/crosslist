@@ -5,7 +5,7 @@ on:
     branches: [main]
   pull_request:
 
-# Si llega un push nuevo a la misma rama, se cancela la ejecución anterior.
+# If a new push arrives on the same branch, the previous run is cancelled.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -23,7 +23,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      # Los emuladores de Firestore y Auth necesitan Java.
+      # The Firestore and Auth emulators need Java.
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -55,7 +55,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      # Si fallan los E2E, el informe y las trazas ayudan a ver qué pasó.
+      # If the E2E tests fail, the report and the traces help to see what happened.
       - name: Subir informe de Playwright
         if: failure()
         uses: actions/upload-artifact@v7

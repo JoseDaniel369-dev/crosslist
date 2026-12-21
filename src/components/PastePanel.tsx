@@ -18,9 +18,9 @@ interface PastePanelProps {
 }
 
 /**
- * Pegar una lista (WhatsApp, notas): se ve cómo se va a entender antes de
- * añadirla, ya clasificada por secciones. Lo que ya está pendiente suma
- * cantidad en lugar de repetirse.
+ * Paste a list (WhatsApp, notes): you see how it will be understood before
+ * adding it, already sorted into sections. What is already pending adds
+ * quantity instead of being repeated.
  */
 export function PastePanel({
   text,

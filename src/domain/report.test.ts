@@ -49,7 +49,7 @@ describe('buildReport', () => {
     budgetCents: null,
   }
 
-  it('resume tiempo, productos, total y lo que no había', () => {
+  it('sums up time, products, total and what was not available', () => {
     const report = buildReport({ ...base, summary: summary(), startedAt: T0 - 60_000 })
     expect(report.durationMs).toBe(660_000)
     expect(report.purchasedCount).toBe(3)
@@ -58,17 +58,17 @@ describe('buildReport', () => {
     expect(report.storeName).toBe('Mi súper')
   })
 
-  it('sin inicio guardado, usa el primer tachado', () => {
+  it('without a saved start, uses the first cross-off', () => {
     const report = buildReport({ ...base, summary: summary(), startedAt: null })
     expect(report.durationMs).toBe(600_000)
   })
 
-  it('un inicio posterior al fin no cuenta', () => {
+  it('a start after the end does not count', () => {
     const report = buildReport({ ...base, summary: summary(), startedAt: T0 + 9_000_000 })
     expect(report.durationMs).toBe(600_000)
   })
 
-  it('lista las subidas y bajadas, las mayores primero, y calla lo que no cambia', () => {
+  it('lists rises and drops, the biggest first, and keeps quiet about what did not change', () => {
     const report = buildReport({ ...base, summary: summary(), startedAt: null })
     expect(report.priceChanges.map((c) => [c.name, c.diffCents])).toEqual([
       ['Vino', -50],
@@ -76,7 +76,7 @@ describe('buildReport', () => {
     ])
   })
 
-  it('dice si se cumplió el presupuesto', () => {
+  it('says whether the budget was met', () => {
     expect(
       buildReport({ ...base, budgetCents: 600, summary: summary(), startedAt: null }).budgetMet,
     ).toBe(false)
@@ -86,7 +86,7 @@ describe('buildReport', () => {
     expect(buildReport({ ...base, summary: summary(), startedAt: null }).budgetMet).toBeNull()
   })
 
-  it('cuenta cuántos metió cada persona', () => {
+  it('counts how many products each person put in', () => {
     const report = buildReport({ ...base, summary: summary(), startedAt: null })
     expect(report.byPerson).toEqual([
       { uid: 'ana', count: 2 },

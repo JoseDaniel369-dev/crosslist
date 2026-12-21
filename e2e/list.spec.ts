@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test'
 import { addByTyping, createHousehold, joinOnSecondDevice } from './helpers'
 
-test.describe('Lista del hogar', () => {
+test.describe('Household list', () => {
   test.beforeEach(async ({ page }) => {
     await createHousehold(page)
   })
 
-  test('añadir escribiendo, con sugerencias y agrupado por secciones', async ({ page }) => {
+  test('add by typing, with suggestions and grouped by sections', async ({ page }) => {
     await expect(page.getByText('La lista está vacía')).toBeVisible()
 
     const field = page.getByLabel('Añadir un producto')
@@ -26,7 +26,7 @@ test.describe('Lista del hogar', () => {
     await expect(page.getByText('La lista está vacía')).toBeHidden()
   })
 
-  test('pegar una lista de WhatsApp, con vista previa y sumando lo repetido', async ({ page }) => {
+  test('paste a WhatsApp list, with a preview and adding up repeated items', async ({ page }) => {
     await addByTyping(page, 'leche')
     await page.getByRole('button', { name: 'Pegar lista' }).click()
     await page
@@ -41,7 +41,7 @@ test.describe('Lista del hogar', () => {
     await expect(page.getByRole('heading', { name: /^Higiene/ })).toBeVisible()
   })
 
-  test('editar cantidad, nota y sección; quitar y deshacer', async ({ page }) => {
+  test('edit quantity, note and section; remove and undo', async ({ page }) => {
     await addByTyping(page, 'plátanos')
     await page.getByRole('button', { name: /^Plátanos/ }).click()
     await page.getByRole('button', { name: 'Una unidad más' }).click()
@@ -60,29 +60,29 @@ test.describe('Lista del hogar', () => {
     await expect(page.getByRole('button', { name: /^Plátanos/ })).toHaveCount(1)
   })
 
-  test('la lista llega al Modo Objetivo y se compra', async ({ page }) => {
+  test('the list reaches target mode and gets bought', async ({ page }) => {
     await addByTyping(page, 'leche')
     await addByTyping(page, 'tomates')
     await page
       .getByRole('navigation', { name: 'Principal' })
       .getByRole('link', { name: 'Comprar' })
       .click()
-    // Frutas y verduras va antes que lácteos en el recorrido.
+    // Fruit and vegetables come before dairy on the route.
     await expect(page.locator('#objetivo')).toHaveText('Objetivo: Tomates')
     await page.getByRole('button', { name: 'Al carro' }).click()
     await expect(page.locator('#objetivo')).toHaveText('Objetivo: Leche')
   })
 })
 
-test('dos dispositivos comparten el hogar en tiempo real', async ({
+test('two devices share the household in real time', async ({
   page,
   browser,
   baseURL,
   browserName,
 }) => {
-  // El WebKit de Playwright en Windows descarta peticiones POST del canal de Firestore contra el
-  // emulador («Send failed since rewinding of the data stream failed») y, con carga, la lectura
-  // única de la invitación falla. En Chromium sí es fiable. No es un fallo de la app.
+  // Playwright's WebKit on Windows drops POST requests of the Firestore channel against the
+  // emulator ("Send failed since rewinding of the data stream failed") and, under load, the single
+  // read of the invite fails. Chromium is reliable. It is not an app bug.
   test.skip(browserName === 'webkit', 'WebKit en Windows pierde peticiones del emulador')
   test.setTimeout(90_000)
   await createHousehold(page, 'Ana', 'Casa')
@@ -90,7 +90,7 @@ test('dos dispositivos comparten el hogar en tiempo real', async ({
 
   const { second, other } = await joinOnSecondDevice(page, browser, baseURL)
 
-  // Luis ve lo que ya había y lo que añada Ana le llega sin recargar.
+  // Luis sees what was already there, and what Ana adds reaches him without reloading.
   await expect(second.getByRole('button', { name: /^Leche/ })).toBeVisible()
   await page
     .getByRole('navigation', { name: 'Principal' })
@@ -99,7 +99,7 @@ test('dos dispositivos comparten el hogar en tiempo real', async ({
   await addByTyping(page, 'pan')
   await expect(second.getByRole('button', { name: /^Pan/ })).toBeVisible()
 
-  // Y Ana ve a Luis entre los miembros.
+  // And Ana sees Luis among the members.
   await page
     .getByRole('navigation', { name: 'Principal' })
     .getByRole('link', { name: 'Ajustes' })

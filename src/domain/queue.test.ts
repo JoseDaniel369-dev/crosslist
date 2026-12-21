@@ -20,20 +20,20 @@ const items = sortByRoute(
 const ids = (list: { id: string }[]) => list.map((it) => it.id)
 
 describe('sortByRoute', () => {
-  it('ordena por sección según la tienda y, dentro, por orden de alta', () => {
+  it('sorts by section according to the store and, inside it, by order added', () => {
     expect(ids(items)).toEqual(['tomate', 'leche', 'huevos', 'helado', 'jabón'])
   })
 })
 
-describe('cola del Modo Objetivo', () => {
-  it('solo incluye pendientes', () => {
+describe('target mode queue', () => {
+  it('only includes pending products', () => {
     const withCart = items.map((it) =>
       it.id === 'leche' ? { ...it, status: 'cart' as const } : it,
     )
     expect(ids(pendingQueue(withCart, []))).toEqual(['tomate', 'huevos', 'helado', 'jabón'])
   })
 
-  it('manda los saltados al final en el orden en que se saltaron', () => {
+  it('sends the skipped ones to the end in the order they were skipped', () => {
     const skipped = skip(skip([], 'leche'), 'tomate')
     expect(ids(pendingQueue(items, skipped))).toEqual([
       'huevos',
@@ -44,11 +44,11 @@ describe('cola del Modo Objetivo', () => {
     ])
   })
 
-  it('saltar dos veces el mismo producto lo vuelve a mandar al final', () => {
+  it('skipping the same product twice sends it to the end again', () => {
     expect(skip(['a', 'b'], 'a')).toEqual(['b', 'a'])
   })
 
-  it('el objetivo es el primero de la cola, o el enfocado ("lo tengo delante")', () => {
+  it('the target is the first in the queue, or the focused one ("lo tengo delante")', () => {
     const queue = pendingQueue(items, [])
     expect(currentTarget(queue, null)?.id).toBe('tomate')
     expect(currentTarget(queue, 'helado')?.id).toBe('helado')
@@ -56,7 +56,7 @@ describe('cola del Modo Objetivo', () => {
     expect(currentTarget([], null)).toBeNull()
   })
 
-  it('los siguientes excluyen el objetivo actual sin reordenar', () => {
+  it('the next ones exclude the current target without reordering', () => {
     const queue = pendingQueue(items, [])
     const target = currentTarget(queue, 'helado')
     expect(ids(upcoming(queue, target, 3))).toEqual(['tomate', 'leche', 'huevos'])

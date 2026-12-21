@@ -1,7 +1,7 @@
 /**
- * Cuenta de Google opcional. La sesión anónima se vincula a Google conservando el mismo uid: no se
- * pierde nada y el hogar se puede recuperar en otro dispositivo. Requiere activar el proveedor de
- * Google en la consola de Firebase y autorizar el dominio de Hosting (ver docs/PUESTA-EN-MARCHA.md).
+ * Optional Google account. The anonymous session is linked to Google keeping the same uid: nothing
+ * is lost and the household can be recovered on another device. It requires enabling the Google
+ * provider in the Firebase console and authorizing the Hosting domain (see README, Deployment).
  */
 import {
   GoogleAuthProvider,
@@ -21,22 +21,22 @@ export interface LinkedAccount {
   email: string | null
 }
 
-/** Cuenta de Google vinculada a esta sesión, si la hay. */
+/** Google account linked to this session, if any. */
 export function linkedAccount(user: User | null = auth.currentUser): LinkedAccount | null {
   const google = user?.providerData.find((p) => p.providerId === 'google.com')
   return google ? { email: google.email ?? user?.email ?? null } : null
 }
 
 export type LinkResult =
-  /** Vinculada: mismo uid, nada que recuperar. */
+  /** Linked: same uid, nothing to recover. */
   | { status: 'linked' }
-  /** Esa cuenta de Google ya existía: se ha entrado en ella y el uid ha cambiado. */
+  /** That Google account already existed: we signed into it and the uid has changed. */
   | { status: 'switched'; uid: string }
   | { status: 'cancelled' }
-  /** Se ha pasado a la redirección: la página se recarga y el resultado llega al arrancar. */
+  /** Switched to the redirect: the page reloads and the result arrives at startup. */
   | { status: 'redirecting' }
 
-/** Errores de los que se puede reintentar con una redirección (móviles que bloquean ventanas). */
+/** Errors that can be retried with a redirect (phones that block pop-ups). */
 const POPUP_FALLBACK = new Set([
   'auth/popup-blocked',
   'auth/operation-not-supported-in-this-environment',
@@ -55,7 +55,7 @@ async function switchTo(credential: AuthCredential): Promise<LinkResult> {
   return { status: 'switched', uid: user.uid }
 }
 
-/** Vincula la sesión anónima a Google (o entra en la cuenta si ya estaba en uso). */
+/** Links the anonymous session to Google (or signs into the account if it was already in use). */
 export async function linkGoogle(): Promise<LinkResult> {
   const user = auth.currentUser
   if (!user) throw new Error('No hay sesión.')
@@ -77,7 +77,7 @@ export async function linkGoogle(): Promise<LinkResult> {
   }
 }
 
-/** En un dispositivo nuevo: entrar con una cuenta de Google ya vinculada para recuperar el hogar. */
+/** On a new device: sign in with an already linked Google account to recover the household. */
 export async function signInWithGoogle(): Promise<LinkResult> {
   try {
     const { user } = await signInWithPopup(auth, provider())
@@ -90,8 +90,8 @@ export async function signInWithGoogle(): Promise<LinkResult> {
 }
 
 /**
- * Resultado de una vinculación por redirección, al arrancar. `null` si no venimos de una.
- * Si la cuenta ya existía, entra en ella.
+ * Result of a redirect link, at startup. `null` if we did not come from one.
+ * If the account already existed, signs into it.
  */
 export async function finishRedirect(): Promise<LinkResult | null> {
   try {
@@ -107,7 +107,7 @@ export async function finishRedirect(): Promise<LinkResult | null> {
   }
 }
 
-/** El hogar al que pertenece este uid (el más antiguo si hubiera varios), o `null`. */
+/** The household this uid belongs to (the oldest one if there were several), or `null`. */
 export async function findHouseholdOf(uid: string): Promise<string | null> {
   const snap = await getDocs(
     query(collection(db, 'households'), where('members', 'array-contains', uid)),

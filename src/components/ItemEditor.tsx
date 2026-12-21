@@ -26,8 +26,8 @@ const STEP_BUTTON =
   'grid size-14 place-items-center rounded-xl border-[1.5px] border-outline press disabled:opacity-40'
 
 /**
- * Edición del producto en su sitio, debajo de su fila. Los textos se guardan
- * al salir del campo y la cantidad y la sección, al instante.
+ * In-place product editing, below its row. Texts are saved
+ * when leaving the field, and the quantity and the section right away.
  */
 export function ItemEditor({ item, order, onChange, onDelete, onClose }: ItemEditorProps) {
   const sectionId = useId()

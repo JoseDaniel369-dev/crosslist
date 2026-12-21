@@ -1,10 +1,10 @@
 /**
- * Texto pegado (WhatsApp, notas, etc.) → productos con cantidad y unidad.
+ * Pasted text (WhatsApp, notes, etc.) → products with quantity and unit.
  *
- * Convención de cantidad y unidad (la misma que la lista de ejemplo):
- * - `qty` es el número de unidades ("2 leches" → 2). `null` significa uno.
- * - `unit` es un texto libre para mostrar: "1 kg", "1,5 L", "docena", "media docena".
- *   Un peso o volumen no multiplica el precio, por eso no va en `qty`.
+ * Quantity and unit convention (the same as the sample list):
+ * - `qty` is the number of units ("2 leches" → 2). `null` means one.
+ * - `unit` is free text to display: "1 kg", "1,5 L", "docena", "media docena".
+ *   A weight or volume does not multiply the price, which is why it is not in `qty`.
  */
 import { normalizeName } from './normalize'
 
@@ -37,19 +37,19 @@ const NO_LETRA = '(?![\\p{L}\\d])'
 
 const MAX_CANTIDAD = 99
 
-// Prefijos y líneas que no son productos.
+// Prefixes and lines that are not products.
 const PREFIJO_WHATSAPP =
   /^\[?\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4},?\s+\d{1,2}:\d{2}(?::\d{2})?(?:\s?[ap]\.?\s?m\.?)?\]?\s*(?:-\s*)?[^:\n]{1,40}:\s+/iu
 const LINEA_DE_SISTEMA =
   /multimedia omitido|mensaje eliminado|se elimin[oó] este mensaje|cifrado de extremo a extremo/iu
 const TITULO_DE_LISTA = /^(?:la\s+)?(?:lista(?:\s+de(?:\s+la)?)?\s+)?compra$/iu
 
-// Viñetas, casillas y numeración al principio de la línea.
+// Bullets, checkboxes and numbering at the start of the line.
 const CASILLA = /^\[[\sxX✓✔]?\]\s*/u
 const VINETA = /^[\s•·▪◦■□☐☑✔✓✅*+>#~_-]+/u
 const NUMERACION = /^\d{1,3}\s*[.)]\s+|^\d{1,3}\s+[-–—:]\s+/u
 
-// Cantidades al principio del texto.
+// Quantities at the start of the text.
 const INICIO_DOCENA = new RegExp(
   `^(?:(\\d{1,2}|${PALABRAS_NUMERO})\\s+)?(media\\s+)?docenas?${NO_LETRA}\\s*(?:de\\s+)?`,
   'iu',
@@ -66,7 +66,7 @@ const INICIO_CANTIDAD = new RegExp(
 )
 const INICIO_ARTICULO = /^un[oa]?\s+(?=\S)/iu
 
-// Cantidades al final del texto.
+// Quantities at the end of the text.
 const FINAL_MEDIDA = new RegExp(
   `(?<![\\p{L}\\d.,])(\\d+(?:[.,]\\d+)?)\\s*(${MEDIDA})${NO_LETRA}\\.?\\s*$`,
   'iu',
@@ -98,7 +98,7 @@ function limpiarCantidad(valor: string | undefined): number | null {
   return Number.isInteger(n) && n >= 2 && n <= MAX_CANTIDAD ? n : null
 }
 
-/** Quita la cantidad o la unidad que abre la línea. */
+/** Removes the quantity or unit that opens the line. */
 function extraerInicio(texto: string): Extraccion {
   let m = INICIO_DOCENA.exec(texto)
   if (m) {
@@ -137,7 +137,7 @@ function extraerInicio(texto: string): Extraccion {
   return { rest: texto, qty: null, unit: null }
 }
 
-/** Quita la cantidad o la unidad que cierra la línea ("Leche x2", "Tomates 1kg"). */
+/** Removes the quantity or unit that closes the line ("Leche x2", "Tomates 1kg"). */
 function extraerFinal(texto: string, previo: Extraccion): Extraccion {
   let { rest, qty, unit } = previo
   for (let pasada = 0; pasada < 3; pasada++) {
@@ -164,7 +164,7 @@ function quitarEmojis(texto: string): string {
     .replace(/\p{Extended_Pictographic}|\p{Emoji_Modifier}|\u200d|\ufe0f|\u20e3/gu, ' ')
 }
 
-/** Quita viñetas, casillas y numeración, también si vienen encadenadas. */
+/** Removes bullets, checkboxes and numbering, also when they come chained. */
 function quitarAdornos(linea: string): string {
   let actual = linea
   for (let i = 0; i < 4; i++) {
@@ -190,7 +190,7 @@ function capitalizar(texto: string): string {
   return texto.charAt(0).toLocaleUpperCase('es') + texto.slice(1)
 }
 
-/** Divide una línea en productos por comas y puntos y coma (no por la coma de "1,5"). */
+/** Splits a line into products by commas and semicolons (not by the comma in "1,5"). */
 function separarProductos(linea: string): string[] {
   return linea.split(/;|,(?!\d)|(?<!\d),/u)
 }
@@ -205,7 +205,7 @@ function parseEntrada(entrada: string): ParsedItem | null {
   return { name, qty, unit }
 }
 
-/** Junta los repetidos: misma cosa y misma unidad suman cantidades. */
+/** Merges repeated items: same thing and same unit add up quantities. */
 function unirRepetidos(items: ParsedItem[]): ParsedItem[] {
   const porClave = new Map<string, ParsedItem>()
   for (const item of items) {

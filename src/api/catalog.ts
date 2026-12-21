@@ -1,6 +1,6 @@
 /**
- * Memoria del hogar: la tienda con su orden de secciones, los productos
- * (sección elegida y último precio) y las compras terminadas.
+ * Household memory: the store with its section order, the products
+ * (chosen section and last price) and the finished trips.
  */
 import {
   collection,
@@ -32,8 +32,8 @@ const productRef = (hid: string, normName: string) =>
   doc(db, 'households', hid, 'products', normName)
 
 /**
- * Escucha las tiendas del hogar. `fromCache` avisa de que la lista aún sale de la caché local: una
- * lista vacía solo significa «no hay tiendas» cuando el servidor ya ha respondido.
+ * Listens to the household's stores. `fromCache` warns that the list still comes from the local cache: an
+ * empty list only means "no stores" once the server has answered.
  */
 export function subscribeStores(
   hid: string,
@@ -67,7 +67,7 @@ export function renameStore(hid: string, storeId: string, name: string): void {
   fireAndForget(updateDoc(storeRef(hid, storeId), { name }), 'el nombre de la tienda')
 }
 
-/** Crea una tienda nueva con el orden de secciones dado y devuelve su id al instante. */
+/** Creates a new store with the given section order and returns its id right away. */
 export function createStore(hid: string, name: string, order: readonly SectionId[]): string {
   const ref = doc(collection(db, 'households', hid, 'stores'))
   fireAndForget(setDoc(ref, { name, sectionOrder: [...order] }), 'la tienda')
@@ -75,9 +75,9 @@ export function createStore(hid: string, name: string, order: readonly SectionId
 }
 
 /**
- * Borra una tienda y limpia sus restos en la memoria de productos (precios y posición aprendida):
- * las reglas limitan esos mapas a 10 entradas, así que no pueden acumular tiendas que ya no existen.
- * Las compras antiguas conservan su `storeId`; el historial las muestra como tienda eliminada.
+ * Deletes a store and cleans its leftovers in the product memory (prices and learned position):
+ * the rules cap those maps at 10 entries, so they cannot pile up stores that no longer exist.
+ * Old trips keep their `storeId`; the history shows them as a deleted store.
  */
 export function deleteStore(
   hid: string,
@@ -110,7 +110,7 @@ export function subscribeProducts(
   )
 }
 
-/** Recuerda para todo el hogar la sección elegida para un producto. */
+/** Remembers, for the whole household, the section chosen for a product. */
 export function rememberSection(
   hid: string,
   current: ProductMemory | undefined,
@@ -129,18 +129,18 @@ export function rememberSection(
 }
 
 /**
- * Cierra la compra en un solo lote: guarda la compra, saca de la lista lo que
- * entró al carro (y recuerda su sección y su último precio), y devuelve a
- * pendientes lo que no había para la próxima.
+ * Closes the trip in a single batch: saves the trip, takes off the list what
+ * went into the cart (and remembers its section and last price), and moves back
+ * to pending what was not available, for next time.
  */
 export interface FinishExtras {
-  /** Presupuesto que se puso a esta compra, si se puso. */
+  /** Budget set for this trip, if any. */
   budgetCents: number | null
-  /** Posiciones aprendidas del recorrido (ya mezcladas con las previas), por `normName`. */
+  /** Learned route positions (already blended with the previous ones), by `normName`. */
   ranks: Readonly<Record<string, number>>
-  /** Puntuación y datos de la compra; `null` en modo zen (no se puntúa ni se guarda nada de juego). */
+  /** Score and trip data; `null` in zen mode (nothing about the game is scored or saved). */
   score: { score: number; backtracks: number; forgotten: number } | null
-  /** Progreso de juego del hogar ya actualizado con esta compra; `null` en modo zen. */
+  /** Household game progress already updated with this trip; `null` in zen mode. */
   gamification: Gamification | null
 }
 
@@ -151,10 +151,10 @@ export function finishTrip(
   products: ReadonlyMap<string, ProductMemory>,
   extras: FinishExtras,
 ): void {
-  // Nada que cerrar (p. ej. otro miembro ya terminó la compra y los productos han desaparecido).
+  // Nothing to close (e.g. another member already finished the trip and the products are gone).
   if (summary.purchased.length === 0 && summary.notFound.length === 0) return
-  // Id determinista: si otro miembro cierra esta misma compra a la vez, el segundo lote choca con
-  // la compra ya guardada y cae entero (las compras no se reescriben), sin duplicarla ni contar dos
+  // Deterministic id: if another member closes this same trip at the same time, the second batch collides with
+  // the saved trip and fails as a whole (trips are never rewritten), without duplicating it or counting twice
   // veces `timesBought`.
   const tripRef = doc(
     db,
@@ -183,7 +183,7 @@ export function finishTrip(
   ]
   if (extras.gamification) {
     const meta = extras.gamification
-    // Va en el mismo lote que la compra: si la compra ya estaba guardada, esto tampoco se aplica.
+    // Goes in the same batch as the trip: if the trip was already saved, this is not applied either.
     operations.push((batch) =>
       batch.set(doc(db, 'households', hid, 'meta', 'gamification'), {
         streak: meta.streak,
@@ -196,7 +196,7 @@ export function finishTrip(
     )
   }
 
-  // Las compras parciales no se borran: se quedan en la lista con lo que faltó (más abajo).
+  // Partial purchases are not deleted: they stay on the list with what was missing (below).
   const partialIds = new Set(summary.partial.map((p) => p.item.id))
   for (const item of summary.purchased) {
     if (!partialIds.has(item.id)) {
@@ -228,14 +228,14 @@ export function finishTrip(
 
   commitInChunks(operations, 'terminar la compra', async (error) => {
     if (errorCode(error) !== 'permission-denied') return false
-    // Solo es benigno si la compra ya está guardada (la cerró otro miembro); si no, es un rechazo real.
+    // Only benign if the trip is already saved (another member closed it); otherwise it is a real rejection.
     return getDoc(tripRef).then(
       (snap) => snap.exists(),
       () => false,
     )
   })
 
-  // Lo que faltó de una compra parcial vuelve a pendiente con la cantidad que queda por conseguir.
+  // What was missing from a partial purchase goes back to pending with the quantity still to get.
   commitEach(
     summary.partial.map(
       ({ item, remaining }) =>
@@ -252,8 +252,8 @@ export function finishTrip(
     'terminar la compra',
   )
 
-  // Reabrir lo que no había va aparte: un `update` sobre un producto que otro miembro borró
-  // hace fallar su lote, y no debe llevarse por delante la compra guardada.
+  // Reopening what was not available goes separately: an `update` on a product another member deleted
+  // makes its batch fail, and it must not take the saved trip down with it.
   commitEach(
     summary.notFound.map(
       (item) => (batch: WriteBatch) =>

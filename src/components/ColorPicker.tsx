@@ -8,7 +8,7 @@ interface ColorPickerProps {
   onChange: (color: string) => void
 }
 
-/** Ocho colores de miembro. El elegido lleva ✓: no depende solo del color. */
+/** Eight member colors. The chosen one has a ✓: it does not depend on color alone. */
 export function ColorPicker({ label, value, onChange }: ColorPickerProps) {
   const group = useId()
   return (

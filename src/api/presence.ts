@@ -1,6 +1,6 @@
 /**
- * Presencia en vivo y reparto de secciones (`households/{hid}/sessions/{uid}`). Solo se escribe al
- * cambiar de sección o de producto: no hay latido, para no gastar la cuota gratuita de Firestore.
+ * Live presence and section split (`households/{hid}/sessions/{uid}`). Only written when the
+ * section or the product changes: there is no heartbeat, to save Firestore's free quota.
  */
 import {
   collection,
@@ -17,7 +17,7 @@ import { db } from '../lib/firebase'
 import { millis, sectionOrOther } from './convert'
 import { fireAndForget } from './errors'
 
-/** Sin sesión (ya borrada o nunca escrita) el servidor responde not-found o, con las reglas, permission-denied. */
+/** Without a session (already deleted or never written) the server answers not-found or, with the rules, permission-denied. */
 const GONE = ['not-found', 'permission-denied']
 
 const sessionRef = (hid: string, uid: string) => doc(db, 'households', hid, 'sessions', uid)
@@ -54,11 +54,11 @@ export interface PresenceUpdate {
   currentSectionId: SectionId | null
   done: number
   total: number
-  /** Lo que ya tiene asignado (se conserva: una escritura de presencia no debe borrar el reparto). */
+  /** What is already assigned to me (kept: a presence write must not erase the split). */
   assignedSections: readonly SectionId[]
 }
 
-/** Escribe dónde voy. Sin `await`: si no hay red se encola. */
+/** Writes where I am. No `await`: with no network it is queued. */
 export function writePresence(hid: string, uid: string, update: PresenceUpdate): void {
   fireAndForget(
     setDoc(
@@ -77,7 +77,7 @@ export function writePresence(hid: string, uid: string, update: PresenceUpdate):
   )
 }
 
-/** He salido del Modo Objetivo: dejo de contar como «comprando», pero conservo el reparto. */
+/** I left target mode: I stop counting as "shopping", but I keep the split. */
 export function leavePresence(hid: string, uid: string): void {
   fireAndForget(
     updateDoc(sessionRef(hid, uid), {
@@ -91,12 +91,12 @@ export function leavePresence(hid: string, uid: string): void {
   )
 }
 
-/** La compra ha terminado: se borra mi sesión (y con ella el reparto). */
+/** The trip is over: my session is deleted (and the split with it). */
 export function endPresence(hid: string, uid: string): void {
   fireAndForget(deleteDoc(sessionRef(hid, uid)), 'tu posición en la compra', GONE)
 }
 
-/** Reparte secciones a quien está comprando (cualquier miembro puede; solo cambia el reparto). */
+/** Splits sections for whoever is shopping (any member can; only the split changes). */
 export function assignSections(hid: string, uid: string, sections: readonly SectionId[]): void {
   fireAndForget(
     updateDoc(sessionRef(hid, uid), {

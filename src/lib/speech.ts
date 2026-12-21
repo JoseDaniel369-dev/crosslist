@@ -1,6 +1,6 @@
 import { canSpeak } from './device'
 
-/** Lee un texto en voz alta en español; corta lo que se estuviera leyendo. */
+/** Reads a text aloud in Spanish; cuts off whatever was being read. */
 export function speak(text: string): void {
   if (!canSpeak() || !text) return
   const synth = window.speechSynthesis

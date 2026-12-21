@@ -1,4 +1,4 @@
-/** «Lo de siempre»: los productos que más veces ha comprado el hogar y que no están ya en la lista. */
+/** «Lo de siempre»: the products the household has bought most often and that are not on the list already. */
 import type { ProductMemory } from './types'
 
 export interface FrequentProduct {
@@ -7,7 +7,7 @@ export interface FrequentProduct {
   timesBought: number
 }
 
-/** Comprado al menos dos veces: una sola no es costumbre. */
+/** Bought at least twice: once is not a habit. */
 export const MIN_TIMES = 2
 
 export function frequentProducts(

@@ -26,27 +26,27 @@ interface Session {
   frame: number
 }
 
-/** Menos de esto (px) es un toque, no un arrastre. */
+/** Less than this (px) is a tap, not a drag. */
 const TAP = 6
 const SETTLE_MS = 200
 const EDGE = 90
 const SCROLL_SPEED = 14
 
 /**
- * Orden de las secciones del súper, editable arrastrando.
+ * Supermarket section order, editable by dragging.
  *
- * - La fila arrastrada va 1:1 con el dedo (`transform` directo, sin estado por movimiento);
- *   solo cuando cruza a otro hueco cambia el estado y las demás filas se apartan con una
- *   transición corta.
- * - Al soltar, la fila se asienta en su hueco (200 ms, ease-out) y entonces se guarda el orden.
- * - El asa también se maneja con ↑ ↓ (teclado y lector de pantalla), y el cambio se anuncia.
- * - Cerca del borde de la pantalla, la página se desplaza sola.
+ * - The dragged row follows the finger 1:1 (direct `transform`, no state per move);
+ *   only when it crosses into another slot does the state change, and the other rows move aside with a
+ *   short transition.
+ * - On release, the row settles into its slot (200 ms, ease-out) and then the order is saved.
+ * - The handle also works with ↑ ↓ (keyboard and screen reader), and the change is announced.
+ * - Near the edge of the screen, the page scrolls by itself.
  */
 export function SectionOrderList({ order, onChange }: SectionOrderListProps) {
   const reduced = useReducedMotion()
   const [drag, setDrag] = useState<Drag | null>(null)
   const [announcement, setAnnouncement] = useState('')
-  // Fila elegida con un toque: se mueve con los botones Subir y Bajar (alternativa a arrastrar).
+  // Row picked with a tap: it moves with the Subir and Bajar buttons (an alternative to dragging).
   const [selected, setSelected] = useState<SectionId | null>(null)
   const rows = useRef(new Map<SectionId, HTMLLIElement>())
   const session = useRef<Session | null>(null)
@@ -77,7 +77,7 @@ export function SectionOrderList({ order, onChange }: SectionOrderListProps) {
     setDrag((d) => (d && d.to !== to ? { ...d, to } : d))
   }
 
-  /** Desplaza la página mientras el dedo está cerca del borde, aunque no se mueva. */
+  /** Scrolls the page while the finger is near the edge, even if it does not move. */
   function autoScroll(id: SectionId) {
     const s = session.current
     if (!s) return
@@ -163,7 +163,7 @@ export function SectionOrderList({ order, onChange }: SectionOrderListProps) {
 
   const selectedIndex = selected ? order.indexOf(selected) : -1
 
-  /** Cuánto se aparta cada fila mientras otra se arrastra por encima. */
+  /** How far each row moves aside while another is dragged over it. */
   function shift(index: number, id: SectionId): number {
     if (!drag || id === drag.id) return 0
     if (drag.from < drag.to && index > drag.from && index <= drag.to) return -1
@@ -213,7 +213,7 @@ export function SectionOrderList({ order, onChange }: SectionOrderListProps) {
                 onPointerCancel={(e) => finish(e, id, true)}
                 onKeyDown={(e) => onKey(e, id, index)}
                 onClick={(e) => {
-                  // Enter o Espacio llegan como clic sin puntero; con puntero lo decide `finish`.
+                  // Enter or Space arrive as a click without a pointer; with a pointer `finish` decides.
                   if (e.detail === 0) setSelected((current) => (current === id ? null : id))
                 }}
                 aria-pressed={selected === id}

@@ -1,6 +1,6 @@
 /**
- * Copia de seguridad (importar) y «borrar mis datos». Aquí sí se espera a la red: son gestos
- * deliberados y poco frecuentes, y la persona necesita saber si han funcionado.
+ * Backup (import) and "delete my data". Here we do wait for the network: these are deliberate,
+ * rare gestures, and the person needs to know whether they worked.
  */
 import {
   Timestamp,
@@ -37,14 +37,14 @@ export interface ImportResult {
   stores: number
   products: number
   templates: number
-  /** Compras nuevas; las que ya estaban se saltan (el historial no se reescribe). */
+  /** New trips; the ones already there are skipped (the history is not rewritten). */
   trips: number
 }
 
 /**
- * Restaura una copia. Las tiendas y los productos con el mismo id se sobrescriben; las compras que
- * ya existen se respetan (las reglas no dejan reescribir el historial) y las plantillas se suman
- * hasta el tope.
+ * Restores a backup. Stores and products with the same id are overwritten; trips that
+ * already exist are kept (the rules do not allow rewriting the history) and templates are added
+ * up to the limit.
  */
 export async function importBackup(
   hid: string,
@@ -84,7 +84,7 @@ export async function importBackup(
   }
   await commitAll(operations)
 
-  // Las compras van de una en una: las que ya existen las rechazan las reglas y no deben tumbar al resto.
+  // Trips go one by one: the rules reject the ones that already exist and they must not bring down the rest.
   let trips = 0
   for (const t of backup.trips) {
     const batch = writeBatch(db)
@@ -125,7 +125,7 @@ const SUBCOLLECTIONS = [
   'templates',
   'meta',
   'sessions',
-  // La propia ficha va la última: mientras quede, sigo siendo miembro para las reglas.
+  // Your own profile goes last: while it remains, I am still a member for the rules.
   'members',
 ] as const
 
@@ -136,16 +136,16 @@ async function deleteCollection(hid: string, name: string): Promise<void> {
 }
 
 /**
- * Borra todo lo del usuario:
- * - único miembro: vacía el hogar (subcolecciones, invitaciones y el propio hogar);
- * - con más miembros: sale del hogar (lo suyo en él se queda para los demás).
- * La cuenta de acceso se borra aparte (`deleteSignIn`).
+ * Deletes everything of the user:
+ * - only member: empties the household (subcollections, invites and the household itself);
+ * - with more members: leaves the household (what they added stays for the others).
+ * The sign-in account is deleted separately (`deleteSignIn`).
  *
- * Si se corta a medias, el hogar sigue existiendo y basta con repetirlo: borrar es idempotente.
+ * If it is interrupted halfway, the household still exists and running it again is enough: deleting is idempotent.
  */
 export async function deleteMyData(hid: string, uid: string): Promise<void> {
-  // Se pregunta al servidor, no a lo que haya en pantalla: con miembros aún sin cargar (o sin red)
-  // se podría creer que se está solo y vaciar la lista de los demás. Sin red, lanza y no borra nada.
+  // Ask the server, not what is on screen: with members not loaded yet (or no network)
+  // we could think we are alone and empty the others' list. With no network it throws and deletes nothing.
   const home = await getDocFromServer(doc(db, 'households', hid))
   const members: unknown = home.data()?.members
   const onlyMember = Array.isArray(members) && members.length === 1 && members[0] === uid
@@ -160,8 +160,8 @@ export async function deleteMyData(hid: string, uid: string): Promise<void> {
 }
 
 /**
- * Borra la cuenta de acceso (anónima o de Google). Si Firebase pide volver a iniciar sesión (cuenta
- * de Google antigua), solo cierra la sesión: los datos ya están borrados y el acceso queda vacío.
+ * Deletes the sign-in account (anonymous or Google). If Firebase asks to sign in again (old
+ * Google account), it only signs out: the data is already deleted and the account is left empty.
  */
 export async function deleteSignIn(): Promise<'deleted' | 'signed-out'> {
   const user = auth.currentUser
@@ -176,7 +176,7 @@ export async function deleteSignIn(): Promise<'deleted' | 'signed-out'> {
   }
 }
 
-/** Vacía la caché local de Firestore (IndexedDB). Deja la conexión terminada: hay que recargar. */
+/** Clears Firestore's local cache (IndexedDB). It leaves the connection terminated: a reload is needed. */
 export async function wipeLocalCache(): Promise<void> {
   try {
     await terminate(db)

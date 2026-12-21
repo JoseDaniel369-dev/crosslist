@@ -1,4 +1,4 @@
-/** Plantillas de lista del hogar. Escrituras sin `await`: la interfaz no espera a la red. */
+/** Household list templates. Writes without `await`: the UI does not wait for the network. */
 import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore'
 import { sanitizeTemplateItems, type Template, type TemplateItem } from '../domain/templates'
 import { db } from '../lib/firebase'
@@ -30,7 +30,7 @@ export function subscribeTemplates(
   )
 }
 
-/** Guarda una plantilla nueva y devuelve su id al instante. */
+/** Saves a new template and returns its id right away. */
 export function saveTemplate(hid: string, name: string, items: readonly TemplateItem[]): string {
   const created = doc(collection(db, 'households', hid, 'templates'))
   fireAndForget(setDoc(created, { name, items: [...items] }), 'la plantilla')

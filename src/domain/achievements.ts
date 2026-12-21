@@ -1,6 +1,6 @@
 /**
- * Logros, rachas y récords. Se evalúan al terminar cada compra a partir de lo que ya se guardó del
- * hogar (`Gamification`) y de los hechos de esa compra (`TripFacts`); no hace falta releer el
+ * Achievements, streaks and records. They are evaluated when each trip finishes, from what was already saved for the
+ * household (`Gamification`) and the facts of that trip (`TripFacts`); there is no need to reread the
  * historial entero.
  */
 import { isPerfect } from './scoring'
@@ -47,16 +47,16 @@ export function getAchievement(id: string): Achievement | undefined {
   return ACHIEVEMENTS.find((a) => a.id === id)
 }
 
-/** Lo que se guarda del hogar en `meta/gamification`. */
+/** What is saved for the household in `meta/gamification`. */
 export interface Gamification {
-  /** Semanas seguidas con al menos una compra perfecta. */
+  /** Consecutive weeks with at least one perfect trip. */
   streak: number
   bestStreak: number
-  /** Semana ISO («2026-W50») de la última compra perfecta. */
+  /** ISO week («2026-W50») of the last perfect trip. */
   lastPerfectWeek: string | null
   records: { bestScore?: number; fastestMs?: number; fastestItems?: number }
   counters: { trips: number; purchased: number; noForgetting: number }
-  /** Logro → cuándo se desbloqueó (epoch ms). */
+  /** Achievement → when it was unlocked (epoch ms). */
   unlocked: Record<string, number>
 }
 
@@ -74,12 +74,12 @@ export interface TripFacts {
   score: number
   forgotten: number
   backtracks: number
-  /** Productos que entraron al carro. */
+  /** Products that went into the cart. */
   purchased: number
   durationMs: number | null
-  /** ¿Se cumplió el presupuesto? `null` si no había. */
+  /** Was the budget met? `null` if there was none. */
   budgetMet: boolean | null
-  /** ¿Lo último que entró al carro era de Congelados (habiendo pasado por otras secciones)? */
+  /** Was the last thing into the cart from Frozen (after going through other sections)? */
   frozenLast: boolean
   distinctSections: number
   participants: number
@@ -89,32 +89,32 @@ export interface Evaluation {
   next: Gamification
   newlyUnlocked: string[]
   newRecords: ('score' | 'fastest')[]
-  /** La racha ha subido con esta compra. */
+  /** The streak went up with this trip. */
   streakGrew: boolean
 }
 
-/** Semana ISO 8601 en hora local: «2026-W50». La semana empieza en lunes. */
+/** ISO 8601 week in local time: «2026-W50». Weeks start on Monday. */
 export function weekKey(ms: number): string {
   const d = new Date(ms)
   const date = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()))
   const day = date.getUTCDay() || 7
-  date.setUTCDate(date.getUTCDate() + 4 - day) // el jueves decide el año ISO
+  date.setUTCDate(date.getUTCDate() + 4 - day) // Thursday decides the ISO year
   const yearStart = Date.UTC(date.getUTCFullYear(), 0, 1)
   const week = Math.ceil(((date.getTime() - yearStart) / 86_400_000 + 1) / 7)
   return `${date.getUTCFullYear()}-W${String(week).padStart(2, '0')}`
 }
 
-/** La semana anterior a una clave ISO. */
+/** The week before an ISO key. */
 export function previousWeek(key: string): string {
   const [yearText, weekText] = key.split('-W')
   const year = Number(yearText)
   const week = Number(weekText)
   if (week > 1) return `${year}-W${String(week - 1).padStart(2, '0')}`
-  // Última semana del año anterior: el 28 de diciembre siempre cae en ella.
+  // Last week of the previous year: 28 December always falls in it.
   return weekKey(new Date(year - 1, 11, 28, 12).getTime())
 }
 
-/** Racha viva: cuenta si la última compra perfecta fue esta semana o la anterior; si no, se perdió. */
+/** Live streak: it counts if the last perfect trip was this week or the previous one; otherwise it was lost. */
 export function activeStreak(meta: Gamification, now: number): number {
   if (!meta.lastPerfectWeek) return 0
   const week = weekKey(now)
@@ -143,7 +143,7 @@ export function evaluateTrip(meta: Gamification, facts: TripFacts): Evaluation {
     bestStreak = Math.max(bestStreak, streak)
   }
 
-  // Récords: mejor nota y compra más rápida (por ritmo, y solo con 5 productos o más).
+  // Records: best score and fastest trip (by pace, and only with 5 products or more).
   const records = { ...meta.records }
   const newRecords: Evaluation['newRecords'] = []
   if (facts.score > (records.bestScore ?? 0)) {

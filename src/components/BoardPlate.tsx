@@ -1,13 +1,13 @@
 import { RollingText } from './RollingText'
 
 interface BoardPlateProps {
-  /** Texto de la placa; se muestra en mayúsculas, como en el panel de salidas. */
+  /** Plate text; shown in upper case, as on the departures board. */
   title: string
-  /** Cifra o valor a la derecha (rueda al cambiar). Decorativo: la pantalla ya lo dice con texto. */
+  /** Figure or value on the right (rolls when it changes). Decorative: the screen already says it in text. */
   value?: string
-  /** Si la placa es el `h1` de la pantalla. Si no, es un grupo con nombre accesible. */
+  /** Whether the plate is the screen's `h1`. Otherwise it is a group with an accessible name. */
   asHeading?: boolean
-  /** Nombre accesible cuando no es encabezado («3 productos por comprar»). */
+  /** Accessible name when it is not a heading («3 productos por comprar»). */
   label?: string
 }
 
@@ -15,9 +15,9 @@ const TITLE =
   'min-w-0 truncate font-flap text-[32px] leading-none font-extrabold tracking-[0.02em] uppercase'
 
 /**
- * Placa de cabecera de pantalla: una sola línea sobre el fondo del panel. No es
- * el panel del objetivo (sin paletas ni dos filas): solo lleva el lenguaje del
- * panel al resto de pantallas. Alto fijo, así que no mueve nada al cambiar.
+ * Screen header plate: a single line on the board background. It is not
+ * the target board (no flaps, no second row): it only carries the board's
+ * language to the other screens. Fixed height, so it moves nothing when it changes.
  */
 export function BoardPlate({ title, value, asHeading = false, label }: BoardPlateProps) {
   return (

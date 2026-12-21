@@ -8,7 +8,7 @@ interface ChoiceGroupProps<T extends string> {
   onChange: (value: T) => void
 }
 
-/** Elegir una opción entre pocas: la elegida lleva ✓ y borde grueso, no solo color. */
+/** Pick one option among a few: the chosen one has a ✓ and a thick border, not just color. */
 export function ChoiceGroup<T extends string>({
   label,
   value,

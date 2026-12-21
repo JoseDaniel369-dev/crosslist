@@ -1,15 +1,15 @@
 /**
- * Sesión de compra del Modo Objetivo.
+ * Target mode shopping session.
  *
- * Hay dos instancias del mismo almacén:
- * - `useShopSession`: la compra real. Los productos llegan del hogar (Firestore)
- *   y las acciones se escriben a través de una pasarela (`ShopGateway`) que
- *   monta `state/sync.ts`. Nada espera a la red: la caché local de Firestore
- *   devuelve el cambio al instante, también sin conexión.
- * - `useDemoSession`: la lista de ejemplo del onboarding, que vive en memoria.
+ * There are two instances of the same store:
+ * - `useShopSession`: the real trip. Products come from the household (Firestore)
+ *   and actions are written through a gateway (`ShopGateway`) that
+ *   `state/sync.ts` sets up. Nothing waits for the network: the local Firestore cache
+ *   returns the change instantly, offline too.
+ * - `useDemoSession`: the onboarding sample list, which lives in memory.
  *
- * El almacén guarda además lo que es solo de este dispositivo: los saltados, el
- * objetivo enfocado y la pila de deshacer.
+ * The store also keeps what belongs only to this device: the skipped ones, the
+ * focused target and the undo stack.
  */
 import { create } from 'zustand'
 import { createDemoItems, createDemoPrices } from '../data/demoList'
@@ -17,16 +17,16 @@ import { DEFAULT_SECTION_ORDER } from '../data/sections'
 import { skip as skipInQueue } from '../domain/queue'
 import type { Item, ItemState, SectionId } from '../domain/types'
 
-/** Cómo se escriben las acciones de la compra cuando hay un hogar conectado. */
+/** How shopping actions are written when a household is connected. */
 export interface ShopGateway {
   setStates: (states: readonly ItemState[]) => void
-  /** Cierra la compra: guarda el resumen, saca lo comprado y devuelve lo que no había. */
+  /** Closes the trip: saves the summary, removes what was bought and returns what was not available. */
   finish: (items: readonly Item[]) => void
 }
 
 type UndoEntry = {
   label: string
-  /** Estado anterior de los productos que cambió la acción. */
+  /** Previous state of the products the action changed. */
   before: ItemState[]
   skipped: string[]
   focusId: string | null
@@ -34,38 +34,38 @@ type UndoEntry = {
 }
 
 export interface ShopSession {
-  /** `false` hasta que llegan los productos (de la caché o del servidor). */
+  /** `false` until the products arrive (from the cache or the server). */
   ready: boolean
   storeName: string
   sectionOrder: readonly SectionId[]
   items: Item[]
-  /** Último precio unitario conocido por nombre normalizado (en la tienda activa). */
+  /** Last known unit price by normalized name (at the active store). */
   prices: Record<string, number>
-  /** Posición aprendida (0..1) de cada producto en el recorrido de la tienda activa. */
+  /** Learned position (0..1) of each product on the active store's route. */
   ranks: Record<string, number>
-  /** Secciones que me tocan en un reparto de la compra; vacío = todas. */
+  /** Sections that are mine in a trip split; empty = all of them. */
   assigned: readonly SectionId[]
-  /** Mi uid (para saber qué productos añadió otro). */
+  /** My uid (to know which products someone else added). */
   uid: string | null
-  /** Productos que otro miembro ha añadido durante la compra: id → quién (hasta que se resuelven). */
+  /** Products another member added during the trip: id → who (until they are resolved). */
   fresh: Record<string, string>
   skipped: string[]
   focusId: string | null
   undoStack: UndoEntry[]
   gateway: ShopGateway | null
 
-  /** `units` = cuántas se meten si son menos que las pedidas («4 de 6»); sin él, todas. */
+  /** `units` = how many go in if fewer than requested («4 de 6»); without it, all of them. */
   putInCart: (id: string, priceCents: number | null, units?: number) => void
   skip: (id: string) => void
   markMissing: (id: string) => void
-  /** Devuelve a pendiente un producto que estaba en el carro o sin existencias. */
+  /** Returns to pending a product that was in the cart or out of stock. */
   reopen: (id: string) => void
   focus: (id: string | null) => void
   undo: () => string | null
-  /** Termina la compra y limpia lo que era solo de este dispositivo. */
+  /** Finishes the trip and clears what belonged only to this device. */
   finish: () => void
 
-  // Los usa `state/sync.ts` y la lista de ejemplo para alimentar el almacén.
+  // Used by `state/sync.ts` and the sample list to feed the store.
   connect: (gateway: ShopGateway | null) => void
   setItems: (items: Item[]) => void
   setConfig: (config: {
@@ -95,7 +95,7 @@ function snapshotBefore(items: readonly Item[], id: string): ItemState[] {
     : []
 }
 
-/** Aplica estados a la lista local (solo en la lista de ejemplo). */
+/** Applies statuses to the local list (sample list only). */
 function applyLocal(items: Item[], states: readonly ItemState[]): Item[] {
   const byId = new Map(states.map((s) => [s.id, s]))
   const now = Date.now()
@@ -119,7 +119,7 @@ interface ShopStoreOptions {
   items: () => Item[]
   prices: () => Record<string, number>
   ready: boolean
-  /** La lista de ejemplo recuerda los precios al instante; la real los guarda al terminar. */
+  /** The sample list remembers prices instantly; the real one saves them when finishing. */
   rememberPricesLocally: boolean
 }
 
@@ -162,7 +162,7 @@ function createShopStore(options: ShopStoreOptions) {
         const s = get()
         const item = s.items.find((it) => it.id === id)
         if (!item || item.status !== 'pending') return
-        // Solo es parcial si se mete al menos una y menos de las pedidas.
+        // It is only partial if at least one and fewer than requested go in.
         const wanted = item.qty ?? 1
         const qtyInCart = units !== undefined && units >= 1 && units < wanted ? units : null
         set({
@@ -244,7 +244,7 @@ function createShopStore(options: ShopStoreOptions) {
       setItems: (items) =>
         set((s) => {
           const ids = new Set(items.map((it) => it.id))
-          // Encargos en directo: lo que añade otro miembro mientras compro se destaca en mi cola.
+          // Live requests: what another member adds while I shop is highlighted in my queue.
           const known = new Set(s.items.map((it) => it.id))
           const fresh: Record<string, string> = {}
           for (const [id, by] of Object.entries(s.fresh)) {
@@ -273,7 +273,7 @@ function createShopStore(options: ShopStoreOptions) {
   })
 }
 
-/** La compra real: arranca vacía hasta que `sync` conecta el hogar. */
+/** The real trip: starts empty until `sync` connects the household. */
 export const useShopSession = createShopStore({
   storeName: 'Mi súper',
   items: () => [],
@@ -282,7 +282,7 @@ export const useShopSession = createShopStore({
   rememberPricesLocally: false,
 })
 
-/** Lista de ejemplo del onboarding: datos inventados, solo en memoria. */
+/** Onboarding sample list: made-up data, in memory only. */
 export const useDemoSession = createShopStore({
   storeName: 'Lista de ejemplo',
   items: createDemoItems,

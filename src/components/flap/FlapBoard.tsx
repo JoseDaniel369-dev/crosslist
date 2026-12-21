@@ -2,7 +2,7 @@ import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'rea
 import { useReducedMotion } from '../../lib/useReducedMotion'
 import { DEFAULT_FLAP_BOX, planFlaps } from './flapLayout'
 
-/** Retraso máximo de la cascada: con 180 ms por paleta, el panel entero gira en menos de 300 ms. */
+/** Maximum cascade delay: at 180 ms per flap, the whole board turns in under 300 ms. */
 const MAX_STAGGER_MS = 110
 const STAGGER_MS = 12
 const FALL_MS = 80
@@ -14,12 +14,12 @@ interface FlapTileProps {
 }
 
 /**
- * Una paleta. Al cambiar de letra, la hoja superior (letra anterior) cae y la
- * inferior (letra nueva) aterriza. Si llega otra letra a mitad de giro, el
- * giro vuelve a empezar desde la letra que se estaba mostrando.
+ * One flap. When the letter changes, the top leaf (previous letter) falls and the
+ * bottom one (new letter) lands. If another letter arrives mid-turn, the
+ * turn starts again from the letter being shown.
  */
 const FlapTile = memo(function FlapTile({ char, delay, reduced }: FlapTileProps) {
-  // Estado derivado de las props: recuerda la letra anterior sin efectos.
+  // State derived from props: remembers the previous letter without effects.
   const [flip, setFlip] = useState({ cur: char, prev: ' ', n: 1 })
   if (flip.cur !== char) setFlip({ cur: char, prev: flip.cur, n: flip.n + 1 })
 
@@ -76,7 +76,7 @@ interface FlapBoardProps {
   className?: string
 }
 
-/** Panel de paletas a tamaño fijo: el texto se reparte en filas y gira en cascada al cambiar. */
+/** Fixed-size split-flap board: the text is spread over rows and turns in a cascade when it changes. */
 export function FlapBoard({ text, className = '' }: FlapBoardProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({

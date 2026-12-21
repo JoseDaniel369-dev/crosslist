@@ -6,22 +6,22 @@ import { buildCategoryIndex, categorize } from './categorize'
 
 const sectionOf = (name: string) => categorize(name).sectionId
 
-describe('diccionario de productos', () => {
+describe('product dictionary', () => {
   const sectionIds = new Set<string>(SECTIONS.map((s) => s.id))
 
-  it('solo usa secciones que existen', () => {
+  it('only uses sections that exist', () => {
     for (const key of Object.keys(products)) expect(sectionIds.has(key), key).toBe(true)
   })
 
-  it('no repite un producto en dos secciones', () => {
+  it('does not repeat a product in two sections', () => {
     expect(buildCategoryIndex(products).conflicts).toEqual([])
   })
 
-  it('tiene al menos 400 entradas distintas', () => {
+  it('has at least 400 distinct entries', () => {
     expect(buildCategoryIndex(products).bySection.size).toBeGreaterThanOrEqual(400)
   })
 
-  it('cada sección de la tienda tiene productos', () => {
+  it('every store section has products', () => {
     for (const id of sectionIds) expect(Object.keys(products)).toContain(id)
   })
 })
@@ -49,7 +49,7 @@ describe('categorize', () => {
     expect(sectionOf(name)).toBe(section)
   })
 
-  it('el nombre exacto gana a la primera palabra', () => {
+  it('the exact name beats the first word', () => {
     expect(sectionOf('leche de avena')).toBe('lacteos-huevos')
     expect(sectionOf('tomate frito')).toBe('despensa')
     expect(sectionOf('tomate')).toBe('frutas-verduras')
@@ -62,18 +62,18 @@ describe('categorize', () => {
     expect(sectionOf('agua oxigenada')).toBe('higiene')
   })
 
-  it('usa la primera palabra cuando el nombre completo no está', () => {
+  it('uses the first word when the full name is not there', () => {
     expect(sectionOf('Tomates pera maduros')).toBe('frutas-verduras')
     expect(sectionOf('tomate frito casero')).toBe('despensa')
     expect(sectionOf('yogur con cereales')).toBe('lacteos-huevos')
   })
 
-  it('busca en el resto de palabras si la primera no es conocida', () => {
+  it('looks at the other words if the first one is unknown', () => {
     expect(sectionOf('botellas de agua')).toBe('bebidas')
     expect(sectionOf('bolsa de hielo')).toBe('bebidas')
   })
 
-  it('ignora plurales, tildes, mayúsculas y cantidades', () => {
+  it('ignores plurals, accents, capitals and quantities', () => {
     expect(sectionOf('JAMÓN Cocido')).toBe('carne-pescado')
     expect(sectionOf('Limones 1 kg')).toBe('frutas-verduras')
     expect(sectionOf('Piña')).toBe('frutas-verduras')
@@ -81,38 +81,38 @@ describe('categorize', () => {
     expect(sectionOf('café')).toBe(sectionOf('CAFE'))
   })
 
-  it('devuelve "otros" si no sabe', () => {
+  it('returns "otros" when it does not know', () => {
     expect(categorize('xyzzy')).toEqual({ sectionId: 'otros', source: 'fallback' })
     expect(categorize('')).toEqual({ sectionId: 'otros', source: 'fallback' })
     expect(categorize('2 kg')).toEqual({ sectionId: 'otros', source: 'fallback' })
   })
 
-  it('indica de dónde sale la sección', () => {
+  it('says where the section comes from', () => {
     expect(categorize('leche').source).toBe('dictionary')
   })
 
-  describe('memoria del hogar', () => {
+  describe('household memory', () => {
     const memory = new Map<string, SectionId>([
       ['leche', 'despensa'],
       ['xyzzy', 'higiene'],
     ])
 
-    it('manda sobre el diccionario', () => {
+    it('beats the dictionary', () => {
       expect(categorize('Leche', memory)).toEqual({ sectionId: 'despensa', source: 'memory' })
     })
 
-    it('recuerda también lo que el diccionario no conoce', () => {
+    it('also remembers what the dictionary does not know', () => {
       expect(categorize('xyzzy', memory)).toEqual({ sectionId: 'higiene', source: 'memory' })
     })
 
-    it('si no hay recuerdo de ese producto, cae al diccionario', () => {
+    it('without a memory of that product, falls back to the dictionary', () => {
       expect(categorize('pan', memory)).toEqual({ sectionId: 'panaderia', source: 'dictionary' })
     })
   })
 })
 
-describe('coherencia con la lista de ejemplo', () => {
-  it('categorize coloca cada producto de ejemplo en su sección', () => {
+describe('consistency with the sample list', () => {
+  it('categorize puts each sample product in its section', () => {
     for (const item of createDemoItems()) {
       expect(categorize(item.name).sectionId, item.name).toBe(item.sectionId)
     }

@@ -4,7 +4,7 @@ import { addByTyping, createHousehold, joinOnSecondDevice } from './helpers'
 const ajustes = (page: import('@playwright/test').Page) =>
   page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Ajustes' }).click()
 
-test('quien está solo en el hogar no puede salir y se le explica por qué', async ({ page }) => {
+test('whoever is alone in the household cannot leave and is told why', async ({ page }) => {
   await createHousehold(page)
   await ajustes(page)
   await expect(page.getByText('Eres la única persona de este hogar')).toBeVisible()
@@ -12,13 +12,13 @@ test('quien está solo en el hogar no puede salir y se le explica por qué', asy
   await expect(page.getByText('Los enlaces de invitación valen 7 días.')).toBeVisible()
 })
 
-test('un miembro sale del hogar: pide confirmación, se va y los demás dejan de verlo', async ({
+test('a member leaves the household: confirmation, they leave and the others stop seeing them', async ({
   page,
   browser,
   baseURL,
   browserName,
 }) => {
-  // Dos contextos contra el emulador: en WebKit de Windows se pierden peticiones (ver list.spec.ts).
+  // Two contexts against the emulator: WebKit on Windows loses requests (see list.spec.ts).
   test.skip(browserName === 'webkit', 'WebKit en Windows pierde peticiones del emulador')
   test.setTimeout(120_000)
 
@@ -32,7 +32,7 @@ test('un miembro sale del hogar: pide confirmación, se va y los demás dejan de
   ).toBeVisible()
   await luis.getByRole('button', { name: 'Salir del hogar' }).click()
 
-  // Cancelar no hace nada.
+  // Cancelling does nothing.
   await luis.getByRole('button', { name: 'Cancelar' }).click()
   await expect(luis.getByRole('button', { name: 'Salir del hogar' })).toBeVisible()
 
@@ -41,7 +41,7 @@ test('un miembro sale del hogar: pide confirmación, se va y los demás dejan de
   await luis.getByRole('button', { name: 'Sí, salir' }).click()
   await expect(luis).toHaveURL(/\/bienvenida$/, { timeout: 30_000 })
 
-  // Ana sigue con su lista y ya no ve a Luis entre los miembros.
+  // Ana keeps her list and no longer sees Luis among the members.
   await ajustes(page)
   await expect(
     page.getByRole('list', { name: 'Miembros del hogar' }).getByText('Luis'),

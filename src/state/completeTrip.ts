@@ -1,8 +1,8 @@
 /**
- * Terminar la compra: junta lo que sabe cada almacén (tienda activa, presupuesto, cronómetro,
- * precios previos, historial), puntúa la compra, actualiza el progreso de juego, guarda todo con
- * `api/catalog` y deja listo el resumen para enseñarlo. Es la única pieza que conoce a la vez la
- * sesión, el hogar y las preferencias.
+ * Finishing the trip: gathers what each store knows (active store, budget, timer,
+ * previous prices, history), scores the trip, updates the game progress, saves everything with
+ * `api/catalog` and leaves the summary ready to show. It is the only piece that knows at once the
+ * session, the household and the preferences.
  */
 import { finishTrip } from '../api/catalog'
 import { endPresence } from '../api/presence'
@@ -28,7 +28,7 @@ export function completeTrip(hid: string, items: readonly Item[]): void {
   const now = Date.now()
   const summary = summarizeTrip(items, now)
 
-  // Nada que cerrar (otro miembro ya terminó la compra y los productos han desaparecido).
+  // Nothing to close (another member already finished the trip and the products are gone).
   if (summary.purchased.length === 0 && summary.notFound.length === 0) {
     useLastTrip.getState().show(null)
     plan.reset()
@@ -40,7 +40,7 @@ export function completeTrip(hid: string, items: readonly Item[]): void {
   const steps = summary.sequence.map((s) => ({ normName: s.normName, at: s.at }))
   const ranks = learnRanks(steps, previousRanks)
 
-  // Lo que se dejó sin resolver, dentro de lo que me tocaba (con reparto, lo de otros no es mío).
+  // What was left unresolved, within my share (with a split, other people's products are not mine).
   const mine = (it: Item) =>
     session.assigned.length === 0 || session.assigned.includes(it.sectionId)
   const forgottenItems = items.filter((it) => it.status === 'pending' && mine(it))
@@ -114,7 +114,7 @@ export function completeTrip(hid: string, items: readonly Item[]): void {
     score,
     gamification: nextMeta,
   })
-  // La compra ha terminado: ya no estoy comprando y mi reparto de secciones se acaba con ella.
+  // The trip is over: I am no longer shopping and my section split ends with it.
   const uid = useApp.getState().uid
   if (uid) endPresence(hid, uid)
   useLastTrip.getState().show(report)

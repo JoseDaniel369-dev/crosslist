@@ -22,8 +22,8 @@ import { useApp } from '../state/app'
 import { useShopSession } from '../state/shopSession'
 
 /**
- * Las tiendas del hogar y el orden en que recorres cada una: es el orden del Modo Objetivo.
- * Lo cambia cualquier miembro y llega a todo el hogar; la tienda activa es de cada dispositivo.
+ * The household's stores and the order you walk each one in: it is the target mode order.
+ * Any member can change it and it reaches the whole household; the active store is per device.
  */
 export function StoresScreen() {
   const hid = useApp((s) => s.householdId)
@@ -36,12 +36,12 @@ export function StoresScreen() {
   const [newName, setNewName] = useState('')
   const [newError, setNewError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
-  // El orden nuevo se ve al instante; se suelta en cuanto el servidor coincide con él.
+  // The new order shows instantly; it is released as soon as the server matches it.
   const [local, setLocal] = useState<SectionId[] | null>(null)
   if (local && local.join() === order.join()) setLocal(null)
 
   const shown = local ?? order
-  // Lo aprendido de tus compras: solo cuenta lo que tiene posición en esta tienda.
+  // What was learned from your trips: only what has a position at this store counts.
   const learned = useMemo(() => {
     if (!store) return [...shown]
     const ranked = [...products.values()].map((p) => ({
@@ -53,7 +53,7 @@ export function StoresScreen() {
 
   if (!hid) return null
   if (!store) {
-    // La tienda del hogar se crea la primera vez que hay conexión con el servidor.
+    // The household store is created the first time there is a connection to the server.
     return (
       <div className="pb-6">
         <BoardPlate asHeading title="Tiendas" />
@@ -92,7 +92,7 @@ export function StoresScreen() {
       setNewError('Pon un nombre a la tienda.')
       return
     }
-    // La tienda nueva empieza con el orden de la actual: casi todos los súper se parecen.
+    // The new store starts with the current one's order: almost all supermarkets are alike.
     const id = createStore(householdId, uniqueStoreName(clean, stores), shown)
     choose(id)
     setNewName('')
@@ -101,7 +101,7 @@ export function StoresScreen() {
   }
 
   function removeStore() {
-    // La activa pasa a ser la habitual: `pickActiveStore` ya lo resuelve al desaparecer esta.
+    // The active one becomes the usual one: `pickActiveStore` already resolves it when this one disappears.
     choose(null)
     deleteStore(householdId, storeId, products)
     setDeleting(false)

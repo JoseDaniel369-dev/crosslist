@@ -1,12 +1,12 @@
-/** Estadísticas del historial: se calculan en el cliente a partir de las compras terminadas. */
+/** History stats: computed on the client from the finished trips. */
 import type { Trip } from './types'
 
-/** Solo cuentan las compras cerradas (con `endedAt`). */
+/** Only closed trips count (with `endedAt`). */
 function finished(trips: readonly Trip[]): (Trip & { endedAt: number })[] {
   return trips.filter((t): t is Trip & { endedAt: number } => t.endedAt !== null)
 }
 
-/** Clave `AAAA-MM` en la hora local del dispositivo. */
+/** `YYYY-MM` key in the device's local time. */
 export function monthKey(at: number): string {
   const d = new Date(at)
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
@@ -27,7 +27,7 @@ export interface MonthSpend {
   trips: number
 }
 
-/** Gasto de los últimos `months` meses (el actual incluido), con ceros donde no hubo compras. */
+/** Spending of the last `months` months (the current one included), with zeros where there were no trips. */
 export function spendByMonth(trips: readonly Trip[], now: number, months = 6): MonthSpend[] {
   const keys: string[] = []
   const base = new Date(now)
@@ -67,7 +67,7 @@ export interface TopProduct {
   count: number
 }
 
-/** Los productos que más aparecen en las compras (una vez por compra). */
+/** The products that appear most in the trips (once per trip). */
 export function topProducts(trips: readonly Trip[], limit = 5): TopProduct[] {
   const counts = new Map<string, number>()
   for (const t of finished(trips)) {
@@ -81,19 +81,19 @@ export function topProducts(trips: readonly Trip[], limit = 5): TopProduct[] {
     .slice(0, limit)
 }
 
-/** Gasto medio por compra (céntimos, redondeado) o `null` si aún no hay compras. */
+/** Average spending per trip (cents, rounded) or `null` if there are no trips yet. */
 export function averageSpend(trips: readonly Trip[]): number | null {
   const list = finished(trips)
   if (list.length === 0) return null
   return Math.round(list.reduce((sum, t) => sum + t.totalCents, 0) / list.length)
 }
 
-/** Productos distintos comprados en una compra, en el orden en que se metieron al carro. */
+/** Distinct products bought on a trip, in the order they went into the cart. */
 export function tripProducts(trip: Pick<Trip, 'sequence'>): string[] {
   return [...new Set(trip.sequence.map((s) => s.normName))]
 }
 
-/** Compras ya cerradas, de la más reciente a la más antigua. */
+/** Closed trips, from the most recent to the oldest. */
 export function recentTrips(trips: readonly Trip[]): (Trip & { endedAt: number })[] {
   return finished(trips).sort((a, b) => b.endedAt - a.endedAt)
 }
@@ -114,7 +114,7 @@ export function formatTripHour(at: number): string {
 
 const WEEKDAY = new Intl.DateTimeFormat('es-ES', { weekday: 'long' })
 
-/** Para el bloque de fecha de una compra: día, mes corto y día de la semana, en hora local. */
+/** For the date block of a trip: day, short month and weekday, in local time. */
 export function tripDateBlock(at: number): { day: string; month: string; weekday: string } {
   const weekday = WEEKDAY.format(at)
   return {

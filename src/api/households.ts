@@ -1,6 +1,6 @@
 /**
- * Hogar: crearlo, invitar, unirse y la ficha de cada miembro.
- * Las escrituras que no necesitan respuesta se lanzan sin `await`.
+ * Household: create it, invite, join and each member's profile.
+ * Writes that need no answer are fired without `await`.
  */
 import {
   arrayRemove,
@@ -27,7 +27,7 @@ export interface MemberProfile {
 const householdRef = (hid: string) => doc(db, 'households', hid)
 const memberRef = (hid: string, uid: string) => doc(db, 'households', hid, 'members', uid)
 
-/** Código de invitación largo y aleatorio (24 caracteres URL-safe, 144 bits). */
+/** Long, random invite code (24 URL-safe characters, 144 bits). */
 export function randomCode(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(18))
   const base64 = btoa(String.fromCharCode(...bytes))
@@ -35,10 +35,10 @@ export function randomCode(): string {
 }
 
 /**
- * Crea un hogar y la ficha de su creador. Espera a que el servidor confirme el
- * hogar: hasta entonces las reglas rechazarían escuchar el documento (aún no
- * existe) y la ficha (aún no eres miembro). Es un gesto de primera vez, que ya
- * exige conexión. Devuelve el id del hogar.
+ * Creates a household and its creator's profile. Waits for the server to confirm the
+ * household: until then the rules would refuse to listen to the document (it does not
+ * exist yet) and to the profile (you are not a member yet). It is a first-time gesture that
+ * already needs a connection. Returns the household id.
  */
 export async function createHousehold(
   uid: string,
@@ -55,9 +55,9 @@ export async function createHousehold(
 }
 
 /**
- * Sale del hogar: borra la propia ficha y se quita de `members` en un solo lote. Se espera la
- * confirmación del servidor (es un gesto deliberado y necesita conexión). Los productos que añadió
- * se quedan en la lista del hogar. Lanza si el servidor lo rechaza (p. ej. es el último miembro).
+ * Leaves the household: deletes your own profile and removes you from `members` in a single batch. It waits
+ * for the server's confirmation (a deliberate gesture that needs a connection). The products you added
+ * stay on the household list. Throws if the server rejects it (e.g. you are the last member).
  */
 export async function leaveHousehold(hid: string, uid: string): Promise<void> {
   const batch = writeBatch(db)
@@ -71,11 +71,11 @@ export function renameHousehold(hid: string, name: string): void {
 }
 
 /**
- * Escucha el hogar. `null` = ya no existe en el servidor. `pending` indica que
- * el documento es una escritura local aún sin confirmar (recién creado): hasta
- * que se confirme, el servidor rechazaría las lecturas de sus subcolecciones.
- * Un fallo de permisos (no es miembro) llama a `onDenied`; sin red se sigue
- * sirviendo la caché.
+ * Listens to the household. `null` = it no longer exists on the server. `pending` means
+ * the document is a local write not confirmed yet (just created): until
+ * it is confirmed, the server would reject reads of its subcollections.
+ * A permission failure (not a member) calls `onDenied`; with no network the
+ * cache keeps being served.
  */
 export function subscribeHousehold(
   hid: string,
@@ -103,7 +103,7 @@ export function subscribeMembers(hid: string, onData: (members: Member[]) => voi
   )
 }
 
-/** Guarda la ficha propia: se crea una vez (con fecha de ingreso) y después solo se edita. */
+/** Saves your own profile: created once (with a join date) and then only edited. */
 export function saveMemberProfile(
   hid: string,
   uid: string,
@@ -119,7 +119,7 @@ export function saveMemberProfile(
   )
 }
 
-/** Crea una invitación y devuelve su código al instante. */
+/** Creates an invite and returns its code right away. */
 export function createInvite(
   hid: string,
   uid: string,
@@ -140,7 +140,7 @@ export function createInvite(
   return code
 }
 
-/** Lee a qué hogar apunta un código. `null` si no existe o ya no vale. */
+/** Reads which household a code points to. `null` if it does not exist or is no longer valid. */
 export async function readInvite(code: string): Promise<Invite | null> {
   try {
     const snap = await getDoc(doc(db, 'invites', code))
@@ -151,7 +151,7 @@ export async function readInvite(code: string): Promise<Invite | null> {
   }
 }
 
-/** Se une al hogar de una invitación. Lanza `Error('invite-invalid')` si el código no vale. */
+/** Joins the household of an invite. Throws `Error('invite-invalid')` if the code is not valid. */
 export async function joinHousehold(
   code: string,
   uid: string,
@@ -166,7 +166,7 @@ export async function joinHousehold(
       joinCode: code,
     })
   } catch (error) {
-    // Si ya era miembro (abrió dos veces el enlace), seguir adelante.
+    // If you were already a member (opened the link twice), carry on.
     const alreadyMember = await getDoc(householdRef(invite.householdId)).then(
       (snap) => snap.exists(),
       () => false,

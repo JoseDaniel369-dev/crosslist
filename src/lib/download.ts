@@ -1,4 +1,4 @@
-/** Descarga un texto como archivo, sin servidor. */
+/** Downloads a text as a file, with no server. */
 export function downloadText(fileName: string, text: string, type = 'application/json'): void {
   const url = URL.createObjectURL(new Blob([text], { type }))
   const link = document.createElement('a')
@@ -7,6 +7,6 @@ export function downloadText(fileName: string, text: string, type = 'application
   document.body.append(link)
   link.click()
   link.remove()
-  // El navegador necesita un momento para empezar la descarga antes de soltar el objeto.
+  // The browser needs a moment to start the download before releasing the object.
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }

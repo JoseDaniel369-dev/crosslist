@@ -15,7 +15,7 @@ const items = [
 describe('formatListText', () => {
   const text = formatListText(items, DEFAULT_SECTION_ORDER, 'Lista de la compra · Casa')
 
-  it('agrupa por sección en el orden del recorrido', () => {
+  it('groups by section in route order', () => {
     expect(text).toBe(
       [
         'Lista de la compra · Casa',
@@ -35,15 +35,15 @@ describe('formatListText', () => {
     )
   })
 
-  it('no incluye lo que ya está en el carro', () => {
+  it('does not include what is already in the cart', () => {
     expect(text).not.toContain('Hecho')
   })
 
-  it('una lista vacía solo lleva el título', () => {
+  it('an empty list only has the title', () => {
     expect(formatListText([], DEFAULT_SECTION_ORDER, 'Lista')).toBe('Lista')
   })
 
-  it('si se pega de vuelta, recupera los productos (sin cabeceras ni título)', () => {
+  it('pasted back, it recovers the products (without headers or title)', () => {
     const parsed = parseList(text.split('\n').slice(1).join('\n'))
     expect(parsed.map((p) => [p.name, p.qty, p.unit])).toEqual(
       expect.arrayContaining([

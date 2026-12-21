@@ -11,7 +11,7 @@ export default defineConfig({
         },
       },
       {
-        // Requiere el emulador de Firestore: ejecutar con `npm run test:rules`.
+        // Requires the Firestore emulator: run with `npm run test:rules`.
         test: {
           name: 'rules',
           include: ['tests/rules/**/*.test.ts'],

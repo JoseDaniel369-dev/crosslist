@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 
-/** Modo Objetivo con la lista de ejemplo del onboarding (en memoria, sin hogar). */
-test.describe('Modo Objetivo', () => {
+/** Target mode with the onboarding sample list (in memory, no household). */
+test.describe('Target mode', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/probar')
   })
@@ -10,7 +10,7 @@ test.describe('Modo Objetivo', () => {
   const resueltos = (page: import('@playwright/test').Page) =>
     page.getByText(/^\d+ de 18/, { exact: false })
 
-  test('«Al carro» suma el precio y pasa al siguiente', async ({ page }) => {
+  test('«Al carro» adds the price and moves to the next one', async ({ page }) => {
     await expect(objetivo(page)).toHaveText('Objetivo: Plátanos de Canarias')
     await page.getByRole('button', { name: 'Al carro' }).click()
     await expect(objetivo(page)).toHaveText('Objetivo: Tomates pera')
@@ -18,8 +18,8 @@ test.describe('Modo Objetivo', () => {
     await expect(resueltos(page)).toContainText('1 de 18')
   })
 
-  test('el precio se corrige en la tarjeta y multiplica por la cantidad', async ({ page }) => {
-    // Plátanos y tomates al carro; el tercero son 2 aguacates a 0,99 €.
+  test('the price is corrected on the card and multiplied by the quantity', async ({ page }) => {
+    // Bananas and tomatoes into the cart; the third one is 2 avocados at 0,99 €.
     await page.getByRole('button', { name: 'Al carro' }).click()
     await page.getByRole('button', { name: 'Al carro' }).click()
     await expect(objetivo(page)).toHaveText('Objetivo: Aguacates')
@@ -30,10 +30,10 @@ test.describe('Modo Objetivo', () => {
     await expect(page.getByText('Total en el carro: 5,54 €')).toBeAttached()
   })
 
-  test('«Saltar» lo manda al final y «Deshacer» lo devuelve', async ({ page }) => {
+  test('«Saltar» sends it to the end and «Deshacer» brings it back', async ({ page }) => {
     await page.getByRole('button', { name: 'Saltar' }).click()
     await expect(objetivo(page)).toHaveText('Objetivo: Tomates pera')
-    // Mientras se ve la fila de deshacer, el botón fijo se oculta: se deshace desde la fila.
+    // While the undo row is visible the fixed button is hidden: undo from the row.
     await page
       .getByRole('region', { name: 'Avisos' })
       .getByRole('button', { name: 'Deshacer' })
@@ -41,7 +41,7 @@ test.describe('Modo Objetivo', () => {
     await expect(objetivo(page)).toHaveText('Objetivo: Plátanos de Canarias')
   })
 
-  test('«No hay» cuenta como resuelto y se puede deshacer desde el aviso', async ({ page }) => {
+  test('«No hay» counts as resolved and can be undone from the toast', async ({ page }) => {
     await page.getByRole('button', { name: 'No hay' }).click()
     await expect(resueltos(page)).toContainText('1 de 18')
     await page
@@ -52,13 +52,11 @@ test.describe('Modo Objetivo', () => {
     await expect(objetivo(page)).toHaveText('Objetivo: Plátanos de Canarias')
   })
 
-  test('«Lo tengo delante»: tocar una fila de la cola la convierte en el objetivo', async ({
-    page,
-  }) => {
+  test('«Lo tengo delante»: tapping a queue row makes it the target', async ({ page }) => {
     await page.getByRole('button', { name: /Lo tengo delante: Aguacates/ }).click()
     await expect(objetivo(page)).toHaveText('Objetivo: Aguacates')
     await page.getByRole('button', { name: 'Al carro' }).click()
-    // El orden no se rompe: vuelve el primero del recorrido.
+    // The order is not broken: the first one on the route comes back.
     await expect(objetivo(page)).toHaveText('Objetivo: Plátanos de Canarias')
   })
 })

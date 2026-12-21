@@ -1,14 +1,14 @@
 interface Segment {
-  /** Texto accesible del tramo («Precio: 40 de 40 pts»). */
+  /** Accessible text of the segment («Precio: 40 de 40 pts»). */
   label: string
-  /** 0–1: cuánto del tramo está lleno. */
+  /** 0–1: how much of the segment is filled. */
   fill: number
 }
 
 /**
- * Barra de tramos como la tira de secciones (4 px de radio, 22 px de alto).
- * Cada tramo crece desde la izquierda; el relleno es `ink`, el vacío solo
- * contorno, así que se lee sin color. El valor siempre va escrito al lado.
+ * Segmented bar like the section strip (4 px radius, 22 px tall).
+ * Each segment grows from the left; the fill is `ink`, the empty part only an
+ * outline, so it reads without color. The value is always written next to it.
  */
 export function SegmentBar({ segments, label }: { segments: readonly Segment[]; label: string }) {
   return (

@@ -1,6 +1,6 @@
 /**
- * Plantillas de lista («Barbacoa», «Desayuno semanal»): conjuntos de productos que se añaden de
- * golpe. Se guardan en `templates/{id}` con los límites de las reglas.
+ * List templates («Barbacoa», «Desayuno semanal»): sets of products added in
+ * one go. They are saved in `templates/{id}` with the rules limits.
  */
 import { MAX_NAME, MAX_QTY, MAX_UNIT } from './addItems'
 import { normalizeName } from './normalize'
@@ -9,7 +9,7 @@ import type { Item } from './types'
 
 export const MAX_TEMPLATE_NAME = 40
 export const MAX_TEMPLATE_ITEMS = 100
-/** Tope de plantillas por hogar (la interfaz lo aplica; las reglas no pueden contar). */
+/** Cap on templates per household (the UI enforces it; the rules cannot count). */
 export const MAX_TEMPLATES = 30
 
 export interface TemplateItem {
@@ -38,7 +38,7 @@ function toTemplateItem(raw: unknown): TemplateItem | null {
   return { name, qty, unit }
 }
 
-/** Limpia lo que venga de Firestore o de una copia de seguridad: descarta lo que no sea un producto. */
+/** Cleans whatever comes from Firestore or a backup: drops what is not a product. */
 export function sanitizeTemplateItems(raw: unknown): TemplateItem[] {
   if (!Array.isArray(raw)) return []
   return raw
@@ -47,7 +47,7 @@ export function sanitizeTemplateItems(raw: unknown): TemplateItem[] {
     .slice(0, MAX_TEMPLATE_ITEMS)
 }
 
-/** Plantilla a partir de lo pendiente en la lista (un producto por nombre, sumando cantidades). */
+/** Template from what is pending on the list (one product per name, adding up quantities). */
 export function itemsToTemplate(items: readonly Item[]): TemplateItem[] {
   const byName = new Map<string, TemplateItem>()
   for (const it of items) {
@@ -63,12 +63,12 @@ export function itemsToTemplate(items: readonly Item[]): TemplateItem[] {
   return [...byName.values()].slice(0, MAX_TEMPLATE_ITEMS)
 }
 
-/** Lo que se añade a la lista al usar la plantilla (pasa por `planAdd`, que junta repetidos). */
+/** What is added to the list when using the template (goes through `planAdd`, which merges repeats). */
 export function templateToParsed(template: Pick<Template, 'items'>): ParsedItem[] {
   return template.items.map((it) => ({ name: it.name, qty: it.qty, unit: it.unit }))
 }
 
-/** Nombre válido para una plantilla, o `null` si queda vacío. */
+/** Valid name for a template, or `null` if it ends up empty. */
 export function cleanTemplateName(raw: string): string | null {
   const name = raw.replace(/\s+/g, ' ').trim().slice(0, MAX_TEMPLATE_NAME).trim()
   return name || null

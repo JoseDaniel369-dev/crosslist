@@ -4,9 +4,9 @@ import { Outlet, useLocation, useMatches } from 'react-router'
 const BASE_TITLE = 'CrossList'
 
 /**
- * Cada pantalla pone su título a la pestaña (2.4.2) y, al navegar dentro de la
- * app, el foco pasa al contenido nuevo: un lector de pantalla lo anuncia, que
- * en una app de una sola página no ocurre solo. La primera carga no mueve el foco.
+ * Each screen sets the tab title (2.4.2) and, when navigating inside the
+ * app, focus moves to the new content: a screen reader announces it, which
+ * does not happen by itself in a single-page app. The first load does not move focus.
  */
 export function RouteEffects() {
   const { pathname } = useLocation()

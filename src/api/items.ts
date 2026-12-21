@@ -1,7 +1,7 @@
 /**
- * Productos de la lista del hogar. Todas las escrituras se lanzan sin `await`:
- * la propia caché local de Firestore devuelve el cambio al instante a los
- * oyentes, también sin red, y sincroniza al volver la conexión.
+ * Products on the household list. Every write is fired without `await`:
+ * Firestore's own local cache returns the change to the listeners right
+ * away, offline too, and syncs when the connection is back.
  */
 import {
   collection,
@@ -17,7 +17,7 @@ import { db } from '../lib/firebase'
 import { toItem } from './convert'
 import { fireAndForget } from './errors'
 
-/** Firestore admite 500 operaciones por lote; se deja margen. */
+/** Firestore allows 500 operations per batch; leave some margin. */
 const BATCH_LIMIT = 400
 
 export interface ItemEdit {
@@ -32,8 +32,8 @@ export interface ItemEdit {
 const itemRef = (hid: string, id: string) => doc(db, 'households', hid, 'items', id)
 
 /**
- * Ejecuta operaciones en lotes de tamaño seguro, sin esperar. Si un lote falla, `isBenign` puede
- * decidir que el fallo es esperable (p. ej. otro miembro ya hizo lo mismo) y no avisar.
+ * Runs operations in safely sized batches, without waiting. If a batch fails, `isBenign` can
+ * decide the failure is expected (e.g. another member already did the same) and not warn.
  */
 export function commitInChunks(
   operations: readonly ((batch: WriteBatch) => void)[],
@@ -56,16 +56,16 @@ export function commitInChunks(
 }
 
 /**
- * Un `update` sobre un producto que otro miembro ya borró llega como `not-found` en el emulador y
- * como `permission-denied` con las reglas (no hay `resource` contra el que validar la firma).
+ * An `update` on a product another member already deleted arrives as `not-found` in the emulator and
+ * as `permission-denied` with the rules (there is no `resource` to validate the signature against).
  */
 const GONE_ITEM_CODES = ['not-found', 'permission-denied']
 
 /**
- * Una operación por lote. Un lote es atómico: si una sola operación falla (típico: `update` de un
- * producto que otro miembro acaba de borrar), caen todas. Con un lote por operación solo cae la
- * afectada, y ese fallo no se avisa: el producto ya no existe y la lista lo refleja. Solo se usa en
- * actualizaciones de productos que pueden haber desaparecido.
+ * One operation per batch. A batch is atomic: if a single operation fails (typically an `update` of a
+ * product another member just deleted), they all fail. With one batch per operation only the affected
+ * one fails, and that failure is not reported: the product no longer exists and the list reflects it. Only used for
+ * updates of products that may have disappeared.
  */
 export function commitEach(
   operations: readonly ((batch: WriteBatch) => void)[],
@@ -90,7 +90,7 @@ export function subscribeItems(
   )
 }
 
-/** Añade productos nuevos (siempre pendientes). Devuelve sus ids al instante. */
+/** Adds new products (always pending). Returns their ids right away. */
 export function addItems(hid: string, uid: string, drafts: readonly NewItem[]): string[] {
   const ids: string[] = []
   const operations = drafts.map((draft) => {
@@ -113,8 +113,8 @@ export function addItems(hid: string, uid: string, drafts: readonly NewItem[]): 
 }
 
 /**
- * Cambia el estado de uno o varios productos. Quien lo hace queda firmado con
- * la hora del servidor; al volver a pendiente se borra la firma.
+ * Changes the status of one or more products. Whoever does it is signed with
+ * the server time; moving back to pending clears the signature.
  */
 export function setItemStates(hid: string, uid: string, states: readonly ItemState[]): void {
   commitEach(

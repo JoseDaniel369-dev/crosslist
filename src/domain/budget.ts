@@ -1,9 +1,9 @@
 /**
- * Presupuesto opcional de la compra: cuánto se lleva gastado respecto a lo que se quiere gastar,
- * con avisos al 80 % y al 100 %. Todo en céntimos enteros.
+ * Optional trip budget: how much has been spent compared with what you want to spend,
+ * with warnings at 80 % and 100 %. Everything in integer cents.
  */
 
-/** A partir de esta fracción se avisa de que queda poco. */
+/** From this fraction on, a warning says there is little left. */
 export const WARN_RATIO = 0.8
 
 export type BudgetLevel = 'none' | 'ok' | 'warn' | 'full'
@@ -12,11 +12,11 @@ export interface BudgetStatus {
   level: BudgetLevel
   budgetCents: number | null
   spentCents: number
-  /** Fracción gastada, sin tope: 1,2 = te has pasado un 20 %. */
+  /** Fraction spent, uncapped: 1.2 = you went 20 % over. */
   ratio: number
-  /** Lo que queda por gastar (0 si te has pasado). */
+  /** What is left to spend (0 if you went over). */
   remainingCents: number
-  /** Lo que te has pasado (0 si no). */
+  /** How much you went over (0 if not). */
   overCents: number
 }
 
@@ -43,8 +43,8 @@ export function budgetStatus(spentCents: number, budgetCents: number | null): Bu
 }
 
 /**
- * Qué umbral se acaba de cruzar hacia arriba al pasar de `before` a `after` gastado, para avisar una
- * sola vez. Cruzar los dos de golpe avisa del más alto. Al bajar (deshacer) no se avisa de nada.
+ * Which threshold was just crossed upwards going from `before` to `after` spent, to warn only
+ * once. Crossing both at once warns about the higher one. Going down (undo) warns about nothing.
  */
 export function crossedLevel(
   beforeCents: number,
@@ -60,7 +60,7 @@ export function crossedLevel(
   return null
 }
 
-/** ¿Se cumplió el presupuesto? Sin presupuesto no hay nada que cumplir. */
+/** Was the budget met? Without a budget there is nothing to meet. */
 export function metBudget(totalCents: number, budgetCents: number | null): boolean | null {
   if (budgetCents == null || budgetCents <= 0) return null
   return totalCents <= budgetCents

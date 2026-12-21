@@ -1,21 +1,21 @@
 /**
- * Lo de la compra de hoy que es de este dispositivo: el presupuesto (opcional) y cuándo empezó.
- * No viaja con el hogar: cada persona decide cuánto quiere gastar y cuenta su propio tiempo.
- * Al terminar la compra se vacía.
+ * Today's trip data that belongs to this device: the (optional) budget and when it started.
+ * It does not travel with the household: each person decides how much to spend and counts their own time.
+ * It is cleared when the trip finishes.
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { MAX_TRIP_MS } from '../domain/pace'
 
 interface TripPlan {
-  /** Presupuesto de esta compra en céntimos, o `null` si no se ha puesto. */
+  /** Budget for this trip in cents, or `null` if none was set. */
   budgetCents: number | null
-  /** Instante en que empezó la compra en este dispositivo (epoch ms). */
+  /** Moment the trip started on this device (epoch ms). */
   startedAt: number | null
   setBudget: (cents: number | null) => void
-  /** Arranca el cronómetro si no hay una compra en marcha (o si la guardada es de otro día). */
+  /** Starts the timer if there is no trip in progress (or if the saved one is from another day). */
   begin: (now?: number) => void
-  /** La compra ha terminado: se olvida el inicio y el presupuesto. */
+  /** The trip is over: the start and the budget are forgotten. */
   reset: () => void
 }
 

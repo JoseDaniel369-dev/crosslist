@@ -1,29 +1,29 @@
 /**
- * Aprender el recorrido de cada tienda según el orden en que se mete cada producto al carro.
+ * Learn each store's route from the order in which each product goes into the cart.
  *
- * Al terminar una compra, cada producto tiene una posición 0..1 (primero = 0, último = 1). La
- * posición aprendida de un producto es una media móvil exponencial (EMA, α = 0,4) de las que ha
- * tenido en cada compra: pesa más lo reciente pero un solo viaje raro no la descoloca.
+ * When a trip finishes, each product has a 0..1 position (first = 0, last = 1). The
+ * learned position of a product is an exponential moving average (EMA, α = 0.4) of the ones it
+ * had on each trip: recent ones weigh more, but a single odd trip does not throw it off.
  *
- * No se aprende de compras que no reflejan un recorrido: con menos de 3 productos no hay orden que
- * aprender, y si se tacharon casi todos de golpe (en ráfaga, desde la lista tras la compra) el orden
- * es el de la lista y no el del súper.
+ * Nothing is learned from trips that do not reflect a route: with fewer than 3 products there is no order to
+ * learn, and if almost everything was crossed off at once (in a burst, from the list after the trip) the order
+ * is the list's and not the store's.
  */
 import { sectionIndex } from './ordering'
 import type { SectionId } from './types'
 
 export const EMA_ALPHA = 0.4
 export const MIN_STEPS = 3
-/** Dos productos tachados con menos de 2 s de diferencia no pueden ser dos paradas distintas. */
+/** Two products crossed off less than 2 s apart cannot be two different stops. */
 export const BURST_GAP_MS = 2000
 
 export interface RankStep {
   normName: string
-  /** Epoch ms en que entró al carro. */
+  /** Epoch ms when it went into the cart. */
   at: number
 }
 
-/** Más de la mitad de los saltos entre productos son de menos de 2 s: se tachó en ráfaga. */
+/** More than half of the jumps between products are under 2 s: it was crossed off in a burst. */
 export function isBurst(steps: readonly Pick<RankStep, 'at'>[]): boolean {
   if (steps.length < 2) return false
   let quick = 0
@@ -33,12 +33,12 @@ export function isBurst(steps: readonly Pick<RankStep, 'at'>[]): boolean {
   return quick > (steps.length - 1) / 2
 }
 
-/** ¿Vale esta compra para aprender? */
+/** Is this trip usable for learning? */
 export function canLearnFrom(steps: readonly RankStep[]): boolean {
   return steps.length >= MIN_STEPS && !isBurst(steps)
 }
 
-/** Posición 0..1 de cada producto en esta compra (la primera vez que aparece, si se repite). */
+/** 0..1 position of each product on this trip (the first time it appears, if repeated). */
 export function tripPositions(steps: readonly RankStep[]): Map<string, number> {
   const ordered = [...steps].sort((a, b) => a.at - b.at)
   const positions = new Map<string, number>()
@@ -51,7 +51,7 @@ export function tripPositions(steps: readonly RankStep[]): Map<string, number> {
   return positions
 }
 
-/** Media móvil exponencial: sin valor previo manda lo observado. */
+/** Exponential moving average: without a previous value the observation rules. */
 export function blendRank(
   previous: number | undefined,
   observed: number,
@@ -64,8 +64,8 @@ export function blendRank(
 const round = (n: number) => Math.round(n * 1000) / 1000
 
 /**
- * Posiciones aprendidas tras una compra: solo los productos de esta compra, ya mezcladas con las
- * previas. Vacío si la compra no sirve para aprender.
+ * Learned positions after a trip: only the products of this trip, already blended with the
+ * previous ones. Empty if the trip is not usable for learning.
  */
 export function learnRanks(
   steps: readonly RankStep[],
@@ -81,14 +81,14 @@ export function learnRanks(
 
 export interface RankedSection {
   sectionId: SectionId
-  /** Posición aprendida del producto, o `undefined` si aún no se conoce. */
+  /** Learned position of the product, or `undefined` if it is not known yet. */
   rank: number | undefined
 }
 
 /**
- * Orden de secciones que sugiere lo aprendido: las secciones con productos de posición conocida
- * se reordenan por su posición media y ocupan los mismos huecos que ya tenían; las demás no se
- * mueven. Devuelve el mismo orden si no hay nada que corregir.
+ * Section order suggested by what was learned: sections with products of known position
+ * are reordered by their average position and take the same slots they already had; the rest do not
+ * move. Returns the same order if there is nothing to correct.
  */
 export function suggestSectionOrder(
   order: readonly SectionId[],

@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test'
 import { addByTyping, createHousehold } from './helpers'
 
-// Chromium basta: el desbordamiento no depende del motor.
+// Chromium is enough: overflow does not depend on the engine.
 test.skip(({ browserName }) => browserName === 'webkit')
 
 const LONG = 'Supercalifragilisticoespialidosoxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
 const WIDTHS = [320, 390, 560, 768]
 
-/** Píxeles que la página se desplaza de lado: debe ser 0. */
+/** Pixels the page scrolls sideways: must be 0. */
 async function sideways(page: Page): Promise<number> {
   return page.evaluate<number>(
     'document.documentElement.scrollWidth - document.documentElement.clientWidth',
@@ -21,9 +21,9 @@ async function goToShop(page: Page) {
     .click()
 }
 
-test.describe('sin desbordes con un nombre largo e imposible de partir', () => {
+test.describe('no overflow with a long name that cannot be broken', () => {
   for (const width of WIDTHS) {
-    test(`lista, lista del súper, detalle y pegar caben a ${width}px`, async ({ page }) => {
+    test(`list, shopping list, detail and paste fit at ${width}px`, async ({ page }) => {
       test.setTimeout(90_000)
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
@@ -39,7 +39,7 @@ test.describe('sin desbordes con un nombre largo e imposible de partir', () => {
       await page.getByRole('button', { name: 'Ver la lista completa' }).click()
       expect(await sideways(page), 'Lista completa del Modo Objetivo').toBe(0)
 
-      // Terminar la compra para tener un detalle con el nombre largo.
+      // Finish the trip to get a detail with the long name.
       await page.goto('/comprar')
       const progress = page.getByText(/^\d+ de \d+/).first()
       await expect(progress).toHaveText(/^0 de [1-9]/)
@@ -49,7 +49,7 @@ test.describe('sin desbordes con un nombre largo e imposible de partir', () => {
           await expect(progress).toHaveText(new RegExp(`^${i} de`), { timeout: 3000 })
         }).toPass({ timeout: 20_000 })
       }
-      // El aviso de deshacer (con el nombre largo) también cabe en el ancho.
+      // The undo toast (with the long name) also fits in the width.
       const toast = page.getByRole('region', { name: 'Avisos' }).locator('[data-sonner-toast]')
       await expect(toast.first()).toBeVisible()
       const box = await toast.first().boundingBox()
@@ -72,7 +72,7 @@ test.describe('sin desbordes con un nombre largo e imposible de partir', () => {
       expect(await sideways(page), 'Detalle de la compra').toBe(0)
     })
 
-    test(`compartir a la app cabe a ${width}px`, async ({ page }) => {
+    test(`share to the app fits at ${width}px`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
       await createHousehold(page)
@@ -83,7 +83,7 @@ test.describe('sin desbordes con un nombre largo e imposible de partir', () => {
   }
 })
 
-// Auditoría de anchos del 21/12: cada bloque guarda un fallo que se vio en el navegador.
+// Viewport audit of 21/12: each block guards against a bug that was seen in the browser.
 const LONG_STORE = 'Hipermercado del Centro Comercial La Gavia'
 
 async function addLongStore(page: Page) {
@@ -95,12 +95,10 @@ async function addLongStore(page: Page) {
   await expect(page.getByRole('heading', { name: /Orden del recorrido/ })).toBeVisible()
 }
 
-test.describe('auditoría de anchos', () => {
-  // El nombre largo de la tienda aplastaba la etiqueta «Tienda» letra a letra y a 320 px salía 29 px.
+test.describe('viewport audit', () => {
+  // The long store name squashed the «Tienda» label letter by letter and overflowed 29 px at 320 px.
   for (const width of [320, 400]) {
-    test(`resumen y detalle con una tienda de nombre largo caben a ${width}px`, async ({
-      page,
-    }) => {
+    test(`summary and detail with a long store name fit at ${width}px`, async ({ page }) => {
       test.setTimeout(90_000)
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
@@ -122,7 +120,7 @@ test.describe('auditoría de anchos', () => {
       const row = page.locator('dl > div', { hasText: 'Tienda' }).first()
       await expect(row).toBeVisible()
       expect(await sideways(page), 'Resumen').toBe(0)
-      // La etiqueta se lee en una línea: no se ha aplastado.
+      // The label reads on one line: it has not been squashed.
       const label = await row.locator('dt').boundingBox()
       expect(label!.height).toBeLessThan(30)
 
@@ -140,9 +138,9 @@ test.describe('auditoría de anchos', () => {
     })
   }
 
-  // Subir · Bajar · Listo no encogían (min-w-0 no ganaba al mínimo de MINOR): salía hasta 92 px.
+  // Subir · Bajar · Listo did not shrink (min-w-0 did not beat MINOR's minimum): it overflowed up to 92 px.
   for (const width of [320, 360, 400]) {
-    test(`la barra para mover una sección cabe a ${width}px`, async ({ page }) => {
+    test(`the bar to move a section fits at ${width}px`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.setViewportSize({ width, height: 900 })
       await createHousehold(page)
@@ -162,8 +160,8 @@ test.describe('auditoría de anchos', () => {
     })
   }
 
-  // En escritorio las pestañas se repartían por todo el ancho, lejos de la columna de 560 px.
-  test('en escritorio las pestañas quedan bajo la columna', async ({ page }) => {
+  // On desktop the tabs spread over the whole width, far from the 560 px column.
+  test('on desktop the tabs sit under the column', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await createHousehold(page)
     const links = page.getByRole('navigation', { name: 'Principal' }).getByRole('link')

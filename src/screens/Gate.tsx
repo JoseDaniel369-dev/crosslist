@@ -4,7 +4,7 @@ import { bootApp } from '../state/sync'
 import { MINOR } from '../components/buttons'
 import { Splash } from './Splash'
 
-/** Error de sesión: casi siempre, primera vez sin conexión. */
+/** Session error: almost always, the first time without a connection. */
 export function SessionError({ message }: { message: string | null }) {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col justify-center px-4">
@@ -20,8 +20,8 @@ export function SessionError({ message }: { message: string | null }) {
 }
 
 /**
- * Puerta de la app: sin hogar en este dispositivo manda al onboarding; con hogar
- * espera a saber que existe (casi instantáneo: sale de la caché local).
+ * App gate: without a household on this device it sends you to onboarding; with one it
+ * waits to know it exists (almost instant: it comes from the local cache).
  */
 export function Gate() {
   const phase = useApp((s) => s.phase)

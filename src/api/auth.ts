@@ -2,9 +2,9 @@ import { signInAnonymously } from 'firebase/auth'
 import { auth } from '../lib/firebase'
 
 /**
- * Sesión anónima automática: sin registro. Si ya hay una sesión guardada en el
- * dispositivo se reutiliza (sin red también); la primera vez hace falta
- * conexión. Devuelve el uid.
+ * Automatic anonymous session: no sign-up. If a session is already stored on the
+ * device it is reused (offline too); the first time needs a
+ * connection. Returns the uid.
  */
 export async function signInIfNeeded(): Promise<string> {
   await auth.authStateReady()

@@ -1,19 +1,19 @@
 /**
- * Estimaciones de gasto con los últimos precios conocidos de la tienda activa. Solo cuenta lo que
- * tiene precio recordado: lo demás se avisa aparte para que nadie crea que la cifra es exacta.
+ * Spending estimates with the latest known prices of the active store. Only what has
+ * a remembered price counts: the rest is flagged separately so nobody thinks the figure is exact.
  */
 import { lineTotal } from './pricing'
 import type { Item } from './types'
 
 export interface Estimate {
   cents: number
-  /** Productos con precio conocido que entran en la cifra. */
+  /** Products with a known price that go into the figure. */
   priced: number
-  /** Productos pendientes sin precio conocido: no entran. */
+  /** Pending products without a known price: they are left out. */
   unpriced: number
 }
 
-/** Lo que costará lo que aún está pendiente (la lista antes de ir; «lo que falta» durante la compra). */
+/** What is still pending will cost (the list before going; «lo que falta» during the trip). */
 export function estimatePending(
   items: readonly Pick<Item, 'status' | 'normName' | 'qty'>[],
   prices: Readonly<Record<string, number>>,
@@ -37,7 +37,7 @@ const wholeEuros = new Intl.NumberFormat('es-ES', {
   maximumFractionDigits: 0,
 })
 
-/** «~47 €»: una estimación no necesita céntimos. */
+/** «~47 €»: an estimate does not need cents. */
 export function formatEstimate(cents: number): string {
   return `~${wholeEuros.format(Math.round(cents / 100))}`
 }

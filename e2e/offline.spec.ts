@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test'
 import { addByTyping, createHousehold, joinOnSecondDevice } from './helpers'
 
-test('sin conexión la compra se pone en cola y no se pierde si otro miembro borró un producto', async ({
+test('offline the trip is queued and not lost if another member deleted a product', async ({
   page,
   browser,
   baseURL,
   browserName,
 }) => {
-  // Dos contextos contra el emulador: en WebKit de Windows se pierden peticiones (ver list.spec.ts).
+  // Two contexts against the emulator: WebKit on Windows loses requests (see list.spec.ts).
   test.skip(browserName === 'webkit', 'WebKit en Windows pierde peticiones del emulador')
   test.setTimeout(120_000)
 
@@ -19,7 +19,7 @@ test('sin conexión la compra se pone en cola y no se pierde si otro miembro bor
   await expect(luis.getByRole('button', { name: /^Tomates/ })).toBeVisible()
   await expect(luis.getByRole('button', { name: /^Pan/ })).toBeVisible()
 
-  // Luis se queda sin cobertura en el súper y hace toda la compra.
+  // Luis loses coverage in the supermarket and does the whole trip.
   await other.setOffline(true)
   await luis
     .getByRole('navigation', { name: 'Principal' })
@@ -33,7 +33,7 @@ test('sin conexión la compra se pone en cola y no se pierde si otro miembro bor
   await luis.getByRole('button', { name: 'Al carro' }).click()
   await luis.getByRole('button', { name: 'Terminar compra' }).click()
 
-  // Mientras tanto, Ana (con red) quita el pan de la lista.
+  // Meanwhile Ana (online) removes the bread from the list.
   await page
     .getByRole('navigation', { name: 'Principal' })
     .getByRole('link', { name: 'Lista' })
@@ -42,8 +42,8 @@ test('sin conexión la compra se pone en cola y no se pierde si otro miembro bor
   await page.getByRole('button', { name: 'Quitar' }).click()
   await expect(page.getByRole('button', { name: /^Pan/ })).toHaveCount(0)
 
-  // Vuelve la cobertura: se envía todo lo pendiente. El pan ya no existe, pero la compra
-  // (tomates y leche) se guarda igualmente y sale de la lista de Ana.
+  // Coverage comes back: everything pending is sent. The bread no longer exists, but the trip
+  // (tomatoes and milk) is saved anyway and leaves Ana's list.
   await other.setOffline(false)
   await expect(page.getByText('La lista está vacía')).toBeVisible({ timeout: 60_000 })
   await other.close()

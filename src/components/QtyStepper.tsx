@@ -11,9 +11,9 @@ interface Props extends QtyStepperProps {
 }
 
 /**
- * «Solo hay 4»: cuántas unidades de las pedidas metes al carro. Dos botones de 56 px y la cifra en
- * medio, sobre el panel. Empieza en todas; bajarlo deja la compra parcial y lo que falta vuelve a
- * la lista al terminar.
+ * «Solo hay 4»: how many of the requested units go into the cart. Two 56 px buttons and the figure in
+ * the middle, on the board. It starts at all of them; lowering it makes the purchase partial and what is missing goes back to
+ * the list when finishing.
  */
 export function QtyStepper({ value, max, onChange }: Props) {
   const button =

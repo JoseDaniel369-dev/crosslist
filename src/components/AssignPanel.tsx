@@ -11,14 +11,14 @@ export interface Shopper {
   uid: string
   name: string
   color: string
-  /** Lo que tiene asignado ahora (vacío = todo). */
+  /** What is assigned to them now (empty = everything). */
   assigned: readonly SectionId[]
 }
 
 interface AssignPanelProps {
   items: readonly Item[]
   order: readonly SectionId[]
-  /** Yo primero, después quienes están comprando ahora. */
+  /** Me first, then whoever is shopping right now. */
   shoppers: readonly Shopper[]
   onApply: (assignments: Record<string, SectionId[]>) => void
   onClear: () => void
@@ -26,8 +26,8 @@ interface AssignPanelProps {
 }
 
 /**
- * Repartir la compra entre quienes están comprando ahora: cada uno se queda con un tramo del
- * recorrido y su cola se reduce a él. Se ve cómo quedaría antes de aplicarlo.
+ * Split the trip between whoever is shopping now: each person takes a stretch of the
+ * route and their queue shrinks to it. You see how it would look before applying it.
  */
 export function AssignPanel({
   items,
@@ -48,7 +48,7 @@ export function AssignPanel({
   function apply() {
     const result: Record<string, SectionId[]> = {}
     shoppers.forEach((s, i) => {
-      // Si hay más personas que tramos, quien se queda sin tramo sigue con todo.
+      // If there are more people than stretches, whoever is left without one keeps everything.
       result[s.uid] = groups[i] ?? []
     })
     onApply(result)

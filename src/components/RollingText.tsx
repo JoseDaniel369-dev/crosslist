@@ -6,9 +6,9 @@ interface RollingTextProps {
 }
 
 /**
- * Texto cuyos caracteres cambiados entran rodando desde arriba (cifras de panel).
- * Las posiciones se cuentan desde la derecha para que las cifras no bailen al
- * pasar de 9,99 € a 10,00 €. Nada se anima en el primer montaje.
+ * Text whose changed characters roll in from above (board figures).
+ * Positions are counted from the right so the digits do not jitter when going
+ * from 9,99 € to 10,00 €. Nothing animates on the first mount.
  */
 export function RollingText({ value, className = '' }: RollingTextProps) {
   const [state, setState] = useState({ cur: value, prev: value, n: 0 })

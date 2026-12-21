@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { themeAttributes } from './theme'
 
 describe('themeAttributes', () => {
-  it('el tema del sistema no fuerza ningún atributo', () => {
+  it('the system theme forces no attribute', () => {
     expect(themeAttributes({ theme: 'system', contrast: false })).toEqual({
       theme: null,
       contrast: null,
     })
   })
 
-  it('claro y oscuro se fuerzan, y el alto contraste va aparte', () => {
+  it('light and dark are forced, and high contrast is separate', () => {
     expect(themeAttributes({ theme: 'dark', contrast: false }).theme).toBe('dark')
     expect(themeAttributes({ theme: 'light', contrast: true })).toEqual({
       theme: 'light',

@@ -2,8 +2,8 @@ import { useEffect } from 'react'
 import { canKeepAwake } from './device'
 
 /**
- * Mantiene la pantalla encendida mientras `active`. El navegador suelta el
- * bloqueo al ocultarse la pestaña, así que se vuelve a pedir al regresar.
+ * Keeps the screen on while `active`. The browser releases the
+ * lock when the tab is hidden, so it is requested again on return.
  */
 export function useWakeLock(active: boolean): void {
   useEffect(() => {
@@ -17,7 +17,7 @@ export function useWakeLock(active: boolean): void {
         if (cancelled) void lock.release()
         else sentinel = lock
       } catch {
-        // Denegado (poca batería, pestaña oculta…): la compra sigue igual.
+        // Denied (low battery, hidden tab…): the trip goes on as usual.
       }
     }
     function onVisible() {

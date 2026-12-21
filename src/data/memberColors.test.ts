@@ -19,12 +19,12 @@ describe('MEMBER_COLORS', () => {
     },
   )
 
-  it('no repite colores ni nombres', () => {
+  it('repeats neither colors nor names', () => {
     expect(new Set(MEMBER_COLORS.map((c) => c.value)).size).toBe(MEMBER_COLORS.length)
     expect(new Set(MEMBER_COLORS.map((c) => c.name)).size).toBe(MEMBER_COLORS.length)
   })
 
-  it('usa el formato que exigen las reglas (#rrggbb)', () => {
+  it('uses the format the rules require (#rrggbb)', () => {
     for (const c of MEMBER_COLORS) expect(c.value).toMatch(/^#[0-9a-f]{6}$/)
   })
 })

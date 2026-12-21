@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react'
 import { formatClock, formatRemaining, remainingMs } from '../domain/pace'
 
 interface TripClockProps {
-  /** Epoch ms en que empezó la compra. */
+  /** Epoch ms when the trip started. */
   startedAt: number
   resolved: number
   pending: number
 }
 
 /**
- * Cronómetro de la compra y tiempo restante según tu ritmo. Es el único componente que se repinta
- * cada segundo, para que el resto de la pantalla no tenga que hacerlo. El texto visible es un
- * cronómetro con cifras tabulares; el lector de pantalla no lo anuncia cada segundo.
+ * Trip timer and time left based on your pace. It is the only component that repaints
+ * every second, so the rest of the screen does not have to. The visible text is a
+ * timer with tabular figures; the screen reader does not announce it every second.
  */
 export function TripClock({ startedAt, resolved, pending }: TripClockProps) {
   const [now, setNow] = useState(() => Date.now())

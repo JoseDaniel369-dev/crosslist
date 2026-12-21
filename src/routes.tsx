@@ -15,11 +15,11 @@ import { WelcomeScreen } from './screens/WelcomeScreen'
 
 export const router = createBrowserRouter([
   {
-    // Capa común: título de la pestaña y foco al cambiar de pantalla.
+    // Shared layer: tab title and focus when the screen changes.
     element: <RouteEffects />,
     children: [
       {
-        // La puerta decide: sin hogar en este dispositivo manda al onboarding.
+        // The gate decides: without a household on this device it sends you to onboarding.
         element: <Gate />,
         children: [
           {
@@ -38,13 +38,13 @@ export const router = createBrowserRouter([
               { path: 'ajustes', element: <SettingsScreen />, handle: { title: 'Ajustes' } },
             ],
           },
-          // El Modo Objetivo va a pantalla completa: sin la barra de navegación, la zona del pulgar es suya.
+          // Target mode is full screen: without the navigation bar, the thumb zone is its own.
           { path: '/comprar', element: <ShopScreen />, handle: { title: 'Modo Objetivo' } },
           { path: '/resumen', element: <TripSummary />, handle: { title: 'Compra terminada' } },
         ],
       },
       { path: '/bienvenida', element: <WelcomeScreen />, handle: { title: 'Bienvenida' } },
-      // Lista de ejemplo del onboarding: no necesita hogar ni red.
+      // Onboarding sample list: needs neither a household nor a network.
       { path: '/probar', element: <ShopScreen demo />, handle: { title: 'Lista de ejemplo' } },
       { path: '/unirse/:code', element: <JoinScreen />, handle: { title: 'Unirse al hogar' } },
     ],

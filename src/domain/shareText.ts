@@ -1,7 +1,7 @@
 /**
- * La lista como texto para mandarla por WhatsApp o pegarla en notas. Cada
- * sección es una línea que acaba en «:» (al pegarla de vuelta, `parseList`
- * ignora esas líneas) y cada producto una viñeta.
+ * The list as text, to send it by WhatsApp or paste it into notes. Each
+ * section is a line ending in «:» (when pasted back, `parseList`
+ * ignores those lines) and each product a bullet.
  */
 import { getSection, type SectionId } from '../data/sections'
 import { sortByRoute } from './ordering'
@@ -18,7 +18,7 @@ function line(item: Item): string {
   return `- ${text}`
 }
 
-/** Los productos pendientes, agrupados por sección en el orden del recorrido. */
+/** Pending products, grouped by section in route order. */
 export function formatListText(
   items: readonly Item[],
   order: readonly SectionId[],

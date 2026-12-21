@@ -1,7 +1,7 @@
 /**
- * Resumen de una compra al terminar: qué entró al carro y en qué orden, qué no
- * había, quién participó y cuánto costó. Con esto se guarda la compra y se
- * actualiza la memoria del hogar (F2 lo usará también para aprender el recorrido).
+ * Summary of a trip when finishing: what went into the cart and in what order, what was not
+ * available, who took part and how much it cost. With this the trip is saved and the
+ * household memory is updated (it is also what the route is learned from).
  */
 import { cartTotal, unitsInCart, unitsMissing } from './pricing'
 import type { Item, TripStep } from './types'
@@ -10,16 +10,16 @@ export interface TripSummary {
   startedAt: number
   endedAt: number
   participants: string[]
-  /** Lo que entró al carro, en el orden en que se tachó. */
+  /** What went into the cart, in the order it was crossed off. */
   sequence: TripStep[]
-  /** normNames de lo que no había. */
+  /** normNames of what was not available. */
   missing: string[]
   totalCents: number
-  /** Productos que entraron al carro (salen de la lista). */
+  /** Products that went into the cart (they leave the list). */
   purchased: Item[]
-  /** Productos que no había (vuelven a pendientes para la próxima compra). */
+  /** Products that were not available (they go back to pending for the next trip). */
   notFound: Item[]
-  /** Compras parciales: de lo pedido entró menos y lo que falta vuelve a la lista. */
+  /** Partial purchases: less than requested went in and what is missing goes back to the list. */
   partial: { item: Item; bought: number; remaining: number }[]
 }
 
@@ -53,17 +53,17 @@ export function summarizeTrip(items: readonly Item[], now: number): TripSummary 
 }
 
 /**
- * Id de la compra a partir de los productos que cierra. Dos miembros que terminan la misma compra a
- * la vez calculan el mismo id: el segundo lote choca con una compra ya guardada (las compras no se
- * reescriben) y cae entero, así que `timesBought` no se cuenta dos veces. Los ids de producto son
- * únicos y salen de la lista al comprarse, de modo que una compra distinta nunca repite id.
+ * Trip id derived from the products it closes. Two members finishing the same trip at
+ * the same time compute the same id: the second batch collides with a trip already saved (trips are never
+ * rewritten) and fails as a whole, so `timesBought` is not counted twice. Product ids are
+ * unique and leave the list once bought, so a different trip never repeats an id.
  */
 export function tripIdFor(items: readonly Pick<Item, 'id'>[]): string {
   const key = items
     .map((it) => it.id)
     .sort()
     .join(',')
-  // cyrb53: hash de 53 bits sin dependencias; basta para distinguir compras de un mismo hogar.
+  // cyrb53: a 53-bit hash with no dependencies; enough to tell apart the trips of one household.
   let h1 = 0xdeadbeef
   let h2 = 0x41c6ce57
   for (let i = 0; i < key.length; i++) {

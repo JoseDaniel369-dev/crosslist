@@ -1,4 +1,4 @@
-/** Compartir texto y enlaces: hoja nativa del móvil o, si no existe, portapapeles. */
+/** Sharing text and links: the phone's native sheet or, if there is none, the clipboard. */
 
 export function inviteUrl(origin: string, code: string): string {
   return `${origin.replace(/\/$/, '')}/unirse/${code}`
@@ -16,7 +16,7 @@ export interface SharePayload {
 
 export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed'
 
-/** Texto que se copia cuando no hay hoja de compartir: el mensaje y, debajo, el enlace. */
+/** Text copied when there is no share sheet: the message and, below it, the link. */
 export function plainShareText({ text, url }: SharePayload): string {
   return url ? `${text}\n${url}` : text
 }
@@ -30,7 +30,7 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Abre la hoja de compartir del sistema; si no existe, copia el texto. */
+/** Opens the system share sheet; if there is none, copies the text. */
 export async function shareOrCopy(payload: SharePayload): Promise<ShareResult> {
   if (typeof navigator.share === 'function') {
     try {
@@ -38,7 +38,7 @@ export async function shareOrCopy(payload: SharePayload): Promise<ShareResult> {
       return 'shared'
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return 'cancelled'
-      // Cualquier otro fallo de la hoja nativa: se intenta copiar.
+      // Any other failure of the native sheet: try copying.
     }
   }
   return (await copyText(plainShareText(payload))) ? 'copied' : 'failed'

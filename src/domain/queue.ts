@@ -1,12 +1,12 @@
 /**
- * Cola del Modo Objetivo.
- * - Los pendientes van en orden de recorrido.
- * - Los saltados se van al final, en el orden en que se saltaron.
- * - "Lo tengo delante": un producto enfocado pasa a ser el objetivo sin reordenar el resto.
+ * Target mode queue.
+ * - Pending products go in route order.
+ * - Skipped ones go to the end, in the order they were skipped.
+ * - "Lo tengo delante": a focused product becomes the target without reordering the rest.
  */
 import type { Item } from './types'
 
-/** Pendientes en orden de recorrido con los saltados al final. `routeItems` ya viene ordenado. */
+/** Pending products in route order with the skipped ones at the end. `routeItems` arrives already sorted. */
 export function pendingQueue<T extends Pick<Item, 'id' | 'status'>>(
   routeItems: readonly T[],
   skipped: readonly string[],
@@ -19,7 +19,7 @@ export function pendingQueue<T extends Pick<Item, 'id' | 'status'>>(
   return [...ahead, ...behind]
 }
 
-/** Objetivo actual: el enfocado si sigue pendiente; si no, el primero de la cola. */
+/** Current target: the focused one if it is still pending; otherwise, the first in the queue. */
 export function currentTarget<T extends Pick<Item, 'id'>>(
   queue: readonly T[],
   focusId: string | null,
@@ -31,7 +31,7 @@ export function currentTarget<T extends Pick<Item, 'id'>>(
   return queue[0] ?? null
 }
 
-/** Los `n` siguientes al objetivo actual. */
+/** The `n` products after the current target. */
 export function upcoming<T extends Pick<Item, 'id'>>(
   queue: readonly T[],
   current: T | null,
@@ -40,7 +40,7 @@ export function upcoming<T extends Pick<Item, 'id'>>(
   return queue.filter((it) => it.id !== current?.id).slice(0, n)
 }
 
-/** Registrar un salto: el producto se va al final (si ya estaba saltado, vuelve al final). */
+/** Record a skip: the product goes to the end (if it was already skipped, it goes back to the end). */
 export function skip(skipped: readonly string[], id: string): string[] {
   return [...skipped.filter((x) => x !== id), id]
 }

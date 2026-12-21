@@ -14,7 +14,7 @@ interface ProfileFieldsProps {
   nameRef?: Ref<HTMLInputElement>
 }
 
-/** Nombre y color con los que te ve el hogar, con vista previa. */
+/** Name and color the household sees you with, with a preview. */
 export function ProfileFields({
   name,
   color,

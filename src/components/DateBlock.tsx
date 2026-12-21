@@ -1,4 +1,4 @@
-/** Bloque de fecha del panel: día grande y mes corto. Decorativo: la fecha completa va escrita al lado. */
+/** Board date block: big day and short month. Decorative: the full date is written next to it. */
 export function DateBlock({ day, month }: { day: string; month: string }) {
   return (
     <span

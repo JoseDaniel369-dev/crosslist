@@ -10,9 +10,9 @@ interface PresenceInfo {
 }
 
 /**
- * Cuenta al resto del hogar por dónde voy: la sección del objetivo y cuántos llevo. Escribe solo
- * cuando cambia algo (sección, hechos o total), nunca con un latido. Al salir del Modo Objetivo
- * dejo de contar como «comprando» pero conservo el reparto de secciones.
+ * Tells the rest of the household where I am: the target's section and how many I have done. It only writes
+ * when something changes (section, done or total), never with a heartbeat. When leaving target mode
+ * I stop counting as «shopping» but keep the section split.
  */
 export function usePresenceWriter(active: boolean, { sectionId, done, total }: PresenceInfo): void {
   const hid = useApp((s) => s.householdId)

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
-// Color del vestíbulo (tema claro): barra de estado y splash de la PWA instalada.
+// Concourse color (light theme): status bar and splash of the installed PWA.
 const THEME_COLOR = '#eef0ec'
 
 export default defineConfig({
@@ -26,7 +26,7 @@ export default defineConfig({
         orientation: 'portrait',
         background_color: THEME_COLOR,
         theme_color: THEME_COLOR,
-        // Android ofrece CrossList al compartir un texto (p. ej. una lista de WhatsApp).
+        // Android offers CrossList when sharing a text (e.g. a WhatsApp list).
         share_target: {
           action: '/compartir',
           method: 'GET',
@@ -51,7 +51,7 @@ export default defineConfig({
     }),
   ],
   server: {
-    // Accesible desde el móvil en la misma red Wi-Fi.
+    // Reachable from the phone on the same Wi-Fi network.
     host: true,
   },
 })

@@ -9,10 +9,10 @@ const STATE_TEXT = {
 } as const
 
 /**
- * Tira de celdas: una por sección con productos, en orden de recorrido.
- * Hecha = negra con ✓, actual = amarilla, pendiente = solo contorno. Todas a la
- * misma altura, en una sola línea de rejilla. El ✓ y el contorno distinguen los
- * estados sin color; en alto contraste la actual lleva además un anillo interior.
+ * Strip of cells: one per section with products, in route order.
+ * Done = black with ✓, current = yellow, pending = outline only. All at the
+ * same height, on a single grid line. The ✓ and the outline tell the
+ * states apart without color; in high contrast the current one also has an inner ring.
  */
 export function SectionStrip({ sections }: { sections: readonly SectionProgress[] }) {
   return (

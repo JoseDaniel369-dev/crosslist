@@ -11,8 +11,8 @@ interface StorePickerProps {
 }
 
 /**
- * Elegir la tienda de hoy. Es un `<select>` nativo: en el móvil abre la rueda del sistema, que se
- * maneja con una mano y la leen los lectores de pantalla sin trabajo extra.
+ * Pick today's store. It is a native `<select>`: on the phone it opens the system wheel, which
+ * works with one hand and is read by screen readers with no extra work.
  */
 export function StorePicker({
   stores,

@@ -5,20 +5,20 @@ const box = DEFAULT_FLAP_BOX
 const trimmed = (rows: readonly string[]) => rows.map((r) => r.trimEnd()).filter(Boolean)
 
 describe('toFlapText', () => {
-  it('pasa a mayúsculas en español y limpia espacios', () => {
+  it('upper-cases in Spanish and trims spaces', () => {
     expect(toFlapText('  plátanos   de canarias ')).toBe('PLÁTANOS DE CANARIAS')
     expect(toFlapText('jamón ibérico')).toBe('JAMÓN IBÉRICO')
   })
 })
 
 describe('splitInTwo', () => {
-  it('corta por el espacio que equilibra las dos filas', () => {
+  it('breaks at the space that balances both rows', () => {
     expect(splitInTwo('Leche entera')).toEqual(['LECHE', 'ENTERA'])
     expect(splitInTwo('Plátanos de Canarias')).toEqual(['PLÁTANOS', 'DE CANARIAS'])
     expect(splitInTwo('Aceite de oliva')).toEqual(['ACEITE', 'DE OLIVA'])
   })
 
-  it('parte en dos una palabra muy larga y deja entera una corta', () => {
+  it('splits a very long word in two and keeps a short one whole', () => {
     expect(splitInTwo('Desodorante')).toEqual(['DESODO', 'RANTE'])
     expect(splitInTwo('Pan')).toEqual(['PAN'])
     expect(splitInTwo('')).toEqual([])
@@ -26,7 +26,7 @@ describe('splitInTwo', () => {
 })
 
 describe('planFlaps', () => {
-  it('siempre son 2 filas con el mismo número de paletas', () => {
+  it('always 2 rows with the same number of flaps', () => {
     for (const name of ['Leche entera', 'Plátanos de Canarias', 'Pan', 'Detergente', '']) {
       const plan = planFlaps(name, box)
       expect(plan.rows).toHaveLength(2)
@@ -34,7 +34,7 @@ describe('planFlaps', () => {
     }
   })
 
-  it('las paletas llenan el ancho y caben en el alto de la caja', () => {
+  it('the flaps fill the width and fit in the height of the box', () => {
     for (const name of ['Leche entera', 'Plátanos de Canarias', 'Aceite de oliva virgen extra']) {
       const plan = planFlaps(name, box)
       expect(plan.cols * plan.tileW + (plan.cols - 1) * box.gap).toBeCloseTo(box.width, 5)
@@ -42,23 +42,23 @@ describe('planFlaps', () => {
     }
   })
 
-  it('el alto de paleta y la letra no cambian hasta 10 columnas', () => {
+  it('flap height and letter size do not change up to 10 columns', () => {
     const a = planFlaps('Leche entera', box)
     const b = planFlaps('Papel higiénico', box)
     expect(b.cols).toBe(10)
     expect(a.tileH).toBe(b.tileH)
     expect(a.fontSize).toBeCloseTo(b.fontSize, 5)
-    // Con 12 columnas la paleta es más estrecha y la letra baja un poco para que quepa la M.
+    // With 12 columns the flap is narrower and the letter shrinks a little so the M fits.
     expect(planFlaps('Plátanos de Canarias', box).fontSize).toBeLessThan(a.fontSize)
   })
 
-  it('las columnas van por escalones', () => {
+  it('columns go in steps', () => {
     expect(planFlaps('Leche entera', box).cols).toBe(8)
     expect(planFlaps('Plátanos de Canarias', box).cols).toBe(12)
     expect(planFlaps('Huevos L', box).cols).toBe(8)
   })
 
-  it('un nombre corto va en una fila y uno largo en dos', () => {
+  it('a short name goes on one row and a long one on two', () => {
     expect(trimmed(planFlaps('Huevos L', box).rows)).toEqual(['HUEVOS L'])
     expect(trimmed(planFlaps('Plátanos de Canarias', box).rows)).toEqual([
       'PLÁTANOS',

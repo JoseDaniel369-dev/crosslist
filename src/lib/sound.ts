@@ -1,4 +1,4 @@
-/** Un tic muy corto y suave al meter al carro. Sin archivos: lo sintetiza el navegador. */
+/** A very short, soft tick when putting something in the cart. No files: the browser synthesizes it. */
 let context: AudioContext | null = null
 
 export function tick(): void {
@@ -19,6 +19,6 @@ export function tick(): void {
     osc.start(now)
     osc.stop(now + 0.11)
   } catch {
-    // Sin audio disponible: no pasa nada.
+    // No audio available: nothing happens.
   }
 }

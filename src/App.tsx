@@ -13,14 +13,14 @@ const NAV = [
   { to: '/ajustes', label: 'Ajustes', end: false, Icon: Settings },
 ]
 
-/** Pestaña activa según la ruta (-1 si ninguna: p. ej. «/compartir»). */
+/** Active tab for the route (-1 if none, e.g. «/compartir»). */
 function activeIndex(pathname: string): number {
   return NAV.findIndex(({ to, end }) =>
     end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`),
   )
 }
 
-/** «Ana está en Lácteos · 5/12»: quién del hogar está comprando ahora. No ocupa sitio si nadie. */
+/** «Ana está en Lácteos · 5/12»: who in the household is shopping right now. Takes no space if nobody is. */
 function PresenceTag() {
   const uid = useApp((s) => s.uid)
   const members = useApp((s) => s.members)
@@ -37,7 +37,7 @@ function PresenceTag() {
       : `${shopping.map((s) => nameOf(s.uid)).join(' y ')} están comprando`
   return (
     <div className="flex min-w-0 items-center gap-2">
-      {/* Los avatares son decorativos: el texto dice quién es. Misma altura con o sin ellos. */}
+      {/* Avatars are decorative: the text says who it is. Same height with or without them. */}
       {shopping.slice(0, 3).map((s) => (
         <Avatar
           key={s.uid}
@@ -53,7 +53,7 @@ function PresenceTag() {
   )
 }
 
-/** Marco provisional: cabecera, contenido y navegación inferior (zona del pulgar). */
+/** App frame: header, content and bottom navigation (thumb zone). */
 export function AppShell() {
   const { pathname } = useLocation()
   const active = activeIndex(pathname)
@@ -71,7 +71,7 @@ export function AppShell() {
         </div>
       </header>
 
-      {/* key: cada pantalla entra con una sola animación corta; la barra inferior no se mueve. */}
+      {/* key: each screen enters with a single short animation; the bottom bar does not move. */}
       <main key={pathname} className="screen mx-auto w-full max-w-[560px] flex-1 px-4">
         <Outlet />
       </main>
@@ -80,9 +80,9 @@ export function AppShell() {
         aria-label="Principal"
         className="sticky bottom-0 border-t border-rule bg-concourse pb-[env(safe-area-inset-bottom)]"
       >
-        {/* El fondo y el borde van a todo el ancho; las pestañas, al de la columna, para no quedar lejos de ella en escritorio. */}
+        {/* Background and border span the full width; the tabs, the column width, so they do not drift away from it on desktop. */}
         <div className="relative mx-auto grid max-w-[560px] grid-cols-5">
-          {/* Indicador de la pestaña activa: desliza entre pestañas (sin amarillo: es solo orientación). */}
+          {/* Active tab indicator: slides between tabs (no yellow: it is only orientation). */}
           <span
             aria-hidden="true"
             className="pointer-events-none absolute -top-px left-0 h-[3px] w-1/5 transition-[transform,opacity] duration-180 ease-in-out motion-reduce:transition-none"

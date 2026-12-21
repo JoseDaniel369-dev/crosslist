@@ -9,15 +9,15 @@ import { router } from './routes'
 import { usePrefs } from './state/prefs'
 import { bootApp } from './state/sync'
 
-// La fila de deshacer ocupa el hueco reservado sobre la zona del pulgar del Modo Objetivo:
-// margen inferior (16 px o la zona segura) + «Al carro» 68 + 12 + «Saltar/No hay» 56 + 8 de aire.
+// The undo row takes the gap reserved above the target mode thumb zone:
+// bottom margin (16 px or the safe area) + «Al carro» 68 + 12 + «Saltar/No hay» 56 + 8 of air.
 const TOAST_OFFSET = { bottom: 'calc(max(16px, env(safe-area-inset-bottom, 0px)) + 144px)' }
 
-// Si el servidor rechaza una escritura lanzada sin esperar, se avisa con un mensaje.
+// If the server rejects a write fired without waiting, a message says so.
 setWriteErrorHandler((message) => toast.error(message, { id: 'write-error' }))
 void bootApp()
 
-// El tema se aplica ya al arrancar (index.html lo adelanta para que no parpadee) y al cambiarlo.
+// The theme is applied right at startup (index.html applies it early so it does not flicker) and when it changes.
 applyTheme(usePrefs.getState())
 usePrefs.subscribe((prefs, previous) => {
   if (prefs.theme !== previous.theme || prefs.contrast !== previous.contrast) applyTheme(prefs)

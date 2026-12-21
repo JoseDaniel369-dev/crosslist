@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // Aplica el tema guardado antes del primer pintado, para que no parpadee.
+      // Applies the saved theme before the first paint, so it does not flicker.
       try {
         var s = JSON.parse(localStorage.getItem('crosslist.prefs') || '{}').state || {}
         var r = document.documentElement

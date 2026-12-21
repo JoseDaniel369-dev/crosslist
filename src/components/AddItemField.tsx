@@ -6,11 +6,11 @@ import type { Suggestion } from '../domain/suggest'
 interface AddItemFieldProps {
   value: string
   onChange: (value: string) => void
-  /** Texto libre (Enter o la primera fila). */
+  /** Free text (Enter or the first row). */
   onSubmit: (text: string) => void
   suggestions: readonly Suggestion[]
   onPick: (suggestion: Suggestion) => void
-  /** Se pegó texto con varias líneas: se pasa al panel de pegar. */
+  /** Multi-line text was pasted: it goes to the paste panel. */
   onPasteLines: (text: string) => void
 }
 
@@ -18,10 +18,10 @@ const ROW =
   'flex h-14 w-full items-center gap-3 border-t-[1.5px] border-rule px-1 text-left text-[18px] font-bold transition-colors duration-120 ease-out active:bg-concourse-2'
 
 /**
- * Campo para añadir productos. Mientras se escribe, las sugerencias ocupan el
- * sitio de la lista (no la empujan): primero «Añadir lo escrito» y debajo el
- * historial del hogar y el diccionario. Tras añadir, el campo se queda
- * enfocado para seguir con el siguiente.
+ * Field to add products. While typing, the suggestions take the
+ * list's place (they do not push it): first «Añadir lo escrito» and below it the
+ * household history and the dictionary. After adding, the field stays
+ * focused to carry on with the next one.
  */
 export function AddItemField({
   value,

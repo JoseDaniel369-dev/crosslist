@@ -1,6 +1,6 @@
 /**
- * La compra que se acaba de terminar, para enseñar su resumen. Vive solo en memoria: el historial
- * (`trips` en Firestore) es lo que se conserva.
+ * The trip that just finished, to show its summary. It only lives in memory: the history
+ * (`trips` in Firestore) is what is kept.
  */
 import { create } from 'zustand'
 import type { TripReport } from '../domain/report'

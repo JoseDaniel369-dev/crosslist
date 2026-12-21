@@ -1,6 +1,6 @@
 /**
- * Conversión entre documentos de Firestore y tipos del dominio. Es el único
- * sitio donde existe `Timestamp`: fuera de `src/api` todo son epoch ms.
+ * Conversion between Firestore documents and domain types. It is the only
+ * place where `Timestamp` exists: outside `src/api` everything is epoch ms.
  */
 import {
   Timestamp,
@@ -27,8 +27,8 @@ import type { Gamification } from '../domain/achievements'
 import { EMPTY_GAMIFICATION } from '../domain/achievements'
 
 /**
- * Los tiempos de servidor aún sin confirmar (escrituras pendientes u offline)
- * llegan estimados con la hora del dispositivo en lugar de `null`.
+ * Server times not yet confirmed (pending or offline writes)
+ * arrive estimated with the device time instead of `null`.
  */
 export const SNAPSHOT_OPTIONS = { serverTimestamps: 'estimate' } as const
 

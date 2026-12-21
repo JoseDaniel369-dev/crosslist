@@ -6,7 +6,7 @@ import type { SectionId } from './types'
 const order: SectionId[] = ['frutas-verduras', 'panaderia', 'lacteos-huevos', 'congelados']
 
 describe('tripProgress', () => {
-  it('cuenta carro, no hay y pendientes', () => {
+  it('counts cart, not available and pending', () => {
     const p = tripProgress([
       makeItem({ id: 'a', status: 'cart' }),
       makeItem({ id: 'b', status: 'missing' }),
@@ -17,14 +17,14 @@ describe('tripProgress', () => {
     expect(p.complete).toBe(false)
   })
 
-  it('está completa cuando no queda nada pendiente', () => {
+  it('is complete when nothing is left pending', () => {
     expect(tripProgress([makeItem({ id: 'a', status: 'cart' })]).complete).toBe(true)
     expect(tripProgress([]).complete).toBe(false)
   })
 })
 
 describe('sectionProgress', () => {
-  it('una entrada por sección con productos, en orden de recorrido y con su código', () => {
+  it('one entry per section with products, in route order and with its code', () => {
     const sections = sectionProgress(
       [
         makeItem({ id: 'helado', sectionId: 'congelados' }),

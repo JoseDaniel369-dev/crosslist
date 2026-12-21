@@ -17,7 +17,7 @@ const product = (
 })
 
 describe('frequentProducts', () => {
-  it('ordena por veces compradas y a igualdad por la compra más reciente', () => {
+  it('sorts by times bought and, on a tie, by the most recent purchase', () => {
     const list = frequentProducts(
       [product('pan', 5, 10), product('leche', 9, 1), product('huevos', 5, 20)],
       new Set(),
@@ -25,7 +25,7 @@ describe('frequentProducts', () => {
     expect(list.map((p) => p.normName)).toEqual(['leche', 'huevos', 'pan'])
   })
 
-  it('no ofrece lo comprado una sola vez ni lo que ya está en la lista', () => {
+  it('does not offer what was bought only once or what is already on the list', () => {
     const list = frequentProducts(
       [product('pan', 5), product('sal', 1), product('leche', 4)],
       new Set(['pan']),
@@ -33,7 +33,7 @@ describe('frequentProducts', () => {
     expect(list.map((p) => p.normName)).toEqual(['leche'])
   })
 
-  it('respeta el límite y conserva el nombre para mostrar', () => {
+  it('respects the limit and keeps the display name', () => {
     const many = Array.from({ length: 20 }, (_, i) => product(`p${i}`, 3 + i))
     const list = frequentProducts(many, new Set(), 5)
     expect(list).toHaveLength(5)

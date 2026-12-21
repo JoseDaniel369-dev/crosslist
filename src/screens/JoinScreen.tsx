@@ -17,8 +17,8 @@ type InviteState =
   | { status: 'ok'; invite: Invite }
 
 /**
- * Enlace de invitación (`/unirse/:code`): dice quién te invita y a qué hogar,
- * pide nombre y color, y te une. Sin registro.
+ * Invite link (`/unirse/:code`): says who invites you and to which household,
+ * asks for a name and color, and adds you. No sign-up.
  */
 export function JoinScreen() {
   const { code = '' } = useParams()
@@ -45,7 +45,7 @@ export function JoinScreen() {
         if (!cancelled) setInvite(found ? { status: 'ok', invite: found } : { status: 'invalid' })
       },
       (error) => {
-        // Sin red no sabemos si la invitación vale: no se la da por inválida.
+        // Without a network we do not know whether the invite is valid: it is not treated as invalid.
         console.error('invitación:', error)
         if (!cancelled) setInvite({ status: 'offline' })
       },

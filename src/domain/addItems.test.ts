@@ -5,7 +5,7 @@ import { makeItem } from './testItems'
 import type { SectionId } from './types'
 
 describe('planAdd', () => {
-  it('crea los productos nuevos ya clasificados', () => {
+  it('creates the new products already sorted into sections', () => {
     const plan = planAdd([], parseList('2 leches\npan'))
     expect(plan.merges).toEqual([])
     expect(plan.creates).toEqual([
@@ -21,26 +21,26 @@ describe('planAdd', () => {
     ])
   })
 
-  it('si ya hay uno pendiente igual, suma la cantidad en vez de duplicar', () => {
+  it('if an identical pending one exists, adds up the quantity instead of duplicating', () => {
     const existing = [makeItem({ id: 'a', name: 'Leche', normName: 'leche', qty: 2 })]
     const plan = planAdd(existing, parseList('3 leches'))
     expect(plan.creates).toEqual([])
     expect(plan.merges).toEqual([{ id: 'a', name: 'Leche', qty: 5 }])
   })
 
-  it('sin cantidad previa cuenta uno', () => {
+  it('without a previous quantity it counts as one', () => {
     const existing = [makeItem({ id: 'a', name: 'Pan', normName: 'pan' })]
     expect(planAdd(existing, parseList('pan')).merges).toEqual([{ id: 'a', name: 'Pan', qty: 2 }])
   })
 
-  it('con otra unidad es otro producto', () => {
+  it('with another unit it is another product', () => {
     const existing = [makeItem({ id: 'a', name: 'Tomates', normName: 'tomate', unit: '1 kg' })]
     const plan = planAdd(existing, parseList('tomates 2kg'))
     expect(plan.merges).toEqual([])
     expect(plan.creates).toHaveLength(1)
   })
 
-  it('los ya tachados o sin existencias no cuentan como duplicado', () => {
+  it('products already crossed off or not available do not count as duplicates', () => {
     const existing = [
       makeItem({ id: 'a', name: 'Leche', normName: 'leche', status: 'cart' }),
       makeItem({ id: 'b', name: 'Leche', normName: 'leche', status: 'missing' }),
@@ -48,7 +48,7 @@ describe('planAdd', () => {
     expect(planAdd(existing, parseList('leche')).creates).toHaveLength(1)
   })
 
-  it('acumula varias sumas al mismo producto en una sola pegada', () => {
+  it('accumulates several additions to the same product in a single paste', () => {
     const existing = [makeItem({ id: 'a', name: 'Leche', normName: 'leche', qty: 1 })]
     const plan = planAdd(existing, [
       { name: 'Leche', qty: 2, unit: null },
@@ -57,21 +57,21 @@ describe('planAdd', () => {
     expect(plan.merges).toEqual([{ id: 'a', name: 'Leche', qty: 4 }])
   })
 
-  it('no pasa de 99', () => {
+  it('does not go above 99', () => {
     const existing = [makeItem({ id: 'a', name: 'Agua', normName: 'agua', qty: 98 })]
     expect(planAdd(existing, [{ name: 'Agua', qty: 50, unit: null }]).merges[0]?.qty).toBe(99)
   })
 
-  it('usa la memoria del hogar para clasificar', () => {
+  it('uses the household memory to sort', () => {
     const memory = new Map<string, SectionId>([['leche', 'despensa']])
     expect(planAdd([], parseList('leche'), memory).creates[0]?.sectionId).toBe('despensa')
   })
 
-  it('ignora entradas sin nombre útil', () => {
+  it('ignores entries without a useful name', () => {
     expect(planAdd([], [{ name: '2 kg', qty: null, unit: null }]).creates).toEqual([])
   })
 
-  it('recorta nombre y unidad a los límites de las reglas y acota la cantidad', () => {
+  it('trims name and unit to the rules limits and bounds the quantity', () => {
     const plan = planAdd(
       [],
       [

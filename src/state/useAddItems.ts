@@ -8,16 +8,16 @@ import type { Item } from '../domain/types'
 import { useApp } from './app'
 
 /**
- * Añadir productos a la lista del hogar, común a la Lista y al Modo Objetivo:
- * clasifica con la memoria del hogar, suma cantidad a lo que ya estaba pendiente
- * y sugiere desde el historial y el diccionario.
+ * Adding products to the household list, shared by the List and target mode:
+ * sorts with the household memory, adds quantity to what was already pending
+ * and suggests from the history and the dictionary.
  */
 export function useAddItems(items: readonly Item[]) {
   const uid = useApp((s) => s.uid)
   const hid = useApp((s) => s.householdId)
   const products = useApp((s) => s.products)
 
-  /** Sección aprendida por el hogar para cada producto: manda sobre el diccionario. */
+  /** Section learned by the household for each product: it beats the dictionary. */
   const memory = useMemo(() => {
     const map = new Map<string, SectionId>()
     for (const p of products.values()) map.set(p.normName, p.sectionId)
@@ -34,7 +34,7 @@ export function useAddItems(items: readonly Item[]) {
     [products, pendingNames],
   )
 
-  /** Crea lo nuevo y suma cantidad a lo que ya estaba pendiente. Devuelve el plan aplicado. */
+  /** Creates what is new and adds quantity to what was already pending. Returns the applied plan. */
   const add = useCallback(
     (parsed: readonly ParsedItem[]): AddPlan | null => {
       if (!hid || !uid) return null

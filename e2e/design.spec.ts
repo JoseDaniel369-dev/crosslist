@@ -6,12 +6,12 @@ test.skip(({ browserName }) => browserName === 'webkit', 'WebKit en Windows pier
 const nav = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name }).click()
 
-test.describe('Pulido visual', () => {
+test.describe('Visual polish', () => {
   test.beforeEach(async ({ page }) => {
     await createHousehold(page)
   })
 
-  test('la barra inferior marca la pestaña activa', async ({ page }) => {
+  test('the bottom bar marks the active tab', async ({ page }) => {
     const principal = page.getByRole('navigation', { name: 'Principal' })
     await expect(principal.getByRole('link', { name: 'Lista' })).toHaveAttribute(
       'aria-current',
@@ -28,7 +28,7 @@ test.describe('Pulido visual', () => {
     )
   })
 
-  test('con movimiento reducido solo hay fundidos: nada se desplaza ni crece', async ({ page }) => {
+  test('with reduced motion there are only fades: nothing moves or grows', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await addByTyping(page, 'leche')
     await nav(page, 'Historial')
@@ -39,7 +39,9 @@ test.describe('Pulido visual', () => {
     for (const name of names) expect(name).toBe('fade-in')
   })
 
-  test('lo que ya estaba en el carro no salta al volver a la Lista', async ({ page }) => {
+  test('what was already in the cart does not pop when coming back to the List', async ({
+    page,
+  }) => {
     await addByTyping(page, 'leche')
     await addByTyping(page, 'pan')
     await nav(page, 'Comprar')
@@ -57,7 +59,7 @@ test.describe('Pulido visual', () => {
     expect(pops).toBe(0)
   })
 
-  test('las animaciones de entrada no mueven la maquetación (CLS 0)', async ({ page }) => {
+  test('entrance animations do not move the layout (CLS 0)', async ({ page }) => {
     await page.evaluate(`(() => {
       window.__cls = 0
       new PerformanceObserver((list) => {

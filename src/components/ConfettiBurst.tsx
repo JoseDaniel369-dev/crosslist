@@ -1,7 +1,7 @@
 const COUNT = 22
 const COLORS = ['bg-signal', 'bg-flap-ink', 'bg-cart'] as const
 
-/** Piezas fijas (sin azar en el render): abanico hacia arriba que cae un poco. */
+/** Fixed pieces (no randomness in render): a fan upwards that falls a little. */
 const PIECES = Array.from({ length: COUNT }, (_, i) => {
   const spread = (i / (COUNT - 1) - 0.5) * 2 // -1 … 1
   const angle = (-90 + spread * 62) * (Math.PI / 180)
@@ -17,8 +17,8 @@ const PIECES = Array.from({ length: COUNT }, (_, i) => {
 })
 
 /**
- * Ráfaga corta de confeti sobre el panel al terminar la compra. Decorativa
- * (aria-hidden) y sin interacción; con movimiento reducido ni se pinta.
+ * Short burst of confetti over the board when the trip is finished. Decorative
+ * (aria-hidden) and not interactive; with reduced motion it is not even painted.
  */
 export function ConfettiBurst() {
   return (

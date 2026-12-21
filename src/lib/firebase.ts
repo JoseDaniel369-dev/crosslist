@@ -32,12 +32,12 @@ export const app = initializeApp(firebaseConfig)
 export const auth = getAuth(app)
 
 /**
- * Firestore con caché persistente en IndexedDB: la app funciona sin cobertura
- * (lecturas desde caché, escrituras en cola) y sincroniza al volver la red.
+ * Firestore with a persistent IndexedDB cache: the app works without coverage
+ * (reads from the cache, writes queued) and syncs when the network comes back.
  */
 export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
-  // Las ediciones parciales pueden traer campos sin valor: se ignoran en vez de fallar.
+  // Partial edits may carry fields without a value: they are ignored instead of failing.
   ignoreUndefinedProperties: true,
 })
 

@@ -1,6 +1,6 @@
 /**
- * Historial de compras y progreso de juego del hogar (lectura). Las compras se crean al terminar
- * (`api/catalog.ts` → `finishTrip`) y nunca se reescriben.
+ * Trip history and household game progress (reading). Trips are created when finishing
+ * (`api/catalog.ts` → `finishTrip`) and are never rewritten.
  */
 import { collection, doc, limit, onSnapshot, orderBy, query } from 'firebase/firestore'
 import type { Gamification } from '../domain/achievements'
@@ -8,7 +8,7 @@ import type { Trip } from '../domain/types'
 import { db } from '../lib/firebase'
 import { toGamification, toTrip } from './convert'
 
-/** Cuántas compras recientes se leen: bastan para el historial y las estadísticas. */
+/** How many recent trips are read: enough for the history and the stats. */
 export const HISTORY_LIMIT = 120
 
 export function subscribeTrips(hid: string, onData: (trips: Trip[]) => void): () => void {
@@ -23,7 +23,7 @@ export function subscribeTrips(hid: string, onData: (trips: Trip[]) => void): ()
   )
 }
 
-/** `null` = el hogar aún no ha ganado nada. */
+/** `null` = the household has not won anything yet. */
 export function subscribeGamification(
   hid: string,
   onData: (meta: Gamification | null) => void,

@@ -1,6 +1,6 @@
 /**
- * Lista de ejemplo: DATOS SINTÉTICOS para el onboarding y el desarrollo.
- * Los precios son orientativos e inventados, no de ninguna cadena real.
+ * Sample list: SYNTHETIC DATA for the onboarding and for development.
+ * Prices are approximate and made up, not from any real chain.
  */
 import { normalizeName } from '../domain/normalize'
 import type { Item, SectionId } from '../domain/types'
@@ -11,7 +11,7 @@ interface DemoEntry {
   qty?: number
   unit?: string
   note?: string
-  /** Último precio unitario "recordado", en céntimos. */
+  /** Last "remembered" unit price, in cents. */
   lastPriceCents?: number
 }
 
@@ -72,7 +72,7 @@ export function createDemoItems(now = Date.now()): Item[] {
   }))
 }
 
-/** Últimos precios recordados por nombre normalizado (simula la memoria del hogar). */
+/** Last remembered prices by normalized name (simulates the household's memory). */
 export function createDemoPrices(): Record<string, number> {
   return Object.fromEntries(
     ENTRIES.filter((e) => e.lastPriceCents != null).map((e) => [

@@ -5,9 +5,9 @@ const key = (hid: string) => `crosslist.invite.${hid}`
 const keyAt = (hid: string) => `crosslist.inviteAt.${hid}`
 
 /**
- * Código de invitación del hogar. Se reutiliza el último creado en este
- * dispositivo mientras siga vigente, para no llenar la base de invitaciones
- * cada vez que se pulsa; pasado ese tiempo se crea uno nuevo.
+ * Household invite code. The last one created on this
+ * device is reused while it is still valid, so the invites database does not fill up
+ * on every tap; after that time a new one is created.
  */
 export function getInviteCode(
   hid: string,
@@ -22,14 +22,14 @@ export function getInviteCode(
       return saved
     }
   } catch {
-    // Sin almacenamiento: se crea una invitación nueva.
+    // No storage: a new invite is created.
   }
   const code = createInvite(hid, uid, householdName, inviterName)
   try {
     localStorage.setItem(key(hid), code)
     localStorage.setItem(keyAt(hid), String(Date.now()))
   } catch {
-    // Nada que hacer: la invitación ya está creada.
+    // Nothing to do: the invite is already created.
   }
   return code
 }

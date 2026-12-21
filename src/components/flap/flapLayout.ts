@@ -1,30 +1,30 @@
 /**
- * Maquetación del panel de paletas, como un panel de salidas real:
- * - siempre 2 filas y alto de paleta fijo, así que la letra no cambia de tamaño entre productos;
- * - el número de columnas va por escalones (8, 10, 12, 14) para que la rejilla casi no cambie;
- * - el nombre se corta por el espacio que equilibra las dos filas ("PLÁTANOS / DE CANARIAS").
+ * Split-flap board layout, like a real departures board:
+ * - always 2 rows and a fixed flap height, so the letter never changes size between products;
+ * - the number of columns goes in steps (8, 10, 12, 14) so the grid barely changes;
+ * - the name breaks at the space that balances both rows ("PLÁTANOS / DE CANARIAS").
  */
 
 export interface FlapBox {
   width: number
   height: number
-  /** Separación horizontal entre paletas. */
+  /** Horizontal gap between flaps. */
   gap: number
-  /** Separación vertical entre las dos filas. */
+  /** Vertical gap between the two rows. */
   rowGap: number
-  /** Alto máximo de una paleta. */
+  /** Maximum height of a flap. */
   maxTileH: number
-  /** Escalones de columnas; si un nombre no cabe en el último, se usan las que hagan falta. */
+  /** Column steps; if a name does not fit in the last one, as many as needed are used. */
   colSteps: readonly number[]
 }
 
 export interface FlapPlan {
-  /** Las 2 filas, ya rellenas con espacios hasta `cols` (paletas en blanco). */
+  /** The 2 rows, already padded with spaces up to `cols` (blank flaps). */
   rows: [string, string]
   cols: number
   tileW: number
   tileH: number
-  /** Cuerpo de letra: fijo salvo en nombres larguísimos, donde la paleta es muy estrecha. */
+  /** Font size: fixed except for extremely long names, where the flap is very narrow. */
   fontSize: number
 }
 
@@ -37,16 +37,16 @@ export const DEFAULT_FLAP_BOX: FlapBox = {
   colSteps: [8, 10, 12, 14],
 }
 
-/** Relación cuerpo / alto de paleta (la del boceto: 48 px en 58 px). */
+/** Font size / flap height ratio (the mockup's: 48 px in 58 px). */
 const FONT_PER_TILE_H = 0.82
-/** Una letra de Sofia Sans Extra Condensed 800 cabe holgada en un ancho de ~0,54 em. */
+/** A Sofia Sans Extra Condensed 800 letter fits comfortably in a width of ~0.54 em. */
 const FONT_PER_TILE_W = 1.85
 
 export function toFlapText(text: string): string {
   return text.toLocaleUpperCase('es-ES').replace(/\s+/g, ' ').trim()
 }
 
-/** Reparte el texto en 1 o 2 filas minimizando la fila más larga. Las palabras enormes se parten. */
+/** Spreads the text over 1 or 2 rows minimizing the longest row. Huge words are split. */
 export function splitInTwo(text: string): string[] {
   const t = toFlapText(text)
   if (!t) return []
@@ -62,7 +62,7 @@ export function splitInTwo(text: string): string[] {
     const a = words.slice(0, i).join(' ')
     const b = words.slice(i).join(' ')
     const max = Math.max(a.length, b.length)
-    // En empate, la segunda fila más larga: "PLÁTANOS / DE CANARIAS".
+    // On a tie, the second row is the longer one: "PLÁTANOS / DE CANARIAS".
     if (max < bestMax || (max === bestMax && b.length >= a.length && best.length === 2)) {
       best = [a, b]
       bestMax = max
@@ -78,7 +78,7 @@ function stepFor(needed: number, steps: readonly number[]): number {
 export function planFlaps(text: string, box: FlapBox = DEFAULT_FLAP_BOX): FlapPlan {
   const one = toFlapText(text)
   const two = splitInTwo(text)
-  // Una fila si cabe en el mismo escalón que dos (se lee más natural); si no, dos filas.
+  // One row if it fits in the same step as two (it reads more naturally); otherwise, two rows.
   const oneStep = stepFor(one.length, box.colSteps)
   const twoStep = stepFor(Math.max(0, ...two.map((r) => r.length)), box.colSteps)
   const lines = one && oneStep <= twoStep ? [one] : two

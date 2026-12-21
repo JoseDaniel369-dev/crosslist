@@ -25,7 +25,7 @@ import { useApp } from '../state/app'
 import { usePrefs } from '../state/prefs'
 import { countLabel } from '../domain/plural'
 
-/** Cuántas compras se listan de golpe; el resto se ve en las estadísticas. */
+/** How many trips are listed at once; the rest show up in the stats. */
 const SHOWN = 30
 
 function Heading({ id, children }: { id: string; children: string }) {
@@ -37,8 +37,8 @@ function Heading({ id, children }: { id: string; children: string }) {
 }
 
 /**
- * Historial: las compras terminadas, cuánto se gasta al mes y por tienda, lo que más se compra y
- * los logros. Todo se calcula aquí a partir de `trips`; no hay índices ni consultas nuevas.
+ * History: finished trips, how much is spent per month and per store, what is bought most and
+ * the achievements. Everything is computed here from `trips`; there are no new indexes or queries.
  */
 export function HistoryScreen() {
   const trips = useApp((s) => s.trips)

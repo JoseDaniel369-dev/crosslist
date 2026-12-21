@@ -24,8 +24,8 @@ interface TemplatesPanelProps {
 }
 
 /**
- * Plantillas: conjuntos de productos que se añaden de golpe («Barbacoa», «Desayuno semanal»), y
- * guardar la lista de ahora como una nueva.
+ * Templates: sets of products added in one go («Barbacoa», «Desayuno semanal»), and
+ * saving the current list as a new one.
  */
 export function TemplatesPanel({ hid, templates, items, onAdd, onClose }: TemplatesPanelProps) {
   const [name, setName] = useState('')

@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* ───────────────────────── Fuentes (auto-alojadas, se precachean para offline) ───────────────────────── */
+/* ───────────────────────── Fonts (self-hosted, precached for offline use) ───────────────────────── */
 
 @font-face {
   font-family: 'Sofia Sans';
@@ -45,33 +45,33 @@
     U+A720-A7FF;
 }
 
-/* ───────────────────────── Mundo «Panel de salidas»: tokens por tema ─────────────────────────
-   Claro por defecto: se usa bajo los fluorescentes del súper. Un único panel negro mate
-   concentra el objetivo; el resto es vestíbulo de azulejo frío. */
+/* ───────────────────────── «Departures board» world: tokens per theme ─────────────────────────
+   Light by default: it is used under the supermarket's fluorescent lights. A single matte black board
+   holds the target; the rest is a cold-tile concourse. */
 
 :root {
-  --c-concourse: #eef0ec; /* vestíbulo */
+  --c-concourse: #eef0ec; /* concourse */
   --c-concourse-2: #e3e6e1; /* superficies hundidas, pistas */
-  --c-rule: #d4d7d1; /* juntas del azulejo (decorativas) */
-  --c-outline: #7f848b; /* bordes de controles: 3,4:1 sobre el vestíbulo */
+  --c-rule: #d4d7d1; /* tile joints (decorative) */
+  --c-outline: #7f848b; /* control borders: 3.4:1 on the concourse */
   --c-ink: #16181b;
-  --c-ink-2: #50555c; /* secundario sobre vestíbulo (≈6,9:1) */
+  --c-ink-2: #50555c; /* secondary on the concourse (≈6.9:1) */
   --c-board: #16181b; /* panel */
   --c-flap: #212428; /* paleta: mitad inferior */
-  --c-flap-top: #31363c; /* mitad superior, más clara: pliegue de aluminio */
+  --c-flap-top: #31363c; /* top half, lighter: an aluminium fold */
   --c-flap-edge: transparent;
   --c-flap-seam: #0a0b0d; /* bisagra */
-  --c-flap-ink: #f5f3ec; /* letras del panel */
-  --c-board-ink-2: #9a9fa7; /* secundario sobre panel (≈6,9:1) */
+  --c-flap-ink: #f5f3ec; /* board letters */
+  --c-board-ink-2: #9a9fa7; /* secondary on the board (≈6.9:1) */
   --c-board-rule: #33373d;
-  --c-board-outline: #6e737b; /* borde del campo de precio: 3,6:1 sobre el panel */
+  --c-board-outline: #6e737b; /* price field border: 3.6:1 on the board */
   --c-board-signal: #ffc21a;
-  --c-board-error: #ff8a7f; /* no hay / error sobre el panel: 7:1 */
-  --c-signal: #ffc21a; /* tinta amarilla del panel: objetivo y acción principal */
+  --c-board-error: #ff8a7f; /* not available / error on the board: 7:1 */
+  --c-signal: #ffc21a; /* board yellow ink: target and primary action */
   --c-on-signal: #16181b;
-  --c-cart: #2bb673; /* en el carro */
-  --c-cart-ink: #13703f; /* en el carro, como texto sobre vestíbulo */
-  --c-missing: #e5483a; /* no hay */
+  --c-cart: #2bb673; /* in the cart */
+  --c-cart-ink: #13703f; /* in the cart, as text on the concourse */
+  --c-missing: #e5483a; /* not available */
   --c-missing-ink: #b3271a;
   --c-focus: #16181b;
   --c-strip-ring: transparent;
@@ -118,7 +118,7 @@
   color-scheme: dark;
 }
 
-/* Alto contraste: blanco y negro puros. Ningún estado depende del color: llevan texto e icono. */
+/* High contrast: pure black and white. No state depends on color: they carry text and an icon. */
 :root[data-contrast='high'] {
   --c-concourse: #ffffff;
   --c-concourse-2: #ffffff;
@@ -129,8 +129,8 @@
   --c-board: #000000;
   --c-flap: #000000;
   --c-flap-top: #000000;
-  --c-flap-seam: #000000; /* una bisagra blanca parecería un tachado */
-  --c-flap-edge: #ffffff; /* sin borde, paleta y panel negros harían desaparecer la rejilla */
+  --c-flap-seam: #000000; /* a white hinge would look like a cross-off */
+  --c-flap-edge: #ffffff; /* without an edge, black flap and black board would make the grid disappear */
   --c-flap-ink: #ffffff;
   --c-board-ink-2: #ffffff;
   --c-board-rule: #ffffff;
@@ -175,21 +175,21 @@
   --font-flap: 'Sofia Sans Extra Condensed', 'Sofia Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Movimiento: rápido y sin esperas (el usuario rechazó lo lento). Curvas fuertes en lugar de las de serie. */
+/* Motion: fast and without waits (slow motion was rejected). Strong curves instead of the stock ones. */
 @theme {
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-/* ───────────────────────── Base móvil (mobile-native) ─────────────────────────
-   Va en @layer base para que las utilidades de Tailwind puedan sobrescribirlo. */
+/* ───────────────────────── Mobile base (mobile-native) ─────────────────────────
+   In @layer base so Tailwind utilities can override it. */
 
 @layer base {
   html {
-    -webkit-tap-highlight-color: transparent; /* sin destello gris al tocar */
+    -webkit-tap-highlight-color: transparent; /* no grey flash on tap */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    overscroll-behavior: none; /* la app no es un documento: nada de pull-to-refresh */
+    overscroll-behavior: none; /* the app is not a document: no pull-to-refresh */
     background: var(--c-concourse);
   }
 
@@ -206,13 +206,13 @@
   input,
   textarea,
   select {
-    font-size: max(16px, 1em); /* iOS no hace zoom al enfocar */
+    font-size: max(16px, 1em); /* iOS does not zoom on focus */
   }
 
   button,
   a,
   [role='button'] {
-    touch-action: manipulation; /* sin retraso de 300 ms */
+    touch-action: manipulation; /* no 300 ms delay */
   }
 
   button,
@@ -233,12 +233,12 @@
     outline-offset: 3px;
   }
 
-  /* Las zonas fijas de abajo (navegación y zona del pulgar) no deben tapar el campo enfocado. */
+  /* The fixed areas at the bottom (navigation and thumb zone) must not cover the focused field. */
   html {
     scroll-padding-bottom: 12rem;
   }
 
-  /* Contenedores a los que solo se da el foco por código (cambio de pantalla). */
+  /* Containers that only get focus from code (screen change). */
   [tabindex='-1']:focus {
     outline: none;
   }
@@ -249,9 +249,9 @@
   }
 }
 
-/* ───────────────────────── Paletas del panel ─────────────────────────
-   La hoja superior cae (lineal, 80 ms) y la inferior aterriza (ease-out, 100 ms):
-   una paleta tarda 180 ms y la cascada completa cabe en 300 ms. */
+/* ───────────────────────── Board flaps ─────────────────────────
+   The top leaf falls (linear, 80 ms) and the bottom one lands (ease-out, 100 ms):
+   a flap takes 180 ms and the whole cascade fits in 300 ms. */
 
 @layer components {
   .flap {
@@ -331,7 +331,7 @@
     animation: fade-in 140ms var(--ease-out) both;
   }
 
-  /* Cambio de paso o de pantalla: solo opacidad, corto. */
+  /* Step or screen change: opacity only, short. */
   .enter {
     animation: fade-in 180ms var(--ease-out) both;
   }
@@ -357,33 +357,33 @@
     animation: roll-in 180ms var(--ease-out) both;
   }
 
-  /* Entrada de fila al abrir una pantalla: sube 8 px y aparece. Con --i escalona: tope en 3 pasos de 30 ms,
-     así que la cascada entera acaba a los 270 ms. */
+  /* Row entrance when a screen opens: rises 8 px and appears. --i staggers it, capped at 3 steps of 30 ms,
+     so the whole cascade ends at 270 ms. */
   .rise {
     animation: rise 180ms var(--ease-out) backwards;
     animation-delay: calc(min(var(--i, 0), 3) * 30ms);
   }
 
-  /* Pantalla nueva: fundido corto del contenido (el movimiento lo ponen sus filas con .rise); la barra no se mueve. */
+  /* New screen: short fade of the content (its rows bring the movement with .rise); the bar does not move. */
   .screen {
     animation: fade-in 120ms var(--ease-out) backwards;
   }
 
-  /* Paso del onboarding: entra 16 px desde el lado del que viene, con fundido. */
+  /* Onboarding step: enters 16 px from the side it comes from, with a fade. */
   .slide {
     animation: slide-in 200ms var(--ease-out) backwards;
   }
 
-  /* Barra que crece desde la izquierda (estadísticas, presupuesto). */
+  /* Bar that grows from the left (stats, budget). */
   .grow-x {
     transform-origin: left center;
     animation: grow-x 200ms var(--ease-out) backwards;
     animation-delay: calc(min(var(--i, 0), 3) * 30ms);
   }
 
-  /* Pulsación de todo lo que se toca (botones, losetas y pestañas): baja rápido al tocar y vuelve un
-     poco más despacio. Deshabilitado no se hunde: `disabled:active:scale-100` no serviría, porque
-     escribe `scale` y aquí se usa `transform`. */
+  /* Press feedback on everything tappable (buttons, tiles and tabs): sinks fast on touch and comes back a
+     little slower. Disabled controls do not sink: `disabled:active:scale-100` would not work, because
+     it writes `scale` and this uses `transform`. */
   .press {
     transition: transform 160ms var(--ease-out);
   }
@@ -392,12 +392,12 @@
     transition-duration: 90ms;
   }
 
-  /* Aviso de sección completada: aparece desde casi su tamaño, sin partir de cero. */
+  /* Section completed notice: appears from almost its full size, never from zero. */
   .pop {
     animation: pop 200ms var(--ease-out) both;
   }
 
-  /* Confeti discreto al terminar: una sola ráfaga corta desde el panel. */
+  /* Discreet confetti when finishing: a single short burst from the board. */
   .confetti__piece {
     animation: confetti 950ms var(--ease-out) var(--delay) both;
   }
@@ -475,8 +475,8 @@
   }
 }
 
-/* Alto contraste: con el borde blanco, la letra deja al menos 3 px por cada lado
-   (si no, los trazos verticales se funden con el borde en paletas estrechas). */
+/* High contrast: with the white edge, the letter keeps at least 3 px on each side
+   (otherwise vertical strokes merge with the edge on narrow flaps). */
 :root[data-contrast='high'] .flap {
   font-size: min(var(--flap-font), calc((var(--tile-w) - 6px) * 1.85));
 }
@@ -494,7 +494,7 @@
     animation-delay: 0ms;
   }
 
-  /* La pulsación breve es feedback, no movimiento: se queda, sin vuelta lenta. */
+  /* The short press is feedback, not motion: it stays, without the slow return. */
   .press {
     transition-duration: 90ms;
   }

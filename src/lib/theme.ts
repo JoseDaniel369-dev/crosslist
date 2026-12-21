@@ -1,4 +1,4 @@
-/** Tema de la app: claro, oscuro o el del sistema, y el alto contraste aparte. */
+/** App theme: light, dark or the system one, with high contrast separate. */
 
 export type Theme = 'system' | 'light' | 'dark'
 
@@ -7,7 +7,7 @@ export interface ThemePrefs {
   contrast: boolean
 }
 
-/** Atributos de `<html>` que activan el tema (el CSS los lee en `index.css`). */
+/** `<html>` attributes that turn the theme on (the CSS reads them in `index.css`). */
 export function themeAttributes({ theme, contrast }: ThemePrefs): {
   theme: 'light' | 'dark' | null
   contrast: 'high' | null
@@ -28,8 +28,8 @@ export function applyTheme(prefs: ThemePrefs, root: HTMLElement = document.docum
 }
 
 /**
- * El color de la barra del navegador sigue al fondo elegido. Sin elección
- * manual vuelven a mandar las dos etiquetas con `media` de `index.html`.
+ * The browser bar color follows the chosen background. Without a manual
+ * choice, the two tags with `media` in `index.html` rule again.
  */
 function syncBrowserColor(root: HTMLElement): void {
   const id = 'theme-color-override'

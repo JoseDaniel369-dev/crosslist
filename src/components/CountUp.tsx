@@ -3,8 +3,8 @@ import { useReducedMotion } from '../lib/useReducedMotion'
 import { RollingText } from './RollingText'
 
 /**
- * Cifra que entra rodando desde ceros: empieza con todos los dígitos a 0 y, pasado `delayMs`
- * (lo que tarda el panel en girar), pasa al valor real. Con movimiento reducido, sale ya entera.
+ * A figure that rolls in from zeros: it starts with every digit at 0 and, after `delayMs`
+ * (the time the board takes to turn), moves to the real value. With reduced motion it appears whole.
  */
 export function CountUp({ value, delayMs = 300 }: { value: string; delayMs?: number }) {
   const reduced = useReducedMotion()

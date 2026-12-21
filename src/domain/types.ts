@@ -1,12 +1,12 @@
 /**
- * Tipos del dominio. Sin dependencias de Firebase: las fechas son epoch ms
- * y la capa `src/api` se encarga de convertir desde/hacia Firestore.
+ * Domain types. No Firebase dependencies: dates are epoch ms
+ * and the `src/api` layer converts from and to Firestore.
  */
 import type { SectionId } from '../data/sections'
 
 export type { SectionId }
 
-/** pending = por coger · cart = en el carro (tachado) · missing = "no hay" en la tienda */
+/** pending = to pick up · cart = in the cart (crossed off) · missing = "no hay" at the store */
 export type ItemStatus = 'pending' | 'cart' | 'missing'
 
 export interface Household {
@@ -19,14 +19,14 @@ export interface Household {
 export interface Invite {
   code: string
   householdId: string
-  /** Para decir «Ana te invita a Casa» a quien aún no puede leer el hogar. */
+  /** To say «Ana te invita a Casa» to someone who cannot read the household yet. */
   householdName: string
   createdBy: string
   inviterName: string
   createdAt: number
 }
 
-/** Ficha de cada miembro del hogar: nombre y color con los que aparece en la lista. */
+/** Profile of each household member: name and color they appear with on the list. */
 export interface Member {
   uid: string
   displayName: string
@@ -34,22 +34,22 @@ export interface Member {
   joinedAt: number
 }
 
-/** Un producto de la lista viva del hogar. */
+/** A product on the household's live list. */
 export interface Item {
   id: string
   name: string
-  /** Nombre normalizado (minúsculas, sin tildes, singular) para agrupar y aprender. */
+  /** Normalized name (lower case, no accents, singular) to group and learn. */
   normName: string
   qty: number | null
   unit: string | null
   note: string | null
   sectionId: SectionId
   status: ItemStatus
-  /** Precio unitario en céntimos apuntado al meterlo en el carro (el total de línea = precio × cantidad). */
+  /** Unit price in cents noted when it went into the cart (line total = price × quantity). */
   priceCents: number | null
   /**
-   * Cantidades parciales: cuántas unidades se metieron al carro cuando son menos que `qty` («4 de 6»).
-   * `null` = todas las pedidas. Solo significa algo con `status: 'cart'`.
+   * Partial quantities: how many units went into the cart when fewer than `qty` («4 de 6»).
+   * `null` = all the requested ones. Only meaningful with `status: 'cart'`.
    */
   qtyInCart: number | null
   addedBy: string
@@ -58,16 +58,16 @@ export interface Item {
   checkedBy: string | null
 }
 
-/** Nuevo estado de un producto al tacharlo, saltarlo a «no hay» o reabrirlo. */
+/** New status of a product when crossing it off, marking it «no hay» or reopening it. */
 export interface ItemState {
   id: string
   status: ItemStatus
   priceCents: number | null
-  /** Unidades metidas al carro si son menos que las pedidas; ausente o `null` = todas. */
+  /** Units put into the cart if fewer than requested; missing or `null` = all of them. */
   qtyInCart?: number | null
 }
 
-/** Producto que se va a añadir a la lista (siempre entra como pendiente). */
+/** Product about to be added to the list (it always goes in as pending). */
 export interface NewItem {
   name: string
   normName: string
@@ -83,51 +83,51 @@ export interface Store {
   sectionOrder: SectionId[]
 }
 
-/** Último precio unitario de un producto en una tienda, y el anterior (para avisar de subidas en F2). */
+/** Last unit price of a product at a store, and the previous one (for rise alerts). */
 export interface ProductPrice {
   lastCents: number
   prevCents: number | null
   at: number
 }
 
-/** Memoria del hogar sobre un producto: sección elegida, precios y posición aprendida por tienda. */
+/** Household memory about a product: chosen section, prices and learned position per store. */
 export interface ProductMemory {
   normName: string
   displayName: string
   sectionId: SectionId
   timesBought: number
   lastBoughtAt: number | null
-  /** Por storeId. */
+  /** By storeId. */
   prices: Record<string, ProductPrice>
-  /** Posición normalizada (0..1) en el recorrido de cada tienda, por storeId. */
+  /** Normalized position (0..1) on each store's route, by storeId. */
   rank: Record<string, number>
 }
 
-/** Un producto metido en el carro durante una compra. */
+/** A product put into the cart during a trip. */
 export interface TripStep {
   normName: string
   at: number
   by: string
 }
 
-/** Una compra terminada: sirve para aprender el recorrido de la tienda. */
+/** A finished trip: used to learn the store's route. */
 export interface Trip {
   id: string
   storeId: string
   startedAt: number
   endedAt: number | null
   participants: string[]
-  /** Productos en el orden en que se metieron en el carro. */
+  /** Products in the order they went into the cart. */
   sequence: TripStep[]
-  /** normNames que no había. */
+  /** normNames that were not available. */
   missing: string[]
   totalCents: number
-  /** Presupuesto que se puso a esta compra, si se puso. */
+  /** Budget set for this trip, if any. */
   budgetCents: number | null
-  /** Puntuación 0–100; `null` si se hizo en modo zen o es anterior a la F2. */
+  /** Score 0–100; `null` if done in zen mode or older than F2. */
   score: number | null
-  /** Veces que se volvió a una sección ya dejada atrás. */
+  /** Times the route went back to a section already left behind. */
   backtracks: number | null
-  /** Productos que se dejaron pendientes (ni al carro ni «no hay»). */
+  /** Products left pending (neither in the cart nor «no hay»). */
   forgotten: number | null
 }

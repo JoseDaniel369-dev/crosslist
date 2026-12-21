@@ -75,12 +75,12 @@ import { useTripPlan } from '../state/tripPlan'
 const NOTICE_MS = 2600
 
 /**
- * Modo Objetivo. Un panel de salidas fija UN producto; «Al carro» lo tacha y
- * las paletas giran hacia el siguiente en el orden del recorrido.
+ * Target mode. A departures board fixes ONE product; «Al carro» crosses it off and
+ * the flaps turn to the next one in route order.
  */
 export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const navigate = useNavigate()
-  // La lista de ejemplo del onboarding y la compra real usan el mismo almacén con datos distintos.
+  // The onboarding sample list and the real trip use the same store with different data.
   const useSession = demo ? useDemoSession : useShopSession
   const items = useSession((s) => s.items)
   const order = useSession((s) => s.sectionOrder)
@@ -96,12 +96,12 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const zen = usePrefs((p) => p.zen)
   const lefty = usePrefs((p) => p.hand === 'left')
   const lastUndo = useSession((s) => s.undoStack.at(-1)?.label ?? null)
-  // Mientras se ve la fila de deshacer, el botón fijo se oculta (sin mover nada): un solo «Deshacer» a la vista.
+  // While the undo row is visible, the fixed button is hidden (without moving anything): a single «Deshacer» in view.
   const undoRowVisible = useSonner().toasts.some((t) => t.id === UNDO_TOAST_ID)
 
-  // «¡Se me olvidaba!»: añadir en plena compra (solo con hogar; la lista de ejemplo no escribe).
+  // «¡Se me olvidaba!»: add in the middle of a trip (only with a household; the sample list does not write).
   const { suggestionsFor, add: addToList, canAdd: hasHousehold } = useAddItems(items)
-  // Hasta que llega la lista no se ofrece: aparecería arriba y la cola lo empujaría hacia abajo al cargar.
+  // It is not offered until the list arrives: it would appear on top and the queue would push it down while loading.
   const canAdd = !demo && hasHousehold && ready
   const [view, setView] = useState<'target' | 'list' | 'assign'>('target')
   const [adding, setAdding] = useState(false)
@@ -110,8 +110,8 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const suggestions = useMemo(() => suggestionsFor(query), [suggestionsFor, query])
 
   /**
-   * Añade a la lista. Con un reparto activo, lo que añado en una sección que no es mía pasa a ser
-   * mío (si no, desaparecería de mi cola nada más escribirlo).
+   * Adds to the list. With an active split, what I add in a section that is not mine becomes
+   * mine (otherwise it would vanish from my queue as soon as I typed it).
    */
   function addAndKeep(parsed: ParsedItem[]) {
     const plan = addToList(parsed)
@@ -143,7 +143,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const members = useApp((s) => s.members)
   const sessions = useApp((s) => s.sessions)
   const now = useNow()
-  // Con un reparto, mi cola son solo mis secciones; el resto sigue en la lista para quien lo lleve.
+  // With a split, my queue is only my sections; the rest stays on the list for whoever has it.
   const mine = useMemo(() => inAssignment(route, assigned), [route, assigned])
   const queue = useMemo(() => pendingQueue(mine, skipped), [mine, skipped])
   const othersPending =
@@ -154,7 +154,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const scope = tripProgress(mine)
   const sections = sectionProgress(items, order, target?.sectionId ?? null)
   const total = cartTotal(items)
-  // Presupuesto y cronómetro son de la compra real: la lista de ejemplo no los usa.
+  // Budget and timer belong to the real trip: the sample list does not use them.
   const budgetCents = useTripPlan((p) => (demo ? null : p.budgetCents))
   const startedAt = useTripPlan((p) => (demo ? null : p.startedAt))
   const left = estimatePending(items, prices)
@@ -162,7 +162,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
     if (!demo && ready && items.length > 0) useTripPlan.getState().begin()
   }, [demo, ready, items.length])
 
-  // Aviso al cruzar el 80 % o el 100 % del presupuesto (no al cargar una compra empezada).
+  // Notice when crossing 80 % or 100 % of the budget (not when loading a trip already started).
   const [spent, setSpent] = useState<{
     total: number
     armed: boolean
@@ -182,7 +182,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
     return () => clearTimeout(t)
   }, [budgetLevel])
 
-  // Precio del objetivo: borrador local que se reinicia al cambiar de objetivo.
+  // Target price: a local draft that resets when the target changes.
   const remembered = target ? prices[target.normName] : undefined
   const initialPrice = remembered != null ? formatPriceInput(remembered) : ''
   const [draft, setDraft] = useState<{ id: string; text: string } | null>(null)
@@ -190,7 +190,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const priceCents = priceText.trim() ? parsePrice(priceText) : null
   const priceInvalid = priceText.trim() !== '' && priceCents == null
   const change = target ? priceChange(remembered, priceCents) : null
-  // Cantidades parciales: cuántas de las pedidas se meten al carro (por defecto, todas).
+  // Partial quantities: how many of the requested ones go into the cart (all of them by default).
   const wanted = target?.qty ?? 1
   const [unitsDraft, setUnitsDraft] = useState<{ id: string; units: number } | null>(null)
   const units =
@@ -200,7 +200,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const line =
     target && priceCents != null && units > 1 ? formatPrice(lineTotal(priceCents, units)) : null
 
-  // Aviso de cambio de sección ("Ahora: Congelados · 2 productos").
+  // Section change notice ("Ahora: Congelados · 2 productos").
   const sectionId = target?.sectionId ?? null
   const [notice, setNotice] = useState<{ sectionId: SectionId | null; show: boolean }>({
     sectionId,
@@ -215,7 +215,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
     return () => clearTimeout(t)
   }, [notice.show, notice.sectionId])
 
-  // Sección completada: se avisa en la línea de la sección, solo cuando se completa durante la compra.
+  // Section completed: announced on the section line, only when it is completed during the trip.
   const doneSections = sections.filter((s) => s.resolved === s.total).map((s) => s.sectionId)
   const [celebration, setCelebration] = useState<{
     done: readonly SectionId[] | null
@@ -229,7 +229,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
       setCelebration({ done: doneSections, shown: fresh.at(-1) ?? null })
     }
   }
-  // Modo zen: sin «sección completada» ni confeti.
+  // Zen mode: no «sección completada» and no confetti.
   const celebrated = zen ? null : celebration.shown
   useEffect(() => {
     if (!celebrated) return
@@ -243,7 +243,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
 
   useWakeLock(keepAwake)
 
-  // Voz: lee el objetivo cuando cambia (con la sección si acaba de cambiar), no cada vez que se repinta.
+  // Voice: reads the target when it changes (with the section if it just changed), not on every repaint.
   const readTarget = useEffectEvent(() => {
     if (!target) return
     const section = notice.show ? `Ahora: ${getSection(target.sectionId).name}. ` : ''
@@ -296,7 +296,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   } = useSwipe<HTMLElement, HTMLDivElement>({
     enabled: target !== null,
     reduced,
-    // Zurdo: el gesto se invierte (el pulgar izquierdo desliza hacia dentro, a la derecha).
+    // Left-handed: the gesture is mirrored (the left thumb swipes inwards, to the right).
     onRight: lefty ? handleSkip : handleCart,
     onLeft: lefty ? handleCart : handleSkip,
   })
@@ -324,14 +324,14 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
     dismissUndoToast()
     useLastTrip.getState().show(null)
     useSession.getState().finish()
-    // Con compra real, el resumen; la lista de ejemplo y las compras vacías vuelven a la lista.
+    // With a real trip, the summary; the sample list and empty trips go back to the list.
     navigate(!demo && useLastTrip.getState().report ? '/resumen' : '/')
   }
 
   const empty = items.length === 0
   const done = !empty && !target
 
-  // Presencia: cuenta al hogar por dónde voy (solo en la compra real y con productos en mi tramo).
+  // Presence: tells the household where I am (only on the real trip and with products in my stretch).
   usePresenceWriter(!demo && ready && mine.length > 0, {
     sectionId: target?.sectionId ?? null,
     done: scope.inCart + scope.missing,
@@ -341,7 +341,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
     .filter((s) => s.uid !== myUid && isShopping(s, now))
     .map((s) => ({ session: s, member: members.find((m) => m.uid === s.uid) }))
 
-  // Confeti discreto, solo al pasar a «todo listo» durante la compra (no al abrir una ya terminada).
+  // Discreet confetti, only when reaching «todo listo» during the trip (not when opening one already finished).
   const [finishing, setFinishing] = useState({ done, ready, burst: false })
   if (finishing.done !== done || finishing.ready !== ready) {
     setFinishing({ done, ready, burst: done && !finishing.done && finishing.ready && ready })
@@ -383,7 +383,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
         {announcement}
       </p>
 
-      {/* Cabecera: tienda, progreso y total */}
+      {/* Header: store, progress and total */}
       <header className="flex items-end justify-between gap-3">
         <div className="flex min-w-0 items-center">
           <Link
@@ -440,7 +440,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
         </div>
       </header>
 
-      {/* Mapa de secciones */}
+      {/* Section map */}
       <div className="mt-2.5">
         <SectionStrip sections={sections} />
         <p className="mt-1 h-[18px] truncate text-[13px] font-semibold text-ink-2">
@@ -471,7 +471,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
         </p>
       </div>
 
-      {/* Dinero: la barra del presupuesto, o lo que falta por gastar según los últimos precios. */}
+      {/* Money: the budget bar, or what is left to spend according to the latest prices. */}
       <div className="mt-1 flex min-h-[22px] items-center">
         {budgetCents != null ? (
           <div className="w-full">
@@ -528,9 +528,9 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
         />
       ) : (
         <>
-          {/* Panel del objetivo */}
+          {/* Target board */}
           <div className="relative mt-2.5">
-            {/* Lo que se descubre al deslizar. Diestro: a la derecha «Al carro» y a la izquierda «Saltar»; zurdo, al revés. */}
+            {/* What is revealed when swiping. Right-handed: «Al carro» on the right and «Saltar» on the left; left-handed, the other way round. */}
             <div
               ref={swipeUnderlayRef}
               aria-hidden="true"
@@ -649,7 +649,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
                     </span>
                   </div>
                 )}
-                {/* Siempre ocupa su línea: el aviso de subida o bajada no empuja nada al aparecer. */}
+                {/* Always takes its line: the price rise or drop notice pushes nothing when it appears. */}
                 <p className="mt-1.5 flex h-5 items-center text-[14px] font-extrabold">
                   {change && (
                     <span className={change.direction === 'up' ? 'text-board-error' : 'text-cart'}>
@@ -672,7 +672,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
             </section>
           </div>
 
-          {/* Siguiente y cola */}
+          {/* Next and queue */}
           <p className="mt-2.5 min-h-6 truncate text-[16px] font-semibold text-ink-2">
             {target ? (
               next ? (
@@ -792,7 +792,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
         </>
       )}
 
-      {/* Zona del pulgar: fija abajo; «Al carro» nunca sale de la pantalla aunque sea baja */}
+      {/* Thumb zone: fixed at the bottom; «Al carro» never leaves the screen even if it is short */}
       <div
         className={`sticky bottom-0 -mx-4 bg-concourse px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] ${view === 'assign' ? 'hidden' : ''}`}
       >

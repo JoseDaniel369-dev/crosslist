@@ -31,7 +31,7 @@ const trip = (over: Partial<Trip> & { id: string }): Trip => ({
 const step = (normName: string) => ({ normName, at: 0, by: 'u' })
 
 describe('spendByMonth', () => {
-  it('devuelve los últimos meses en orden con ceros donde no hubo compras', () => {
+  it('returns the last months in order with zeros where there were no trips', () => {
     const now = at(2026, 12, 18)
     const result = spendByMonth(
       [
@@ -48,57 +48,57 @@ describe('spendByMonth', () => {
     expect(result[2]!.trips).toBe(2)
   })
 
-  it('cruza bien el cambio de año', () => {
+  it('handles the change of year', () => {
     const result = spendByMonth([], at(2026, 2, 10), 4)
     expect(result.map((m) => m.key)).toEqual(['2025-11', '2025-12', '2026-01', '2026-02'])
   })
 
-  it('ignora las compras sin cerrar', () => {
+  it('ignores trips that were not closed', () => {
     const result = spendByMonth([trip({ id: 'x', endedAt: null })], at(2026, 12, 18), 1)
     expect(result[0]!.totalCents).toBe(0)
   })
 })
 
-describe('spendByStore, media y recientes', () => {
+describe('spendByStore, average and recent', () => {
   const trips = [
     trip({ id: 'a', storeId: 's1', totalCents: 1000, endedAt: at(2026, 12, 1) }),
     trip({ id: 'b', storeId: 's2', totalCents: 5000, endedAt: at(2026, 12, 5) }),
     trip({ id: 'c', storeId: 's1', totalCents: 2500, endedAt: at(2026, 12, 9) }),
   ]
-  it('agrupa por tienda de mayor a menor gasto', () => {
+  it('groups by store from highest to lowest spending', () => {
     expect(spendByStore(trips)).toEqual([
       { storeId: 's2', totalCents: 5000, trips: 1 },
       { storeId: 's1', totalCents: 3500, trips: 2 },
     ])
   })
-  it('media redondeada y null sin compras', () => {
+  it('rounded average and null without trips', () => {
     expect(averageSpend(trips)).toBe(2833)
     expect(averageSpend([])).toBeNull()
   })
-  it('las recientes van de la última a la primera', () => {
+  it('recent ones go from the last to the first', () => {
     expect(recentTrips(trips).map((t) => t.id)).toEqual(['c', 'b', 'a'])
   })
 })
 
-describe('productos', () => {
+describe('products', () => {
   const trips = [
     trip({ id: 'a', sequence: [step('leche'), step('pan'), step('leche')] }),
     trip({ id: 'b', sequence: [step('leche'), step('huevos')] }),
     trip({ id: 'c', sequence: [step('pan')] }),
   ]
-  it('cuenta una vez por compra y ordena por frecuencia', () => {
+  it('counts once per trip and sorts by frequency', () => {
     expect(topProducts(trips, 2)).toEqual([
       { normName: 'leche', count: 2 },
       { normName: 'pan', count: 2 },
     ])
   })
-  it('productos de una compra sin repetidos y en orden', () => {
+  it('products of a trip without repeats and in order', () => {
     expect(tripProducts(trips[0]!)).toEqual(['leche', 'pan'])
   })
-  it('la clave de mes usa la hora local', () => {
+  it('the month key uses local time', () => {
     expect(monthKey(at(2026, 3, 31))).toBe('2026-03')
   })
-  it('el bloque de fecha da día y mes corto con mayúscula, en hora local', () => {
+  it('the date block gives the day and a capitalized short month, in local time', () => {
     expect(tripDateBlock(at(2026, 12, 13))).toEqual({
       day: '13',
       month: 'Dic',

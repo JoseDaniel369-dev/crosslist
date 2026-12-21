@@ -5,7 +5,7 @@ export type { UndoStatus } from './UndoToastRow'
 
 export const UNDO_TOAST_ID = 'undo'
 
-/** Muestra (o sustituye) el único aviso de deshacer. */
+/** Shows (or replaces) the single undo toast. */
 export function showUndoToast(props: UndoToastProps): void {
   toast.custom(
     (t) => (

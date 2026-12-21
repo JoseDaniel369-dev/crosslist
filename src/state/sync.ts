@@ -1,8 +1,8 @@
 /**
- * Enchufa Firestore a los almacenes: arranca la sesión anónima, conecta el
- * hogar guardado en este dispositivo y mantiene al día miembros, tienda,
- * memoria de productos y la lista de la compra. Es la única pieza que une
- * `api` con `state`.
+ * Plugs Firestore into the stores: starts the anonymous session, connects the
+ * household saved on this device and keeps members, store,
+ * product memory and the shopping list up to date. It is the only piece that joins
+ * `api` with `state`.
  */
 import { signInIfNeeded } from '../api/auth'
 import { createDefaultStore, subscribeProducts, subscribeStores } from '../api/catalog'
@@ -37,7 +37,7 @@ const HOUSEHOLD_KEY = 'crosslist.householdId'
 let disconnect: (() => void) | null = null
 let booting: Promise<void> | null = null
 
-/** Lo que depende del hogar conectado, en blanco (al conectar uno nuevo y al desconectar). */
+/** What depends on the connected household, blank (when connecting a new one and when disconnecting). */
 function emptyHousehold() {
   return {
     household: null,
@@ -66,15 +66,15 @@ function emptyShopSession() {
   }
 }
 
-/** Pendientes en el icono de la app, si el usuario lo ha activado en este dispositivo. */
+/** Pending count on the app icon, if the user turned it on on this device. */
 export function updateBadge(items: readonly Item[] = useShopSession.getState().items): void {
   if (!usePrefs.getState().badge) return
   setBadge(items.filter((it) => it.status === 'pending').length)
 }
 
 /**
- * Vuelca al almacén de la compra lo que depende de la tienda activa: su nombre, el orden de
- * secciones, el último precio de cada producto en ella y la posición aprendida del recorrido.
+ * Pushes into the shopping store what depends on the active store: its name, the section
+ * order, each product's last price there and the learned route position.
  */
 function applyShopConfig(): void {
   const { stores, products } = useApp.getState()
@@ -110,11 +110,11 @@ function storeHousehold(hid: string | null): void {
     if (hid) localStorage.setItem(HOUSEHOLD_KEY, hid)
     else localStorage.removeItem(HOUSEHOLD_KEY)
   } catch {
-    // Sin almacenamiento (modo privado estricto): la sesión dura lo que dure la pestaña.
+    // No storage (strict private mode): the session lasts as long as the tab.
   }
 }
 
-/** Arranca la app: sesión anónima y, si hay hogar guardado, su conexión. Se puede llamar varias veces. */
+/** Starts the app: anonymous session and, if there is a saved household, its connection. It can be called several times. */
 export function bootApp(): Promise<void> {
   booting ??= (async () => {
     useApp.setState({ phase: 'booting', error: null })
@@ -123,7 +123,7 @@ export function bootApp(): Promise<void> {
       const hid = readStoredHousehold()
       useApp.setState({ uid, phase: 'ready', error: null })
       if (hid) connectHousehold(hid)
-      // Si volvemos de vincular Google por redirección, se recoge el resultado (y la cuenta).
+      // If we are back from linking Google by redirect, the result (and the account) is collected.
       const redirected = await finishRedirect()
       if (redirected) await adoptAccount(redirected)
     } catch (error) {
@@ -138,7 +138,7 @@ export function bootApp(): Promise<void> {
   return booting
 }
 
-/** Olvida el hogar de este dispositivo (no borra nada en el servidor). */
+/** Forgets this device's household (it deletes nothing on the server). */
 export function disconnectHousehold(): void {
   disconnect?.()
   disconnect = null
@@ -147,7 +147,7 @@ export function disconnectHousehold(): void {
   useShopSession.setState({ ...emptyShopSession(), gateway: null })
 }
 
-/** Conecta un hogar y empieza a escuchar sus datos. */
+/** Connects a household and starts listening to its data. */
 export function connectHousehold(hid: string): void {
   const { uid } = useApp.getState()
   if (!uid) return
@@ -160,7 +160,7 @@ export function connectHousehold(hid: string): void {
   const unsubs: (() => void)[] = []
   let childrenAttached = false
 
-  /** Oyentes de las subcolecciones: solo cuando el hogar ya está confirmado en el servidor. */
+  /** Subcollection listeners: only once the household is confirmed on the server. */
   function attachChildren() {
     if (childrenAttached) return
     childrenAttached = true
@@ -169,7 +169,7 @@ export function connectHousehold(hid: string): void {
       subscribeStores(hid, (stores, fromCache) => {
         useApp.setState({ stores })
         applyShopConfig()
-        // Primer uso: el hogar aún no tiene tienda; se crea con el orden por defecto.
+        // First use: the household has no store yet; it is created with the default order.
         if (stores.length === 0 && !fromCache && !storeRequested) {
           storeRequested = true
           createDefaultStore(hid)
@@ -181,7 +181,7 @@ export function connectHousehold(hid: string): void {
       }),
       subscribeSessions(hid, (sessions) => {
         useApp.setState({ sessions })
-        // Mi reparto solo vale mientras estoy comprando: uno de otro día no debe esconder productos.
+        // My split is only valid while I am shopping: one from another day must not hide products.
         const mine = sessions.find((s) => s.uid === uid)
         const live = mine && assignmentIsLive(mine.updatedAt, Date.now())
         useShopSession.getState().setConfig({ assigned: live ? mine.assignedSections : [] })
@@ -189,7 +189,7 @@ export function connectHousehold(hid: string): void {
       subscribeTemplates(hid, (templates) => useApp.setState({ templates })),
       subscribeTrips(hid, (trips) => useApp.setState({ trips })),
       subscribeGamification(hid, (gamification) => useApp.setState({ gamification })),
-      // Cambiar de tienda en este dispositivo cambia el recorrido y los precios al instante.
+      // Changing store on this device changes the route and the prices instantly.
       useActiveStore.subscribe((state, previous) => {
         if (state.storeId !== previous.storeId) applyShopConfig()
       }),
@@ -226,7 +226,7 @@ export function connectHousehold(hid: string): void {
   }
 }
 
-/** Crea un hogar nuevo con mi ficha y lo conecta. Lanza si no se puede crear. */
+/** Creates a new household with my profile and connects it. Throws if it cannot be created. */
 export async function createAndConnectHousehold(
   name: string,
   profile: MemberProfile,
@@ -236,7 +236,7 @@ export async function createAndConnectHousehold(
   connectHousehold(await createHousehold(uid, name, profile))
 }
 
-/** Se une al hogar de una invitación y lo conecta. Lanza si el código no vale. */
+/** Joins the household of an invite and connects it. Throws if the code is not valid. */
 export async function joinAndConnectHousehold(code: string, profile: MemberProfile): Promise<void> {
   const { uid } = useApp.getState()
   if (!uid) throw new Error('no-session')
@@ -244,8 +244,8 @@ export async function joinAndConnectHousehold(code: string, profile: MemberProfi
 }
 
 /**
- * Tras vincular o entrar con Google: si el uid ha cambiado (la cuenta ya existía), se deja el hogar
- * de la sesión anónima anterior y se recupera el de la cuenta, si lo tiene.
+ * After linking or signing in with Google: if the uid changed (the account already existed), the household
+ * of the previous anonymous session is left and the account's one is recovered, if it has one.
  */
 export async function adoptAccount(result: LinkResult): Promise<'recovered' | 'empty' | 'same'> {
   if (result.status !== 'switched') return 'same'
@@ -258,8 +258,8 @@ export async function adoptAccount(result: LinkResult): Promise<'recovered' | 'e
 }
 
 /**
- * «Borrar mis datos»: lo del hogar según corresponda, la cuenta de acceso y todo lo guardado en este
- * dispositivo. Termina recargando la app, que arranca como si fuera la primera vez.
+ * «Borrar mis datos»: the household data as appropriate, the sign-in account and everything saved on this
+ * device. It ends by reloading the app, which starts as if it were the first time.
  */
 export async function deleteEverything(): Promise<void> {
   const { uid, householdId } = useApp.getState()
@@ -273,12 +273,12 @@ export async function deleteEverything(): Promise<void> {
       if (key.startsWith('crosslist.')) localStorage.removeItem(key)
     }
   } catch {
-    // Sin almacenamiento no hay nada local que borrar.
+    // No storage means there is nothing local to delete.
   }
   window.location.replace('/')
 }
 
-/** Sale del hogar actual (confirmado por el servidor) y vuelve a la pantalla de inicio. */
+/** Leaves the current household (confirmed by the server) and goes back to the start screen. */
 export async function leaveCurrentHousehold(): Promise<void> {
   const { uid, householdId } = useApp.getState()
   if (!uid || !householdId) return

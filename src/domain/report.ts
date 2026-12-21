@@ -1,7 +1,7 @@
 /**
- * Resumen de una compra terminada, tal como lo ve quien acaba de hacerla: tiempo, productos, total,
- * lo que no había y lo que ha cambiado de precio. Es un modelo de presentación; lo que se guarda
- * para siempre es `Trip` (ver `api/catalog.ts`).
+ * Summary of a finished trip, as seen by whoever just did it: time, products, total,
+ * what was not available and what changed price. It is a presentation model; what is saved
+ * forever is `Trip` (see `api/catalog.ts`).
  */
 import type { ScoreBreakdown } from './scoring'
 import { metBudget } from './budget'
@@ -15,39 +15,39 @@ export interface PriceChangeEntry extends PriceChange {
 export interface TripReport {
   endedAt: number
   storeName: string
-  /** `null` si no se pudo medir (compra vacía de tiempo). */
+  /** `null` if it could not be measured (a trip with no time). */
   durationMs: number | null
   purchasedCount: number
-  /** Nombres de lo que no había (vuelve a la lista para la próxima). */
+  /** Names of what was not available (it goes back to the list for next time). */
   missing: string[]
-  /** Unidades que faltaron en compras parciales («Yogur griego: faltan 2»). */
+  /** Units missing from partial purchases («Yogur griego: faltan 2»). */
   shortfalls: { name: string; remaining: number }[]
   totalCents: number
   budgetCents: number | null
   budgetMet: boolean | null
-  /** Subidas y bajadas respecto al último precio apuntado en esta tienda. */
+  /** Rises and drops compared with the last price noted at this store. */
   priceChanges: PriceChangeEntry[]
-  /** Cuántos productos metió cada persona (para el marcador amistoso). */
+  /** How many products each person put in (for the friendly leaderboard). */
   byPerson: { uid: string; count: number }[]
-  /** Nombres de lo que se dejó pendiente al terminar. */
+  /** Names of what was left pending when finishing. */
   forgotten: string[]
   backtracks: number
-  /** `null` en modo zen. */
+  /** `null` in zen mode. */
   score: ScoreBreakdown | null
-  /** Logros desbloqueados con esta compra (ids). */
+  /** Achievements unlocked with this trip (ids). */
   achievements: string[]
   records: ('score' | 'fastest')[]
-  /** Racha de semanas perfectas tras esta compra, si ha crecido. */
+  /** Streak of perfect weeks after this trip, if it grew. */
   streak: number | null
 }
 
 interface ReportInput {
   summary: TripSummary
   storeName: string
-  /** Último precio unitario conocido por `normName` en la tienda, ANTES de cerrar esta compra. */
+  /** Last known unit price by `normName` at the store, BEFORE closing this trip. */
   lastPrices: Readonly<Record<string, number>>
   budgetCents: number | null
-  /** Cuándo empezó la compra en este dispositivo, si se sabe. */
+  /** When the trip started on this device, if known. */
   startedAt: number | null
   forgotten?: string[]
   backtracks?: number
@@ -78,7 +78,7 @@ export function buildReport({
     const change = priceChange(lastPrices[item.normName], item.priceCents)
     if (change) priceChanges.push({ ...change, name: item.name })
   }
-  // Primero lo que más ha cambiado, suba o baje.
+  // What changed most goes first, up or down.
   priceChanges.sort((a, b) => Math.abs(b.diffCents) - Math.abs(a.diffCents))
 
   const counts = new Map<string, number>()

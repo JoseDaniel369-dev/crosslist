@@ -10,9 +10,9 @@ const secciones = (page: Page) =>
 const handle = (page: Page, seccion: string) =>
   page.getByRole('button', { name: new RegExp(`^Mover ${seccion}\\.`) })
 
-test.describe('Tienda: orden de las secciones', () => {
-  // La tienda se crea en el primer viaje al servidor, y el WebKit de Playwright en Windows pierde
-  // peticiones del emulador («Send failed since rewinding of the data stream failed»).
+test.describe('Store: section order', () => {
+  // The store is created on the first trip to the server, and Playwright's WebKit on Windows loses
+  // emulator requests («Send failed since rewinding of the data stream failed»).
   test.skip(
     ({ browserName }) => browserName === 'webkit',
     'WebKit en Windows pierde peticiones del emulador',
@@ -26,22 +26,22 @@ test.describe('Tienda: orden de las secciones', () => {
     await expect(secciones(page)).toHaveCount(12)
   })
 
-  test('con el teclado: ↑ mueve la sección y cambia el recorrido', async ({ page }) => {
+  test('with the keyboard: ↑ moves the section and changes the route', async ({ page }) => {
     await expect(secciones(page).first()).toContainText('Frutas y verduras')
     const asa = handle(page, 'Lácteos y huevos')
     await asa.focus()
     for (let i = 0; i < 3; i++) await asa.press('ArrowUp')
     await expect(secciones(page).first()).toContainText('Lácteos y huevos')
     await expect(page.getByRole('status').filter({ hasText: 'posición 1 de 12' })).toBeAttached()
-    // El foco se queda en el asa para seguir moviéndola.
+    // Focus stays on the handle to keep moving it.
     await expect(asa).toBeFocused()
 
-    // En el Modo Objetivo, lácteos pasa a ir antes que frutas y verduras.
+    // In target mode, dairy now comes before fruit and vegetables.
     await nav(page, 'Comprar')
     await expect(page.locator('#objetivo')).toHaveText('Objetivo: Leche')
   })
 
-  test('arrastrando con el puntero y se conserva al recargar', async ({ page }) => {
+  test('dragging with the pointer, and it persists after a reload', async ({ page }) => {
     const asa = (await handle(page, 'Panadería').boundingBox())!
     const fila = (await secciones(page).first().boundingBox())!
     const x = asa.x + asa.width / 2
@@ -59,7 +59,7 @@ test.describe('Tienda: orden de las secciones', () => {
     await expect(secciones(page).first()).toContainText('Panadería')
   })
 
-  test('un arrastre que vuelve al mismo sitio no cambia nada', async ({ page }) => {
+  test('a drag that returns to the same place changes nothing', async ({ page }) => {
     const asa = (await handle(page, 'Despensa').boundingBox())!
     const x = asa.x + asa.width / 2
     const y = asa.y + asa.height / 2
@@ -70,7 +70,7 @@ test.describe('Tienda: orden de las secciones', () => {
     await expect(secciones(page).nth(4)).toContainText('Despensa')
   })
 
-  test('sin arrastrar: tocar el asa y mover con Subir y Bajar', async ({ page }) => {
+  test('without dragging: tap the handle and move with Subir and Bajar', async ({ page }) => {
     await handle(page, 'Panadería').click()
     await expect(page.getByText('Mover «Panadería»')).toBeVisible()
     await page.getByRole('button', { name: 'Subir' }).click()
@@ -82,7 +82,7 @@ test.describe('Tienda: orden de las secciones', () => {
     await expect(page.getByText('Mover «Panadería»')).toHaveCount(0)
   })
 
-  test('restablecer deja el orden habitual', async ({ page }) => {
+  test('reset restores the default order', async ({ page }) => {
     const restablecer = page.getByRole('button', { name: 'Orden habitual de un súper' })
     await expect(restablecer).toBeDisabled()
     await handle(page, 'Bebidas').press('ArrowUp')
@@ -92,7 +92,7 @@ test.describe('Tienda: orden de las secciones', () => {
     await expect(restablecer).toBeDisabled()
   })
 
-  test('restablecer se puede deshacer', async ({ page }) => {
+  test('reset can be undone', async ({ page }) => {
     const restablecer = page.getByRole('button', { name: 'Orden habitual de un súper' })
     await handle(page, 'Bebidas').press('ArrowUp')
     await expect(secciones(page).nth(5)).toContainText('Bebidas')
@@ -106,12 +106,12 @@ test.describe('Tienda: orden de las secciones', () => {
     await expect(restablecer).toBeEnabled()
   })
 
-  test('renombrar la tienda se ve en el Modo Objetivo', async ({ page }) => {
+  test('renaming the store shows in target mode', async ({ page }) => {
     const campo = page.getByLabel('Nombre de la tienda')
     await campo.fill('Mercadona de casa')
     await campo.press('Enter')
     await nav(page, 'Comprar')
-    // Esperar a la pantalla: en Tiendas el nombre también sale (selector y texto) y chocaría.
+    // Wait for the screen: in Stores the name also appears (picker and text) and would clash.
     await expect(page.locator('#objetivo')).toBeVisible()
     await expect(page.getByText('Mercadona de casa')).toBeVisible()
   })

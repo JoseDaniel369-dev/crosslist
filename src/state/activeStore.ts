@@ -1,12 +1,12 @@
 /**
- * Tienda activa de este dispositivo. Cada móvil elige la suya: quien compra en Lidl mientras otro
- * compra en Mercadona no debe cambiarle el recorrido al otro. Se guarda en localStorage.
+ * This device's active store. Each phone picks its own: whoever shops at Lidl while someone else
+ * shops at Mercadona must not change the other one's route. It is saved in localStorage.
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
 interface ActiveStoreState {
-  /** `null` = la habitual del hogar (ver `pickActiveStore`). */
+  /** `null` = the household's usual store (see `pickActiveStore`). */
   storeId: string | null
   choose: (storeId: string | null) => void
 }

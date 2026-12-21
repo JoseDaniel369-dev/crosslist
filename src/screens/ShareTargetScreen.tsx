@@ -6,9 +6,9 @@ import { useShopSession } from '../state/shopSession'
 import { useAddItems } from '../state/useAddItems'
 
 /**
- * Destino de «Compartir» en Android: una lista que llega de WhatsApp o de las notas se ve ya
- * entendida y clasificada (el mismo panel de pegar) y se añade con un toque. Solo existe donde el
- * sistema ofrece CrossList como destino al compartir (Web Share Target, Android).
+ * «Compartir» target on Android: a list arriving from WhatsApp or notes is shown already
+ * understood and sorted (the same paste panel) and is added with one tap. It only exists where the
+ * system offers CrossList as a share target (Web Share Target, Android).
  */
 export function ShareTargetScreen() {
   const navigate = useNavigate()
@@ -18,14 +18,14 @@ export function ShareTargetScreen() {
   const order = useShopSession((s) => s.sectionOrder)
   const { memory, add } = useAddItems(items)
 
-  // El texto compartido viene en `text`; algunas apps lo mandan en `title` y la dirección en `url`.
+  // The shared text comes in `text`; some apps send it in `title` and the address in `url`.
   const shared = useMemo(
     () => params.get('text') || params.get('title') || params.get('url') || '',
     [params],
   )
   const [text, setText] = useState(shared)
 
-  // Sin la lista cargada no se sabría qué productos ya están y se duplicarían en vez de sumar.
+  // Without the list loaded we would not know which products are already there, and they would be duplicated instead of added up.
   if (!ready) return null
 
   return (

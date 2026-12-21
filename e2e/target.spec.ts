@@ -4,7 +4,7 @@ import { addByTyping, createHousehold } from './helpers'
 const panel = (page: Page) => page.locator('section[aria-labelledby="objetivo"]')
 const objetivo = (page: Page) => page.locator('#objetivo')
 
-/** Arrastra con el puntero dentro del panel, en pasos, como un dedo. */
+/** Drags with the pointer inside the board, in steps, like a finger. */
 async function drag(page: Page, dx: number) {
   const box = (await panel(page).boundingBox())!
   const y = box.y + 20
@@ -15,34 +15,34 @@ async function drag(page: Page, dx: number) {
   await page.mouse.up()
 }
 
-test.describe('Modo Objetivo: deslizar', () => {
+test.describe('Target mode: swipe', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/probar')
     await expect(objetivo(page)).toHaveText('Objetivo: Plátanos de Canarias')
   })
 
-  test('deslizar a la derecha mete al carro', async ({ page }) => {
+  test('swiping right puts it in the cart', async ({ page }) => {
     await drag(page, 220)
     await expect(objetivo(page)).toHaveText('Objetivo: Tomates pera')
     await expect(page.getByText('Total en el carro: 1,89 €')).toBeAttached()
   })
 
-  test('deslizar a la izquierda salta', async ({ page }) => {
+  test('swiping left skips', async ({ page }) => {
     await drag(page, -220)
     await expect(objetivo(page)).toHaveText('Objetivo: Tomates pera')
     await expect(page.getByText('MÁS TARDE').first()).toBeVisible()
   })
 
-  test('un arrastre corto no hace nada y el panel vuelve a su sitio', async ({ page }) => {
+  test('a short drag does nothing and the board goes back to its place', async ({ page }) => {
     await drag(page, 40)
     await expect(objetivo(page)).toHaveText('Objetivo: Plátanos de Canarias')
-    // Vuelve a su sitio con una transición corta: se espera a que termine.
+    // It goes back with a short transition: wait for it to end.
     await expect
       .poll(async () => Math.abs((await panel(page).boundingBox())!.x - 16))
       .toBeLessThan(2)
   })
 
-  test('tocar el campo de precio no inicia el gesto', async ({ page }) => {
+  test('tapping the price field does not start the gesture', async ({ page }) => {
     const precio = page.getByRole('textbox', { name: 'Precio por unidad, en euros' })
     const box = (await precio.boundingBox())!
     await page.mouse.move(box.x + 20, box.y + 10)
@@ -53,13 +53,13 @@ test.describe('Modo Objetivo: deslizar', () => {
   })
 })
 
-test.describe('Vista Lista', () => {
+test.describe('List view', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/probar')
     await page.getByRole('button', { name: 'Ver la lista completa' }).click()
   })
 
-  test('tachar en su sitio: la fila no cambia de posición', async ({ page }) => {
+  test('crossing off in place: the row does not change position', async ({ page }) => {
     const fila = page.getByRole('button', { name: /^Plátanos de Canarias/ })
     const antes = (await fila.boundingBox())!.y
     await fila.click()
@@ -68,7 +68,7 @@ test.describe('Vista Lista', () => {
     await expect(page.getByText(/Total en el carro: [1-9]/)).toBeAttached()
   })
 
-  test('tocar de nuevo la reabre; «No hay» y deshacer', async ({ page }) => {
+  test('tapping again reopens it; «No hay» and undo', async ({ page }) => {
     const fila = page.getByRole('button', { name: /^Plátanos de Canarias/ })
     await fila.click()
     await fila.click()
@@ -83,13 +83,13 @@ test.describe('Vista Lista', () => {
     await expect(page.getByText('No hay ·')).toHaveCount(0)
   })
 
-  test('se vuelve al Modo Objetivo', async ({ page }) => {
+  test('you can go back to target mode', async ({ page }) => {
     await page.getByRole('button', { name: 'Volver al Modo Objetivo' }).click()
     await expect(objetivo(page)).toBeAttached()
   })
 })
 
-test.describe('Compra real: celebraciones y añadir sobre la marcha', () => {
+test.describe('Real trip: celebrations and adding on the go', () => {
   test.beforeEach(async ({ page }) => {
     await createHousehold(page)
     await addByTyping(page, 'leche')
@@ -100,28 +100,28 @@ test.describe('Compra real: celebraciones y añadir sobre la marcha', () => {
     await expect(objetivo(page)).toHaveText('Objetivo: Leche')
   })
 
-  test('al completar la sección se avisa y al terminar sale «Todo listo»', async ({ page }) => {
+  test('completing the section is announced and finishing shows «Todo listo»', async ({ page }) => {
     await page.getByRole('button', { name: 'Al carro' }).click()
     await expect(page.getByText('Lácteos completada')).toBeVisible()
     await expect(objetivo(page)).toHaveText('Todo listo')
     await expect(page.getByRole('button', { name: 'Terminar compra' })).toBeVisible()
   })
 
-  test('«¡Se te olvidaba algo?» añade y entra en la cola', async ({ page }) => {
+  test('«¿Se te olvidaba algo?» adds and joins the queue', async ({ page }) => {
     await page.getByRole('button', { name: /Se te olvidaba algo/ }).click()
     const campo = page.getByLabel('Añadir un producto')
     await campo.fill('tomates')
     await campo.press('Enter')
     await expect(page.getByText('Añadido:')).toBeVisible()
     await page.getByRole('button', { name: 'Listo' }).click()
-    // Frutas y verduras va antes que lácteos: el recién añadido pasa a ser el objetivo.
+    // Fruit and vegetables come before dairy: the newly added product becomes the target.
     await expect(objetivo(page)).toHaveText('Objetivo: Tomates')
   })
 
-  test('terminar la compra la guarda y vuelve a la lista vacía', async ({ page }) => {
+  test('finishing the trip saves it and goes back to the empty list', async ({ page }) => {
     await page.getByRole('button', { name: 'Al carro' }).click()
     await page.getByRole('button', { name: 'Terminar compra' }).click()
-    // Al terminar se ve el resumen de la compra; de ahí se vuelve a la lista, ya vacía.
+    // Finishing shows the trip summary; from there you go back to the list, now empty.
     await expect(page.getByRole('heading', { name: 'Compra terminada' })).toBeAttached()
     await page.getByRole('link', { name: 'Volver a la lista' }).click()
     await expect(page.getByLabel('Añadir un producto')).toBeVisible()
@@ -129,7 +129,7 @@ test.describe('Compra real: celebraciones y añadir sobre la marcha', () => {
   })
 })
 
-test('los ajustes de la compra se guardan en el dispositivo', async ({ page }) => {
+test('the shopping settings are saved on the device', async ({ page }) => {
   await createHousehold(page)
   await page
     .getByRole('navigation', { name: 'Principal' })
@@ -143,7 +143,7 @@ test('los ajustes de la compra se guardan en el dispositivo', async ({ page }) =
   await expect(page.getByRole('switch', { name: 'Sonido' })).toHaveAttribute('aria-checked', 'true')
 })
 
-test('el tema y el alto contraste se aplican, se guardan y no parpadean al recargar', async ({
+test('theme and high contrast are applied, saved and do not flicker on reload', async ({
   page,
 }) => {
   await createHousehold(page)

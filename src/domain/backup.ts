@@ -1,7 +1,7 @@
 /**
- * Copia de seguridad del hogar en JSON: tiendas, memoria de productos, plantillas y compras.
- * La lista viva no se incluye (es efímera) ni las personas: los uid no sirven fuera del hogar.
- * `parseBackup` valida y recorta a los límites de las reglas para que importar nunca falle por eso.
+ * Household backup in JSON: stores, product memory, templates and trips.
+ * The live list is not included (it is ephemeral), nor are the people: uids are useless outside the household.
+ * `parseBackup` validates and trims to the rules limits so an import never fails because of them.
  */
 import { DEFAULT_SECTION_ORDER, sectionOrOther, type SectionId } from '../data/sections'
 import { MAX_NAME } from './addItems'
@@ -11,10 +11,10 @@ import type { ProductMemory, ProductPrice, Store, Trip } from './types'
 
 export const BACKUP_APP = 'crosslist'
 export const BACKUP_VERSION = 1
-/** Tope de compras que se importan (las reglas no limitan, pero un archivo ajeno no debe desbordar). */
+/** Cap on imported trips (the rules have no limit, but a foreign file must not overflow). */
 export const MAX_BACKUP_TRIPS = 500
 export const MAX_BACKUP_PRODUCTS = 2000
-/** Un archivo de copia razonable pesa pocos cientos de KB. */
+/** A reasonable backup file weighs a few hundred KB. */
 export const MAX_BACKUP_BYTES = 5 * 1024 * 1024
 
 export interface BackupTrip {
@@ -101,7 +101,7 @@ const int = (v: unknown, min: number, max: number): number | null =>
 
 const MAX_MS = 8.64e15
 
-/** Los ids de documento no pueden llevar `/` ni ser `.`/`..`. */
+/** Document ids cannot contain `/` or be `.`/`..`. */
 const docId = (v: unknown): string | null => {
   const t = text(v, 64)
   return t && !t.includes('/') && t !== '.' && t !== '..' && !t.startsWith('__') ? t : null
@@ -115,7 +115,7 @@ function parseStore(raw: unknown): Store | null {
   const order: SectionId[] = Array.isArray(raw.sectionOrder)
     ? [...new Set<SectionId>(raw.sectionOrder.map((s: unknown) => sectionOrOther(s)))]
     : []
-  // Las secciones que falten se añaden al final, como hace la app con tiendas antiguas.
+  // Missing sections are appended at the end, as the app does with old stores.
   const sectionOrder: SectionId[] = [
     ...order,
     ...DEFAULT_SECTION_ORDER.filter((s) => !order.includes(s)),
@@ -223,7 +223,7 @@ function list<T>(raw: unknown, parse: (v: unknown) => T | null, max: number): T[
 
 export type ParseResult = { ok: true; backup: Backup } | { ok: false; reason: string }
 
-/** Lee un archivo de copia. Lo que no sea de CrossList o esté roto se rechaza con un motivo claro. */
+/** Reads a backup file. Anything that is not from CrossList or is broken is rejected with a clear reason. */
 export function parseBackup(raw: string): ParseResult {
   if (raw.length > MAX_BACKUP_BYTES) return { ok: false, reason: 'El archivo es demasiado grande.' }
   let data: unknown

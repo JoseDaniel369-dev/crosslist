@@ -9,7 +9,7 @@ import {
 import { makeItem } from './testItems'
 
 describe('itemsToTemplate', () => {
-  it('guarda lo pendiente y suma cantidades de lo repetido', () => {
+  it('saves what is pending and adds up quantities of repeated items', () => {
     const items = [
       makeItem({ id: 'a', name: 'Leche', normName: 'leche', qty: 2 }),
       makeItem({ id: 'b', name: 'Leche', normName: 'leche', qty: 3 }),
@@ -22,7 +22,7 @@ describe('itemsToTemplate', () => {
     ])
   })
 
-  it('no pasa del límite de productos', () => {
+  it('does not go over the product limit', () => {
     const many = Array.from({ length: MAX_TEMPLATE_ITEMS + 20 }, (_, i) =>
       makeItem({ id: `i${i}`, name: `P${i}`, normName: `p${i}` }),
     )
@@ -31,7 +31,7 @@ describe('itemsToTemplate', () => {
 })
 
 describe('sanitizeTemplateItems', () => {
-  it('descarta lo que no es un producto y recorta a los límites de las reglas', () => {
+  it('drops what is not a product and trims to the rules limits', () => {
     const items = sanitizeTemplateItems([
       { name: '  Carbón ', qty: 2.9, unit: '  saco ' },
       { name: '', qty: 1 },
@@ -49,20 +49,20 @@ describe('sanitizeTemplateItems', () => {
     expect(items[2]).toEqual({ name: 'Hielo', qty: null, unit: null })
   })
 
-  it('algo que no es una lista queda vacío', () => {
+  it('something that is not a list ends up empty', () => {
     expect(sanitizeTemplateItems('carbón')).toEqual([])
     expect(sanitizeTemplateItems(undefined)).toEqual([])
   })
 })
 
-describe('templateToParsed y nombre', () => {
-  it('la plantilla se convierte en productos para añadir', () => {
+describe('templateToParsed and name', () => {
+  it('the template turns into products to add', () => {
     expect(templateToParsed({ items: [{ name: 'Carbón', qty: 2, unit: null }] })).toEqual([
       { name: 'Carbón', qty: 2, unit: null },
     ])
   })
 
-  it('limpia el nombre', () => {
+  it('cleans the name', () => {
     expect(cleanTemplateName('  Barbacoa   de  verano ')).toBe('Barbacoa de verano')
     expect(cleanTemplateName('   ')).toBeNull()
     expect(cleanTemplateName('x'.repeat(60))).toHaveLength(40)

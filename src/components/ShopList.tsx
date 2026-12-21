@@ -8,15 +8,15 @@ interface ShopListProps {
   items: readonly Item[]
   order: readonly SectionId[]
   ranks?: Ranks
-  /** Pendiente → al carro; en el carro o «no hay» → vuelve a pendiente. */
+  /** Pending → into the cart; in the cart or «no hay» → back to pending. */
   onToggle: (item: Item) => void
   onMissing: (item: Item) => void
 }
 
 /**
- * Vista Lista de la compra: todo en el orden del recorrido y cada producto
- * tachado EN SU SITIO (no salta de posición bajo el dedo). Tocar la fila lo
- * mete al carro; tocarla de nuevo lo reabre. «No hay» va aparte a la derecha.
+ * Shopping List view: everything in route order and each product
+ * crossed off IN PLACE (it does not jump under the finger). Tapping the row
+ * puts it in the cart; tapping it again reopens it. «No hay» is separate, on the right.
  */
 export function ShopList({ items, order, ranks, onToggle, onMissing }: ShopListProps) {
   const groups = groupBySection(items, order, ranks)
@@ -76,7 +76,7 @@ export function ShopList({ items, order, ranks, onToggle, onMissing }: ShopListP
                         )}
                       </span>
                     </button>
-                    {/* Siempre ocupa su sitio: la fila no cambia de ancho al tacharla. */}
+                    {/* Always takes its space: the row does not change width when crossed off. */}
                     <span className="grid w-14 shrink-0 place-items-center">
                       {item.status === 'pending' && (
                         <button

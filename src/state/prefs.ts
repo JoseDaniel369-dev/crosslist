@@ -1,31 +1,31 @@
 /**
- * Preferencias de este dispositivo para la compra. Se guardan en localStorage
- * (no viajan con el hogar: cada móvil tiene sus gustos y sus capacidades).
+ * This device's shopping preferences. They are saved in localStorage
+ * (they do not travel with the household: each phone has its own tastes and capabilities).
  */
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { Theme } from '../lib/theme'
 
 export interface Prefs {
-  /** Lee en voz alta el objetivo. */
+  /** Reads the target aloud. */
   voice: boolean
-  /** Vibración corta al resolver un producto (solo Android). */
+  /** Short vibration when resolving a product (Android only). */
   vibration: boolean
-  /** Un tic suave al meter al carro. */
+  /** A soft tick when putting something in the cart. */
   sound: boolean
-  /** Mantiene la pantalla encendida durante la compra. */
+  /** Keeps the screen on during the trip. */
   keepAwake: boolean
-  /** Aspecto: el del sistema, claro u oscuro. */
+  /** Appearance: the system one, light or dark. */
   theme: Theme
-  /** Blanco y negro puros. */
+  /** Pure black and white. */
   contrast: boolean
-  /** Modo zen: sin puntuación, logros, sonidos ni confeti. */
+  /** Zen mode: no score, achievements, sounds or confetti. */
   zen: boolean
-  /** Mano con la que se empuja el carro: los botones y el gesto de deslizar se colocan de ese lado. */
+  /** Hand that pushes the cart: the buttons and the swipe gesture are placed on that side. */
   hand: 'right' | 'left'
-  /** Marcador amistoso en las compras en equipo. */
+  /** Friendly leaderboard on team trips. */
   scoreboard: boolean
-  /** Número de pendientes en el icono de la app (Badging API). */
+  /** Number of pending products on the app icon (Badging API). */
   badge: boolean
   set: (changes: Partial<Omit<Prefs, 'set'>>) => void
 }

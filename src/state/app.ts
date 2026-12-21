@@ -1,7 +1,7 @@
 /**
- * Estado de la aplicación: sesión, hogar al que pertenece este dispositivo,
- * sus miembros, la tienda y la memoria de productos. Lo rellena `sync.ts`
- * desde Firestore; las pantallas solo lo leen.
+ * App state: session, the household this device belongs to,
+ * its members, the store and the product memory. `sync.ts` fills it
+ * from Firestore; screens only read it.
  */
 import { create } from 'zustand'
 import type { Gamification } from '../domain/achievements'
@@ -15,23 +15,23 @@ export interface AppState {
   phase: Phase
   error: string | null
   uid: string | null
-  /** Hogar de este dispositivo (guardado en localStorage). */
+  /** This device's household (saved in localStorage). */
   householdId: string | null
   household: Household | null
-  /** `true` cuando ya se sabe si el hogar existe y se puede leer. */
+  /** `true` once it is known whether the household exists and can be read. */
   householdChecked: boolean
   members: Member[]
-  /** Todas las tiendas del hogar. */
+  /** All the household's stores. */
   stores: Store[]
-  /** La tienda activa en este dispositivo (ver `state/activeStore.ts`). */
+  /** The active store on this device (see `state/activeStore.ts`). */
   store: Store | null
   products: Map<string, ProductMemory>
-  /** Compras recientes (la más nueva primero). */
+  /** Recent trips (newest first). */
   trips: Trip[]
-  /** Progreso de juego del hogar; `null` mientras no se ha ganado nada. */
+  /** Household game progress; `null` while nothing has been earned. */
   gamification: Gamification | null
   templates: Template[]
-  /** Quién está comprando ahora y por dónde va. */
+  /** Who is shopping right now and where they are. */
   sessions: Session[]
 }
 
@@ -52,7 +52,7 @@ export const useApp = create<AppState>()(() => ({
   sessions: [],
 }))
 
-/** Mi ficha de miembro, si ya existe. */
+/** My member profile, if it exists already. */
 export function selectMe(state: AppState): Member | null {
   return state.members.find((m) => m.uid === state.uid) ?? null
 }

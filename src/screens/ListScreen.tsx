@@ -215,7 +215,7 @@ export function ListScreen() {
               <ClipboardPaste aria-hidden className="size-6" strokeWidth={2.5} />
               Pegar lista
             </button>
-            {/* Siempre presente: si apareciera al llegar los productos, «Pegar lista» cambiaría de ancho. */}
+            {/* Always present: if it appeared when the products arrive, «Pegar lista» would change width. */}
             <button
               type="button"
               onClick={() => void share()}
@@ -278,7 +278,7 @@ export function ListScreen() {
 }
 
 interface ItemLineProps {
-  /** Posición para escalonar la entrada de la fila. */
+  /** Position used to stagger the row entrance. */
   index: number
   item: Item
   open: boolean
@@ -289,7 +289,7 @@ interface ItemLineProps {
   onDelete: () => void
 }
 
-/** Un producto: tachado en su sitio si ya está en el carro, con «No hay» escrito si no había. */
+/** A product: crossed off in place if it is already in the cart, with «No hay» written if it was not available. */
 function ItemLine({
   index,
   item,
@@ -301,8 +301,8 @@ function ItemLine({
   onDelete,
 }: ItemLineProps) {
   const done = item.status === 'cart'
-  // La marca del carro solo salta cuando el producto pasa al carro con la pantalla abierta: al volver
-  // a la pestaña, lo que ya estaba en el carro aparece quieto. Estado derivado, sin efectos.
+  // The cart mark only pops when the product goes into the cart with the screen open: on returning
+  // to the tab, what was already in the cart appears still. Derived state, no effects.
   const [cart, setCart] = useState({ done, pop: false })
   if (cart.done !== done) setCart({ done, pop: done || cart.pop })
   const amount = [itemAmount(item), itemPartialNote(item)].filter(Boolean).join(' · ')

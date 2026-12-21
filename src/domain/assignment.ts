@@ -1,12 +1,12 @@
 /**
- * Repartir la compra: cada persona se queda con unas secciones del recorrido y su cola se reduce a
- * ellas. El reparto es de secciones enteras y contiguas (cada uno recorre un tramo del súper sin
- * cruzarse con el otro), equilibradas por el número de productos pendientes.
+ * Splitting the trip: each person takes some sections of the route and their queue shrinks to
+ * them. The split is made of whole, contiguous sections (each one walks a stretch of the store without
+ * crossing the other), balanced by the number of pending products.
  */
 import { MAX_TRIP_MS } from './pace'
 import type { Item, SectionId } from './types'
 
-/** Reparte todas las secciones, en orden de recorrido, entre `people` personas. */
+/** Splits every section, in route order, between `people` people. */
 export function splitSections(
   items: readonly Pick<Item, 'sectionId' | 'status'>[],
   order: readonly SectionId[],
@@ -19,7 +19,7 @@ export function splitSections(
   }
   const total = [...pending.values()].reduce((a, b) => a + b, 0)
 
-  // Con menos secciones con productos que personas, solo se reparte entre quienes tengan algo.
+  // With fewer sections with products than people, only split among whoever gets something.
   const withItems = order.filter((id) => (pending.get(id) ?? 0) > 0).length
   const groups = Math.max(Math.min(count, withItems), 1)
   const result: SectionId[][] = Array.from({ length: groups }, () => [])
@@ -28,7 +28,7 @@ export function splitSections(
   let accumulated = 0
   for (const id of order) {
     const weight = pending.get(id) ?? 0
-    // Se pasa a la siguiente persona al alcanzar su parte (y solo si hay algo ya en su tramo).
+    // Move to the next person when their share is reached (and only if their stretch already has something).
     if (
       group < groups - 1 &&
       result[group]!.length > 0 &&
@@ -43,7 +43,7 @@ export function splitSections(
   return result
 }
 
-/** Los productos que me tocan: con reparto, solo los de mis secciones; sin él, todos. */
+/** The products that are mine: with a split, only those in my sections; without one, all of them. */
 export function inAssignment<T extends Pick<Item, 'sectionId'>>(
   items: readonly T[],
   assigned: readonly SectionId[],
@@ -53,7 +53,7 @@ export function inAssignment<T extends Pick<Item, 'sectionId'>>(
   return items.filter((it) => mine.has(it.sectionId))
 }
 
-/** Un reparto de hace más de lo que dura una compra es de otro día: no se aplica. */
+/** A split older than a trip lasts is from another day: it is not applied. */
 export function assignmentIsLive(updatedAt: number | null, now: number): boolean {
   return updatedAt !== null && now - updatedAt >= 0 && now - updatedAt <= MAX_TRIP_MS
 }
