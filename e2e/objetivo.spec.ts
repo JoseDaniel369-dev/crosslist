@@ -121,6 +121,9 @@ test.describe('Compra real: celebraciones y añadir sobre la marcha', () => {
   test('terminar la compra la guarda y vuelve a la lista vacía', async ({ page }) => {
     await page.getByRole('button', { name: 'Al carro' }).click()
     await page.getByRole('button', { name: 'Terminar compra' }).click()
+    // Al terminar se ve el resumen de la compra; de ahí se vuelve a la lista, ya vacía.
+    await expect(page.getByRole('heading', { name: 'Compra terminada' })).toBeAttached()
+    await page.getByRole('link', { name: 'Volver a la lista' }).click()
     await expect(page.getByLabel('Añadir un producto')).toBeVisible()
     await expect(page.getByText('La lista está vacía')).toBeVisible()
   })

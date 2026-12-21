@@ -111,6 +111,8 @@ test.describe('Tienda: orden de las secciones', () => {
     await campo.fill('Mercadona de casa')
     await campo.press('Enter')
     await nav(page, 'Comprar')
+    // Esperar a la pantalla: en Tiendas el nombre también sale (selector y texto) y chocaría.
+    await expect(page.locator('#objetivo')).toBeVisible()
     await expect(page.getByText('Mercadona de casa')).toBeVisible()
   })
 })
