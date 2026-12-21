@@ -28,7 +28,7 @@ La F1 está terminada y desplegada (<https://croist-930bd.web.app>, alias `prod`
 
 ## Convenciones
 
-- **Idioma**: UI, textos y comentarios en español de España. Identificadores de código en inglés.
+- **Idioma**: UI, textos, comentarios y documentación de `docs/` en español de España. Identificadores de código en inglés. **`README.md` va en inglés** (decisión del usuario del 21/12/2026, como en su repo JfooD).
 - **Vocabulario de la UI**:
   - "Modo Objetivo": el modo guiado.
   - "objetivo": el producto actual.

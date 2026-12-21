@@ -2,164 +2,217 @@
 
 [![CI](https://github.com/JoseDaniel369-dev/crosslist/actions/workflows/ci.yml/badge.svg)](https://github.com/JoseDaniel369-dev/crosslist/actions/workflows/ci.yml)
 
-**Tu lista de la compra que te guía por el súper.**
+**The shopping list that walks you through the supermarket.**
 
-CrossList fija un **objetivo** ("Ve a por: Leche"). Lo metes en el carro, se tacha con una animación y aparece el siguiente, en el orden del recorrido de tu supermercado. Por el camino:
+CrossList is an **offline-first progressive web app** (React, TypeScript, Firebase) that guides your shopping trip live. It pins a **target** on screen ("Go get: Milk"). You put it in the cart, it gets crossed off with an animation and the next one appears, in the order you walk through your store. Along the way you can log what each product costs and see the running total, follow your progress and, if you shop as a couple or a family, stay in sync in real time.
 
-- apuntas lo que cuesta cada producto y ves el total en vivo;
-- sigues tu progreso;
-- y, si compras en pareja, os sincronizáis al instante.
+> **Completely free.** No ads, no subscription, no sign-up and no paywalled features. It installs on Android and iPhone straight from the browser.
 
-Gratis, sin anuncios, sin registro, funciona sin cobertura y se instala en Android e iPhone.
+> **Try it:** <https://croist-930bd.web.app>. There is a sample list to test the guided mode without creating anything.
 
-> **Estado:** las **fases 1 y 2 están terminadas y publicadas** en <https://croist-930bd.web.app>, y se han probado en un móvil real.
-> El plan completo (funcionalidades, modelo de datos, decisiones y el orden de construcción de la F1 y la F2) está en [docs/PLAN.md](docs/PLAN.md).
+> The app interface is in Spanish (it targets shoppers in Spain and a Spanish product dictionary). Code identifiers and this README are in English; code comments and the project docs in `docs/` are in Spanish.
 
-## ¿Por qué?
+## Why CrossList?
 
-Apuntar la lista en un mensaje obliga a releerla entera cada vez que coges algo. Las apps gratuitas (Bring!, Listonic…) tachan bien, pero **ninguna te guía producto a producto** en español, en Android e iPhone y gratis. CrossList nace para eso.
+Keeping the list in a chat message means rereading all of it every time you pick something up. Free list apps (Bring!, Listonic…) are good at crossing things off, but **none of them guides you product by product**, in Spanish, on Android and iPhone, for free. CrossList was built for that:
 
-## Funcionalidades
+- It works **without coverage**: the list lives in an offline cache on your phone and syncs when the network is back.
+- **No account** and no tracking: you start anonymously; linking a Google account is optional and only used to recover your household on another phone.
+- It runs entirely on Firebase's free Spark plan, so it costs nothing to use or to host.
 
-**F1** = primera versión · **F2** = segunda versión
+## Highlights
 
-### 🎯 Modo Objetivo (el núcleo)
+- **Target mode:** a split-flap "departures board" shows the current product (name, quantity, note, aisle and price). "Al carro" (to the cart) is a giant button in the thumb zone or a swipe; Skip, Not available and **Undo** are always there.
+- **Store route:** products are queued in the order of your store's sections. Each store has its own order, editable by dragging, and the app **learns the route** from the order in which you cross things off.
+- **Prices and budget:** a big numeric keypad for the price, a live total, price × quantity, last price suggested in one tap, price rise and drop alerts, an optional budget bar and estimates ("~€12 left").
+- **Real-time household:** share the list with an invite link; see who added and who crossed off each product, who is shopping right now and in which section, and split the trip by sections.
+- **Paste from WhatsApp:** paste a list from a message; quantities are detected, bullets removed and duplicates merged. Products are filed into sections automatically, and corrections are remembered.
+- **Progress and history:** "7 of 18", a section map, a trip timer with an estimated time left, a summary at the end, trip history, repeat a past trip and spending stats.
+- **Tasteful gamification:** a score for each trip, records, streaks and achievements. **Zen mode** turns it all off.
+- **Quality:** 370+ unit tests, 70+ security-rule tests against the Firestore emulator, Playwright end-to-end tests on iPhone 13 (WebKit) and Pixel 7 (Chromium), strict TypeScript, ESLint, Prettier and CI on every push.
 
-- **F1** Un **panel de salidas** fija el objetivo actual: nombre en paletas, cantidad, nota, sección y precio.
-- **F1** **"Al carro"** con un botón gigante o deslizando: las paletas giran hacia el siguiente y puedes deshacer al momento.
-- **F1** Debajo se ven "Siguiente: X" y la cola de próximos productos.
-- **F1** **"Lo tengo delante"**: coge cualquier producto de la cola sin romper el orden.
-- **F1** Saltar, No hay y **Deshacer siempre**.
-- **F1** Aviso al cambiar de sección, vista Lista alternativa (el producto se tacha en su sitio) y productos añadidos sobre la marcha.
-- **F1** Voz opcional ("Ve a por: leche, 2 unidades"), vibración y pantalla siempre encendida.
-- **F2** Cantidades parciales (hay 4 de 6) y modo zurdo/diestro.
+## Tech stack
 
-### 💶 Precio y total
+| Area     | Technologies                                                                                      |
+| -------- | ------------------------------------------------------------------------------------------------- |
+| App      | PWA · React 19 · TypeScript 6 · Vite 8 · React Router                                             |
+| Styling  | Tailwind CSS v4, self-hosted Sofia Sans, CSS-only motion (no animation library)                   |
+| State    | Zustand (shopping session) · Firestore real-time listeners (data)                                 |
+| Backend  | Firebase on the free Spark plan: anonymous and Google Auth, Firestore with offline cache, Hosting |
+| PWA      | vite-plugin-pwa (Workbox) · @vite-pwa/assets-generator · Web Share Target · Badging · Wake Lock   |
+| Tests    | Vitest · @firebase/rules-unit-testing (emulator) · Playwright (iPhone 13 and Pixel 7)             |
+| Delivery | Firebase Hosting · GitHub Actions (CI)                                                            |
 
-- **F1** Teclado grande para apuntar el precio al meter cada producto en el carro (opcional).
-- **F1** **Total acumulado en vivo**, precio × cantidad automático y último precio sugerido a un toque.
-- **F2** Avisos de subidas y bajadas de precio, **presupuesto** con barra y estimaciones ("te faltan ~12 €").
+## Repository structure
 
-### 📊 Progreso
+```
+src/
+  main.tsx, App.tsx, routes.tsx   bootstrapping, app frame and routes
+  lib/         firebase.ts (init, offline cache, emulators) and browser APIs
+  domain/      types and pure logic with tests (parseList, categorize, queue, pricing, learning, scoring…)
+  data/        supermarket sections and the product dictionary
+  api/         the only layer that talks to Firestore (households, items, trips, presence, templates…)
+  state/       shopping session, household and preferences (Zustand)
+  screens/     List, Shop (target mode), Summary, History, Stores, Settings, Join, Share
+  components/  reusable UI pieces
+tests/rules/   tests for firestore.rules
+e2e/           Playwright tests at phone size
+docs/          PLAN.md (plan and decisions), ESTADO.md (current status), PUESTA-EN-MARCHA.md (dev setup), design/
+scripts/       instalar-skills.sh (project skills for Claude Code)
+.github/       ci.yml: formatting, types, lint, unit, rules and E2E tests and build on every push
+DESIGN.md      "Departures board" design system
+PRODUCT.md     users, purpose and tone of the product
+```
 
-- **F1** Progreso ("7 de 18"), progreso por sección y **mapa de secciones** del recorrido.
-- **F2** Cronómetro, tiempo restante estimado, pendientes en el icono de la app y resumen al terminar.
+## Architecture notes
 
-### 🏆 Gamificación (elegante y desactivable con el Modo zen)
+- **Strict layers.** `src/domain` holds pure functions (no Firebase, no React), each with its `*.test.ts` next to it. `src/api` is the only place that talks to Firestore and converts `Timestamp` into epoch milliseconds. Screens and components only consume `api` and `state`.
+- **Offline-first and optimistic.** Firestore runs with `persistentLocalCache`, so everything works without a network. Writes are fired without `await` during an interaction: the UI never waits for the network and there are no spinners.
+- **Crossed off in place.** A product that is crossed off never jumps away from under your finger, and every shopping action can be undone.
+- **Money in cents.** Prices are stored as integer cents to avoid floating-point errors and formatted with `Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })`.
+- **Route learning.** Each store keeps an exponential moving average (α = 0.4) of where each product shows up in your trips. Trips with fewer than 3 products, or crossed off in a burst, are ignored so they cannot spoil the order.
+- **Trips are history.** A finished trip is written once and never updated or deleted, so stats and records cannot be rewritten later.
+- **Security lives in the rules.** Only members can read or write a household. To join, a user can only add their own uid and must bring a valid invite code for that household. Every collection and field has its tests in `tests/rules/`. The Firebase web config is public by design.
+- **Motion with a budget.** UI motion is CSS only, under 300 ms, interruptible and with custom easing curves; `prefers-reduced-motion` is respected everywhere.
 
-- **F1** Micro-celebraciones: un tachado que da gusto, "¡Sección completada!" y confeti discreto al terminar.
-- **F2** **Puntuación de cada compra** (sin olvidos, ruta limpia, tiempo y presupuesto), récords, rachas, logros y marcador amistoso en equipo.
+## Features in detail
 
-### 📝 Planificar
+### 🎯 Target mode
 
-- **F1** Añadir con autocompletado: tu historial más ~690 productos de un diccionario propio (sin iconos).
-- **F1** **Pegar la lista desde WhatsApp**: detecta cantidades, quita viñetas y junta duplicados.
-- **F1** Clasificación automática por secciones (y recuerda tus correcciones), cantidad y nota, y compartir como texto.
-- **F2** "Lo de siempre", plantillas y compartir desde WhatsApp directamente a la app (Android).
+- The current product on a split-flap board: name, quantity, note, section code and price.
+- **"Al carro"** with a giant button or a swipe: the flaps turn to the next product and Undo is available right away.
+- "Next: X" and the queue of upcoming products underneath. **"It's right in front of me"**: take any product from the queue without breaking the order.
+- Skip (moves it to the end), Not available (kept for the next trip) and Undo.
+- A notice when you change section, an alternative List view (products are crossed off in place) and products added on the go, which slot into the queue.
+- **Partial quantities** (you need 6, there are only 4) and a **left/right-handed mode** that moves the buttons to your thumb.
+- Optional voice ("Ve a por: leche, 2 unidades"), vibration on Android and a screen that stays on.
 
-### 🏪 Tiendas y recorrido
+### 💶 Prices and total
 
-- **F1** Orden de secciones editable arrastrando; los congelados van al final.
-- **F2** Varias tiendas, y la app **aprende el recorrido** de cada una según el orden en que tachas.
+- A large numeric keypad to log the price as each product goes into the cart (optional).
+- **Live running total**, price × quantity and last price suggested in one tap.
+- Price rise and drop alerts, an optional **budget** with warnings at 80 % and 100 %, and estimates before and during the trip.
 
-### 👥 Compartir en tiempo real
+### 📊 Progress
 
-- **F1** Hogar compartido con un enlace de invitación y sincronización instantánea; se ve quién añadió y quién tachó cada producto.
-- **F2** Presencia en vivo ("Ana está en Lácteos · 5/12"), encargos en directo, repartir la compra por secciones y vincular Google.
+- "7 of 18", progress per section and a **section map** of the route.
+- Trip timer, estimated time left based on your pace, pending count on the app icon (Badging API) and a summary at the end.
 
-### 📈 Historial
+### 🏆 Gamification (switch it off with Zen mode)
 
-- **F2** Historial de compras, repetir una compra y estadísticas de gasto.
+- Micro-celebrations: a satisfying cross-off, "Section done!" and discreet confetti at the end.
+- **A score for each trip** (nothing forgotten, clean route, time and budget), records, streaks, achievements and a friendly leaderboard when shopping as a team.
 
-### ✨ Experiencia
+### 📝 Planning
 
-- Diseño propio pensado para una mano y animaciones físicas.
-- Respuesta instantánea y funcionamiento **sin cobertura**.
-- Tema claro, oscuro y alto contraste.
-- Accesible, instalable e incluye onboarding.
+- Quick add with autocomplete from your history plus a dictionary of ~690 products.
+- **Paste a list from WhatsApp** or your notes, with a preview.
+- Automatic filing into sections (your corrections are remembered for the whole household), quantity and note per product, and sharing the list as text.
+- "The usual" (your frequent products in one tap), templates, and sharing from WhatsApp straight into the app (Web Share Target, Android).
 
-## Stack
+### 🏪 Stores and route
 
-| Capa    | Tecnología                                                                          |
-| ------- | ----------------------------------------------------------------------------------- |
-| App     | PWA · React 19 · TypeScript · Vite · React Router                                   |
-| Estilos | Tailwind CSS v4                                                                     |
-| Estado  | Zustand (sesión de compra) · Firestore en tiempo real (datos)                       |
-| Backend | Firebase (plan gratuito): Auth anónima, Firestore con caché offline, Hosting        |
-| PWA     | vite-plugin-pwa (Workbox) · @vite-pwa/assets-generator                              |
-| Tests   | Vitest · @firebase/rules-unit-testing (emulador) · Playwright (iPhone 13 y Pixel 7) |
+- Several stores, each with its own section order, editable by dragging; frozen food goes last by default.
+- The app **learns the route** of each store from the order in which you cross things off.
 
-## Empezar
+### 👥 Real-time sharing
 
-Requisitos: **Node 24** (`.nvmrc`) y **Java 25+** (para los emuladores de Firebase). Para preparar un ordenador de desarrollo desde cero (git, skills de Claude Code, navegadores de los tests), sigue [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md).
+- A shared household with an invite link and instant sync; you can see who added and who crossed off each product.
+- **Live presence** ("Ana is in Dairy · 5/12"), live requests that show up highlighted in the shopper's queue, splitting the trip by sections, and linking a Google account.
 
-```bash
+### 📈 History and data
+
+- Trip history, repeat a past trip and spending stats per week, month and store.
+- Backup (export and import JSON) and "delete my data".
+
+### ✨ Experience
+
+- Own design for one-handed use: main action in the thumb zone and touch targets of 56 px or more.
+- Light, dark and high-contrast themes (AA contrast measured in all three), accessible, installable and with an onboarding that includes a sample list.
+
+## Requirements
+
+- **Node.js 24** (see `.nvmrc`).
+- **Java 25 or newer**, for the Firebase emulators.
+
+To set up a development machine from scratch (git, Claude Code skills, test browsers), follow [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md) (in Spanish).
+
+## Getting started
+
+```sh
 git clone https://github.com/JoseDaniel369-dev/crosslist.git
 cd crosslist
 npm ci
 npm run dev:emu
 ```
 
-`dev:emu` arranca los emuladores de Firebase y la app; no necesita un proyecto real.
+`dev:emu` starts the Firebase emulators and the app; it does not need a real Firebase project.
 
-- App: <http://localhost:5173>. Desde el móvil, en la misma Wi-Fi, usa la IP que muestra Vite.
-- Panel de los emuladores: <http://localhost:4000>
+- App: <http://localhost:5173>. From your phone on the same Wi-Fi, use the network address Vite prints.
+- Emulator UI: <http://localhost:4000>
 
-### Conectar con un proyecto real de Firebase
+## Deployment
 
-1. Crea un proyecto en <https://console.firebase.google.com> (plan Spark, sin tarjeta; sin Analytics).
-2. En **Authentication**, activa el proveedor _Anónimo_ y **desactiva** la «limpieza automática» de cuentas anónimas: borraría a los miembros del hogar que llevan tiempo sin entrar. _Google_ es opcional: solo hace falta para vincular una cuenta y recuperar el hogar en otro móvil (Ajustes → Cuenta); recuerda autorizar también el dominio de Hosting.
-3. Crea la **Firestore Database** en modo producción y en una región de la UE (el proyecto actual usa `eur3`).
-4. Registra una **app web**, ejecuta `cp .env.example .env.local` y rellénalo con su configuración (`.env.local` no se sube a git; las claves web de Firebase no son secretas: la seguridad la ponen las reglas).
-5. Añade el id de tu proyecto a `.firebaserc` con el alias `prod` (el alias `default` es `demo-crosslist`, para los emuladores).
-6. Ejecuta `npx firebase login`, publica las reglas y los índices con `npx firebase deploy --only firestore --project prod` y la web con `npm run deploy`.
+### Connect a real Firebase project
+
+1. Create a project at <https://console.firebase.google.com> (Spark plan, no card needed; no Analytics).
+2. In **Authentication**, enable the _Anonymous_ provider and **turn off** the automatic clean-up of anonymous accounts: it would delete household members who have not opened the app for a while. _Google_ is optional and only needed to link an account and recover the household on another phone (Settings → Account); the Hosting domain must be in the authorized domains.
+3. Create the **Firestore Database** in production mode and in an EU region (the current project uses `eur3`).
+4. Register a **web app**, run `cp .env.example .env.local` and fill it in with its config. `.env.local` is ignored by git; Firebase web keys are not secrets, the security rules are what protect the data.
+5. Add your project id to `.firebaserc` under the `prod` alias (the `default` alias is `demo-crosslist`, for the emulators).
+
+### Publish
+
+```sh
+npx firebase login
+npx firebase deploy --only firestore --project prod   # rules and indexes first
+npm run deploy                                         # build + Hosting
+```
+
+Always use the Firebase CLI pinned in `devDependencies` (`npx firebase …`). Publish the rules **before** the app whenever both change.
+
+### Install it on a phone
+
+There is nothing to download from a store: send the link and it opens in the browser.
+
+- **Android (Chrome):** menu ⋮ → "Install app" (or "Add to Home screen").
+- **iPhone (Safari):** Share button → "Add to Home Screen".
+- To shop together, send the **invite link** from Settings → "Invitar a alguien" instead of the plain link, so the other phone joins your household.
 
 ## Scripts
 
-| Script                                                  | Qué hace                                                             |
-| ------------------------------------------------------- | -------------------------------------------------------------------- |
-| `npm run dev`                                           | App contra el proyecto real (necesita `.env.local`)                  |
-| `npm run dev:emu`                                       | Emuladores + app en modo emulador                                    |
-| `npm run build`                                         | Typecheck + build de producción con service worker                   |
-| `npm run test`                                          | Tests unitarios (Vitest)                                             |
-| `npm run test:rules`                                    | Tests de las reglas de seguridad de Firestore (con el emulador)      |
-| `npm run e2e`                                           | Tests E2E en iPhone 13 (WebKit) y Pixel 7 (Chromium), con emuladores |
-| `npm run lint` · `npm run typecheck` · `npm run format` | Calidad de código                                                    |
-| `npm run pwa:assets`                                    | Regenera iconos y favicon a partir de `public/logo.svg`              |
-| `npm run deploy`                                        | Build y despliegue en Hosting **del proyecto real** (alias `prod`)   |
+| Script                                                  | What it does                                                           |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `npm run dev`                                           | App against the real project (needs `.env.local`)                      |
+| `npm run dev:emu`                                       | Emulators + app in emulator mode                                       |
+| `npm run build`                                         | Type check + production build with service worker                      |
+| `npm run test`                                          | Unit tests (Vitest)                                                    |
+| `npm run test:rules`                                    | Firestore security rules tests (with the emulator)                     |
+| `npm run e2e`                                           | E2E tests on iPhone 13 (WebKit) and Pixel 7 (Chromium), with emulators |
+| `npm run lint` · `npm run typecheck` · `npm run format` | Code quality                                                           |
+| `npm run pwa:assets`                                    | Regenerates icons and favicon from `public/logo.svg`                   |
+| `npm run deploy`                                        | Build and deploy to Hosting **on the real project** (`prod` alias)     |
 
-## Estructura
+## Checks
 
-```
-src/
-  main.tsx, App.tsx, routes.tsx   arranque, marco y rutas
-  lib/         firebase.ts (init + caché offline + emuladores) y APIs del navegador
-  domain/      tipos y lógica pura con tests (parseList, categorize, queue, pricing, progress…)
-  data/        secciones del súper y diccionario de productos
-  api/         acceso a Firestore (hogares, lista, catálogo; escrituras sin esperar)
-  state/       sesión de compra, hogar y preferencias (Zustand)
-  screens/     Lista, Comprar (Modo Objetivo), Resumen, Historial, Tiendas, Ajustes, Unirse, Compartir
-  components/  piezas de UI reutilizables
-tests/rules/   tests de firestore.rules
-e2e/           tests Playwright en tamaño móvil
-docs/          PLAN.md (plan y decisiones), ESTADO.md (dónde va el desarrollo), PUESTA-EN-MARCHA.md, design/ (boceto aprobado)
-scripts/       instalar-skills.sh (skills de Claude Code del proyecto)
-.github/       ci.yml: formato, tipos, lint, tests, reglas, E2E y build en cada push
-DESIGN.md      sistema de diseño "Panel de salidas"
+```sh
+npx prettier --check .
+npm run typecheck
+npm run lint
+npm run test
+npm run test:rules
+npm run e2e
+npm run build
 ```
 
-## Hoja de ruta
+`test:rules` and `e2e` start the Firebase emulators by themselves. The workflow `.github/workflows/ci.yml` repeats all these checks on every push.
 
-- [x] Investigación de mercado y plan
-- [x] Andamiaje: PWA, Firebase con emuladores, reglas de seguridad y tests
-- [x] Dirección de diseño "Panel de salidas" ([DESIGN.md](DESIGN.md)) y Modo Objetivo con la lista de ejemplo
-- [x] **F1**: dominio, hogar compartido, lista, Modo Objetivo, tienda con orden de secciones editable, pulido (temas, accesibilidad, layout) y despliegue en Firebase
-- [x] Probar la F1 en un móvil real con una compra de verdad (repetir en el otro sistema y sin cobertura)
-- [x] **F2** implementada (plan en [docs/PLAN.md §8](docs/PLAN.md), decisiones en §9): varias tiendas, precio avanzado y presupuesto, tiempo y resumen, aprendizaje del recorrido, cantidades parciales, plantillas, presencia en vivo, gamificación, historial, copia de seguridad y modo zurdo
-- [x] Auditorías de la F2: contraste (AA en claro, oscuro y alto contraste), pautas de interfaz, movimiento y anchos de 320 a 1920 px
-- [x] Desplegar la F2 (reglas y Hosting), activar Google en la consola de Firebase y probarla en un móvil real
-- [ ] Probar en el otro sistema (Android o iPhone), sin cobertura y con dos móviles comprando a la vez
+## Project history
 
-## Licencia
+The project was built in phases in December 2026: market research and plan, scaffolding (PWA, Firebase emulators, security rules and tests), the "Departures board" design direction ([DESIGN.md](DESIGN.md)), **phase 1** (domain, shared household, list, target mode, store section order, themes, accessibility and deployment, then a real shopping trip on a phone) and **phase 2** (several stores, advanced prices and budget, time and summary, route learning, partial quantities, templates, live presence, gamification, history, backup and left-handed mode). Phase 2 then went through contrast, interface-guideline, motion and viewport audits (320 to 1920 px) before being deployed and tested on a real phone.
+
+The full plan (features, data model, decisions and build order) is in [docs/PLAN.md](docs/PLAN.md), and the current status in [docs/ESTADO.md](docs/ESTADO.md), both in Spanish.
+
+## License
 
 [MIT](LICENSE) © 2026 JoseDaniel369-dev

@@ -1,8 +1,8 @@
 {
   "name": "crosslist",
   "private": true,
-  "version": "0.1.0",
-  "description": "Asistente de la compra en vivo: lista compartida, tachado y modo guiado por el súper.",
+  "version": "1.0.0",
+  "description": "Free live shopping assistant PWA: a shared list that guides you through the supermarket product by product, with a live total and real-time sync.",
   "license": "MIT",
   "repository": {
     "type": "git",
