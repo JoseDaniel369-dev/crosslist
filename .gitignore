@@ -1,10 +1,10 @@
-# Dependencias y builds
+# Dependencies and builds
 node_modules
 dist
 dev-dist
 coverage
 
-# Variables de entorno locales (la config real de Firebase va en .env.local)
+# Local environment variables (the real Firebase config goes in .env.local)
 *.local
 
 # Firebase
@@ -17,9 +17,14 @@ playwright-report
 test-results
 blob-report
 
-# Editor / SO
+# Editor / OS
 .DS_Store
 Thumbs.db
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# Local AI tooling (assistant instructions, design tool and skills installer), not part of the project
+CLAUDE.md
+.impeccable/
+scripts/instalar-skills.sh

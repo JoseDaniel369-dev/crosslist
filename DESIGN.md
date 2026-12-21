@@ -1,6 +1,6 @@
 ---
 name: CrossList
-description: Lista de la compra que guía la compra en vivo, presentada como un panel de salidas de paletas.
+description: Shopping list that guides the shopping trip live, presented as a split-flap departures board.
 colors:
   concourse: "#eef0ec"
   concourse-2: "#e3e6e1"
@@ -178,25 +178,25 @@ Colors: primary: signal #ffc21a; secondary: board-error #ff8a7f; neutral: concou
 Fonts: Sofia Sans Extra Condensed (flap, figure, price); Sofia Sans (action, headline, title, button, body, caption, label, status)
 Spacing: tile-gap 4px, flap-row-gap 6px, stack 10px, thumb-gap 12px, board-inner 14px, gutter 16px, undo-reserve 57px
 Radius: strip 4px, flap 5.2px, chip 6px, control 12px, toast 16px, primary 18px, board 22px
-North Star: "Panel de salidas"
+North Star: "Departures board" ("Panel de salidas")
 Rules:
-- The Una Tinta Rule. El amarillo de panel marca solo lo que pide atención ahora: el objetivo, su sección, la acción principal y lo aplazado (MÁS TARDE).
-- The Color Nunca Solo Rule. Ningún estado depende del color.
-- The Tinta Según Superficie Rule. Cada color de estado tiene dos versiones: la viva para el panel oscuro y la de tinta para el vestíbulo claro.
-- The Cifra Arriba Rule. No hay antetítulos ni kickers.
-- The Cifras Tabulares Rule. Todo número que cambia (total, precio, progreso, código de sección) usa cifras tabulares, para que nada baile al pasar de 9,99 € a 10,00 €.
-- The Paleta Fija Rule. El panel siempre tiene 2 filas y paletas de 58 px de alto; las columnas van por escalones de 8, 10, 12 y 14 y el nombre se corta por el espacio que equilibra las dos filas («PLÁTANOS / DE CANARIAS»).
-- The Placa Rule (pulido de la F2). Las pantallas que no son el Modo Objetivo abren con una `BoardPlate`: una sola línea sobre el fondo `board` (radio 22, 56 px, texto de panel en mayúsculas, cifra opcional que rueda). No lleva paletas ni dos filas, así que no sustituye al panel del objetivo. Los encabezados de sección llevan un `SectionCode` (código de recorrido «01», «02»…), las fechas un `DateBlock` y las notas una `SegmentBar` de tramos; todos decorativos: el texto equivalente siempre va escrito.
-- The Entrada Corta Rule. Movimiento de las pantallas: `.screen` (fundido de 120 ms al cambiar de ruta), `.rise` (fila: sube 8 px en 180 ms, retraso `--i` × 30 ms con tope en 3, así que la cascada acaba a los 270 ms; solo las 6 primeras filas), `.grow-x` (barras), `.press` (escala 0,97 al pulsar, 90 ms; vuelve en 160 ms) y `.slide` (pasos del onboarding). Solo `transform`/`opacity`, interrumpibles; con `prefers-reduced-motion` todo pasa a fundido sin desplazamientos.
+- The One Ink Rule. Board yellow marks only what needs attention right now: the target, its section, the primary action and what was postponed (MÁS TARDE).
+- The Never Color Alone Rule. No state depends on color.
+- The Ink Per Surface Rule. Every status color has two versions: the vivid one for the dark board and the ink one for the light concourse.
+- The Figure On Top Rule. There are no eyebrows or kickers.
+- The Tabular Figures Rule. Every number that changes (total, price, progress, section code) uses tabular figures, so nothing jitters when €9.99 becomes €10.00.
+- The Fixed Flap Rule. The board always has 2 rows and 58 px tall flaps; columns step through 8, 10, 12 and 14, and the name breaks at the space that balances both rows ("PLÁTANOS / DE CANARIAS").
+- The Plate Rule (F2 polish). Screens other than target mode open with a `BoardPlate`: a single line on the `board` background (radius 22, 56 px, upper-case board text, optional rolling figure). It has no flaps and no second row, so it never replaces the target board. Section headers carry a `SectionCode` (route code "01", "02"…), dates a `DateBlock` and scores a segmented `SegmentBar`; all decorative: the equivalent text is always written.
+- The Short Entrance Rule. Screen motion: `.screen` (120 ms fade on route change), `.rise` (row: rises 8 px in 180 ms, delay `--i` × 30 ms capped at 3, so the cascade ends at 270 ms; only the first 6 rows), `.grow-x` (bars), `.press` (0.97 scale on press, 90 ms; returns in 160 ms) and `.slide` (onboarding steps). Only `transform`/`opacity`, interruptible; with `prefers-reduced-motion` everything becomes a fade without movement.
 - (+3 more)
 Don't:
-- Don't poner antetítulos, kickers ni etiquetas encima del nombre del objetivo o de una cifra.
-- Don't usar sombras difusas ni degradados decorativos; separa con bordes de 1,5 px y juntas.
-- Don't usar el amarillo para nada que no sea el objetivo actual, su sección, la acción principal o el estado MÁS TARDE.
-- Don't distinguir estados solo por color.
-- Don't cambiar el tamaño de las paletas entre productos ni pasar de 2 filas.
-- Don't alargar el movimiento: la cascada completa cabe en 300 ms y ninguna interacción muestra spinners.
-- Don't usar la versión viva de verde o rojo como texto sobre el vestíbulo; para eso están `cart-ink` y `missing-ink`.
-- Don't volver a la lista blanca con casillas y acento verde, ni al «modo foco» oscuro con neón.
+- Don't put eyebrows, kickers or labels above the target's name or a figure.
+- Don't use soft shadows or decorative gradients; separate with 1.5 px borders and seams.
+- Don't use yellow for anything other than the current target, its section, the primary action or the MÁS TARDE state.
+- Don't tell states apart by color alone.
+- Don't change the flap size between products or go beyond 2 rows.
+- Don't stretch the motion: the whole cascade fits in 300 ms and no interaction shows a spinner.
+- Don't use the vivid green or red as text on the concourse; that is what `cart-ink` and `missing-ink` are for.
+- Don't go back to the white list with checkboxes and a green accent, or to the dark neon "focus mode".
 Map: public/fonts
 Full: .impeccable/design-full.md (read a section when you need its detail)

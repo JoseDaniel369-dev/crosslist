@@ -8,92 +8,92 @@ web
 
 ## Users
 
-Pensada **para el público general desde el primer día**: cualquier persona en España que hace la compra en un supermercado y lleva la lista en el móvil. A menudo comparte la compra con alguien de su hogar (pareja, familia, compañeros de piso).
+Built **for the general public from day one**: anyone in Spain who shops at a supermarket and keeps the list on their phone. They often share the shopping with someone in their household (partner, family, flatmates).
 
-Situación de uso:
-- **En la tienda**, con una mano empujando el carro y la otra con el móvil.
-- Con luz fuerte de fluorescentes, ruido, gente alrededor, interrupciones y a veces sin cobertura.
-- **En casa o en cualquier sitio**: apunta o pega la lista (muchas veces desde un mensaje de WhatsApp) antes de salir.
+Context of use:
+- **In the store**, with one hand pushing the cart and the other holding the phone.
+- Under harsh fluorescent light, with noise, people around, interruptions and sometimes no coverage.
+- **At home or anywhere**: they write or paste the list (often from a WhatsApp message) before leaving.
 
-Su trabajo:
-- coger todo lo de la lista sin releerla entera cada vez;
-- seguir un orden lógico por el súper;
-- saber cuánto lleva gastado;
-- coordinarse con quien comparte la compra.
+Their job:
+- pick up everything on the list without rereading all of it every time;
+- follow a logical order through the store;
+- know how much they have spent;
+- coordinate with whoever shares the shopping.
 
 ## Product Purpose
 
-CrossList asiste la compra **en vivo**. Fija un objetivo ("Ve a por: Leche"); al meterlo en el carro se tacha y aparece el siguiente, en el orden del recorrido del supermercado.
+CrossList assists the shopping trip **live**. It pins a target ("Ve a por: Leche"); when it goes into the cart it is crossed off and the next one appears, in the order of the supermarket's route.
 
-Durante la compra lleva:
-- el total gastado (precio opcional por producto);
-- el progreso;
-- una gamificación ligera.
+During the trip it keeps track of:
+- the amount spent (optional price per product);
+- progress;
+- light gamification.
 
-La lista se comparte en tiempo real con el hogar. Éxito = terminar la compra sin olvidos, sin releer la lista, sin volver atrás por los pasillos y sabiendo lo que se ha gastado.
+The list is shared in real time with the household. Success = finishing the trip with nothing forgotten, without rereading the list, without walking back through the aisles and knowing what was spent.
 
 ## Positioning
 
-Las apps de lista gratuitas (Bring!, Listonic, OurGroceries, AnyList) tachan y ordenan por pasillo, pero **ninguna guía producto a producto** con un objetivo único en pantalla. CrossList une en un mismo gesto ("Al carro"):
-- el **Modo Objetivo**;
-- el precio con total en vivo;
-- el progreso;
-- la gamificación.
+Free list apps (Bring!, Listonic, OurGroceries, AnyList) cross things off and sort by aisle, but **none of them guides you product by product** with a single target on screen. CrossList brings together in one gesture ("Al carro"):
+- **target mode** ("Modo Objetivo");
+- the price with a live total;
+- progress;
+- gamification.
 
-Es gratis, sin anuncios, sin cuenta, en español y para Android e iPhone. La alternativa más cercana (Olivius) es solo para iPhone, en inglés y freemium.
+It is free, with no ads and no account, in Spanish, and for Android and iPhone. The closest alternative (Olivius) is iPhone only, in English and freemium.
 
 ## Operating Context
 
-- **Supermercados de referencia**: Mercadona, Lidl/Aldi y Carrefour/Alcampo/Eroski. El orden de secciones por defecto y el diccionario de productos parten de su recorrido típico.
-- **Flujo**:
-  1. Planificar: añadir, autocompletar o pegar desde WhatsApp.
-  2. Elegir tienda.
-  3. Modo Objetivo en la tienda: al carro con precio, saltar, no hay, deshacer.
-  4. Terminar: resumen; lo que no había pasa a la próxima compra.
-- **Compra en equipo**: dos personas del mismo hogar pueden comprar a la vez. Lo que tacha una desaparece de la cola de la otra.
-- **Sin cobertura**: dentro del súper falla la red a menudo. Todo debe funcionar sin conexión.
+- **Reference supermarkets**: Mercadona, Lidl/Aldi and Carrefour/Alcampo/Eroski. The default section order and the product dictionary start from their typical route.
+- **Flow**:
+  1. Plan: add, autocomplete or paste from WhatsApp.
+  2. Pick the store.
+  3. Target mode in the store: into the cart with a price, skip, not available, undo.
+  4. Finish: summary; what was not available moves to the next trip.
+- **Shopping as a team**: two people from the same household can shop at the same time. What one crosses off disappears from the other's queue.
+- **No coverage**: the network often fails inside the supermarket. Everything must work offline.
 
 ## Capabilities and Constraints
 
-- Funcionalidades aprobadas (F1 y F2) y lo que queda fuera de alcance: `docs/PLAN.md` §2.
-- **PWA** instalable (React + Vite + Firebase en el plan gratuito). En iOS no hay vibración ni Web Share Target.
-- **Gratis para siempre**: sin anuncios, sin cuenta obligatoria (auth anónima y enlace de invitación al hogar), código abierto MIT.
-- **Idioma y moneda**: español de España y euros (precios en céntimos).
-- **Terminología fija**:
-  - **Modo Objetivo**: el modo guiado.
-  - **objetivo**: el producto actual.
-  - **Al carro**: acción principal.
-  - **Saltar**, **No hay**, **Deshacer**.
-  - **hogar**: el grupo que comparte la lista.
-  - **Modo zen**: desactiva la gamificación.
+- Approved features (F1 and F2) and what is out of scope: `docs/PLAN.md` §2.
+- An installable **PWA** (React + Vite + Firebase on the free plan). On iOS there is no vibration and no Web Share Target.
+- **Free forever**: no ads, no mandatory account (anonymous auth and a household invite link), MIT open source.
+- **Language and currency**: Spanish (Spain) and euros (prices in cents).
+- **Fixed terminology** (UI terms in Spanish):
+  - **Modo Objetivo**: target mode, the guided mode.
+  - **objetivo**: the current product.
+  - **Al carro**: the primary action.
+  - **Saltar**, **No hay**, **Deshacer**: skip, not available, undo.
+  - **hogar**: the household, the group that shares the list.
+  - **Modo zen**: turns gamification off.
 
 ## Brand Commitments
 
-- **Nombre**: CrossList.
-- **Voz: cercana y con chispa.**
-  - Tuteo, frases cortas y un toque de humor en los momentos buenos (al completar una sección, al terminar o al batir un récord).
-  - Directa y sin adornos cuando hay prisa: en botones, errores y avisos durante la compra.
-  - Nunca condescendiente ni infantil.
-- El logo actual (`public/logo.svg`) es **provisional** y no es vinculante.
+- **Name**: CrossList.
+- **Voice: friendly, with a spark.**
+  - Informal "tú", short sentences and a touch of humor in the good moments (completing a section, finishing or beating a record).
+  - Direct and plain when there is a rush: in buttons, errors and notices during the trip.
+  - Never condescending or childish.
+- The current logo (`public/logo.svg`) is **provisional** and not binding.
 
 ## Evidence on Hand
 
-- Investigación de mercado en `docs/PLAN.md` §1.
-- **Aún no hay usuarios, valoraciones, testimonios, capturas reales ni cifras de uso.** No se inventan.
+- Market research in `docs/PLAN.md` §1.
+- **There are no users, ratings, testimonials, real screenshots or usage figures yet.** None are made up.
 
 ## Product Principles
 
-1. **El objetivo manda.** En la tienda solo importa una cosa a la vez y la siguiente acción siempre es obvia.
-2. **Nunca hacer esperar.** Todo responde al instante y funciona sin red; la sincronización ocurre por detrás.
-3. **Una mano, cero miedo.** Objetivos grandes, nada salta bajo el dedo y todo se puede deshacer.
-4. **Diversión que no estorba.** La gamificación premia sin interrumpir y se apaga con el Modo zen.
-5. **Gratis y sin fricción.** Sin cuentas, sin anuncios y sin pasos de más entre abrir la app y empezar a comprar.
+1. **The target rules.** In the store only one thing matters at a time and the next action is always obvious.
+2. **Never make people wait.** Everything responds instantly and works without a network; syncing happens in the background.
+3. **One hand, zero fear.** Big targets, nothing jumps under the finger and everything can be undone.
+4. **Fun that never gets in the way.** Gamification rewards without interrupting and turns off with Zen mode.
+5. **Free and frictionless.** No accounts, no ads and no extra steps between opening the app and starting to shop.
 
 ## Accessibility & Inclusion
 
-- Público general de cualquier edad. Objetivo **WCAG 2.2 AA**.
-- **Modo alto contraste** para la luz fuerte del súper.
-- Texto grande y escalable.
-- Objetivos táctiles de 56 px o más.
-- Soporte de lector de pantalla y `prefers-reduced-motion`.
-- El color nunca es la única señal de estado (tachado = línea + atenuado + icono).
+- General public of any age. Target: **WCAG 2.2 AA**.
+- **High-contrast mode** for the harsh supermarket light.
+- Large, scalable text.
+- Touch targets of 56 px or more.
+- Screen reader support and `prefers-reduced-motion`.
+- Color is never the only signal of state (crossed off = line + dimmed + icon).

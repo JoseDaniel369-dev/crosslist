@@ -1,324 +1,159 @@
-# CrossList: plan del producto
+# CrossList: architecture, decisions and project status
 
-> Fuente de verdad de **qué** se construye y **por qué**. Funcionalidades aprobadas el 17/12/2026.
-> Leyenda: **F1** primera versión usable en el súper · **F2** segunda versión.
+**Status (December 2026):** phases 1 and 2 are complete, deployed at <https://croist-930bd.web.app> and tested on a real phone (release `v1.0.0`). There is no phase 3: everything approved has been built. The step-by-step development log that used to live in this file is available in the git history.
 
-## 1. Contexto
+For setup, features and commands see [`README.md`](../README.md). For the current status, pending checks and technical gotchas see [`STATUS.md`](STATUS.md). To prepare a development machine see [`SETUP.md`](SETUP.md).
 
-**Problema:** la lista de la compra va en un mensaje. Si es larga, hay que releerla entera cada vez que se coge algo.
+Legend: **F1** = first version usable in the supermarket · **F2** = second version.
 
-**Solución:** una PWA gratuita para Android e iPhone que **fija un objetivo** ("Ve a por: Leche"). Lo metes en el carro, se tacha con una animación y aparece el siguiente, en el orden del recorrido del súper. La lista se comparte en tiempo real con el hogar y funciona sin cobertura.
+---
 
-**Principios:**
+## 1. Goal
 
-- **Reactiva**: todo responde al instante y sin esperar a la red.
-- **Muy estética**: animaciones físicas, tipografía cuidada, diseño propio.
-- **Para una mano**: se usa empujando el carro.
-- **Divertida sin ser infantil.**
+**Problem:** the shopping list lives in a chat message. When it is long, you have to reread all of it every time you pick something up.
 
-### Mercado (investigado en diciembre de 2026)
+**Solution:** a free PWA for Android and iPhone that **pins a target** ("Ve a por: Leche"). You put it in the cart, it is crossed off with an animation and the next one appears, in the order of the store's route. The list is shared in real time with the household and works without coverage.
 
-| App                                               | ¿Qué cubre?                                                    | ¿Le falta algo?                               |
-| ------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
-| Bring!, Listonic, OurGroceries, AnyList           | Lista compartida, tachar, orden por pasillo (gratis o premium) | No tienen modo guiado de un producto cada vez |
-| Easy Shopping List, Grocery – Smart Shopping List | Aprenden el orden en que tachas                                | Solo iOS y sin modo guiado                    |
-| Olivius                                           | Modo compra que enseña el producto actual (lo más parecido)    | Solo iPhone, en inglés, freemium              |
-| Speaking Lists                                    | Tachar o saltar por voz                                        | Solo iPad, de pago                            |
+**Principles:**
 
-El **modo guiado con precio, progreso y gamificación, gratis, en español y para Android e iPhone** no existe. Es el hueco que cubre CrossList.
+- **Reactive:** everything responds instantly and never waits for the network.
+- **Polished:** physical motion, careful typography, an original design.
+- **One-handed:** it is used while pushing the cart.
+- **Fun without being childish.**
 
-## 2. Funcionalidades
+### Market (researched in December 2026)
 
-### 2.1 Modo Objetivo (el núcleo)
+| App                                               | What it covers                                                   | What it lacks                         |
+| ------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------- |
+| Bring!, Listonic, OurGroceries, AnyList           | Shared list, crossing off, aisle order (free or premium)         | No guided, one-product-at-a-time mode |
+| Easy Shopping List, Grocery – Smart Shopping List | Learn the order in which you cross things off                    | iOS only and no guided mode           |
+| Olivius                                           | A shopping mode that shows the current product (the closest one) | iPhone only, in English, freemium     |
+| Speaking Lists                                    | Cross off or skip by voice                                       | iPad only, paid                       |
 
-| Fase | Funcionalidad                                                                                                                                          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| F1   | **Panel del objetivo** (un panel de salidas): nombre en paletas, cantidad, nota, sección con su código y precio                                        |
-| F1   | **"Al carro"**: botón gigante en la zona del pulgar o deslizar a la derecha. Las paletas giran hacia el siguiente objetivo y sale el aviso de deshacer |
-| F1   | Debajo, **"Siguiente: X"** y una **cola** visible con los 3–5 próximos                                                                                 |
-| F1   | **"Lo tengo delante"**: tocar cualquier producto de la cola (o buscarlo) para meterlo al carro aunque no sea el objetivo, sin romper el orden          |
-| F1   | **Saltar** (lo pasa al final) · **No hay** (queda para la próxima compra) · **Deshacer** siempre disponible                                            |
-| F1   | Aviso al cambiar de sección: "Ahora: Congelados · 3 productos"                                                                                         |
-| F1   | **Vista Lista** alternativa: todo según el recorrido, tocar = tachado en su sitio (sin saltos bajo el dedo)                                            |
-| F1   | Añadir sobre la marcha ("¡se me olvidaba!"): entra en su sitio de la cola                                                                              |
-| F1   | **Voz** opcional ("Ve a por: leche, 2 unidades"), **vibración** en Android y **pantalla siempre encendida**                                            |
-| F2   | **Cantidades parciales**: si necesitas 6 y solo hay 4, metes 4 al carro y quedan 2 pendientes                                                          |
-| F2   | **Modo zurdo/diestro**: los botones se colocan del lado del pulgar                                                                                     |
+A **guided mode with prices, progress and gamification, free, in Spanish and for Android and iPhone** did not exist. That is the gap CrossList fills.
 
-### 2.2 Precio y total
+## 2. Features
 
-| Fase | Funcionalidad                                                                                                      |
-| ---- | ------------------------------------------------------------------------------------------------------------------ |
-| F1   | Al meter un producto al carro, **teclado numérico grande** para su precio (opcional; se puede saltar o desactivar) |
-| F1   | **Total acumulado en vivo** en el carrito, con un contador animado, visible durante toda la compra                 |
-| F1   | **Precio × cantidad** automático (2 × 1,15 € = 2,30 €) y **último precio sugerido** a un toque                     |
-| F2   | Aviso de **subidas y bajadas**: "+0,10 € desde la última vez"                                                      |
-| F2   | **Presupuesto** opcional: una barra que se llena, con aviso al 80 % y al 100 %                                     |
-| F2   | **Estimaciones**: "Lista estimada: ~47 €" antes de ir y "Te faltan ~12 €" durante la compra                        |
+| Area                    | F1                                                                                                                                                                                                                                                                                                | F2                                                                                                                         |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Target mode             | Split-flap board with name, quantity, note, section code and price; "Al carro" with a button or a swipe; "Next: X" and a queue of 3–5 products; "It's right in front of me"; Skip, Not available and Undo; section change notice; List view; add on the go; voice, vibration and screen wake lock | Partial quantities (4 of 6 in the cart, 2 pending); left/right-handed mode                                                 |
+| Prices and total        | Big numeric keypad for the price (optional); live running total; price × quantity; last price suggested                                                                                                                                                                                           | Price rise and drop alerts; optional budget with warnings at 80 % and 100 %; estimates ("~€47" before, "~€12 left" during) |
+| Progress                | "7 of 18" and per section; section map of the route                                                                                                                                                                                                                                               | Trip timer and estimated time left; pending count on the app icon (Badging API); summary at the end                        |
+| Gamification            | Micro-celebrations: a satisfying cross-off, optional sound, "Section done!" and discreet confetti                                                                                                                                                                                                 | Trip score (0–100), records, weekly streaks, achievements, friendly leaderboard and **Zen mode** (turns all of it off)     |
+| Planning                | Quick add with autocomplete (history + ~690-product dictionary); paste from WhatsApp; automatic sections that remember corrections; quantity and note; share as text                                                                                                                              | "The usual"; templates; share from WhatsApp straight into the app (Web Share Target, Android only)                         |
+| Stores and route        | One store with a section order editable by dragging                                                                                                                                                                                                                                               | Several stores, each with its own order; route learning from the order in which you cross things off                       |
+| Real-time household     | Shared household with an invite link, no sign-up; instant sync; who added and who crossed off each product                                                                                                                                                                                        | Live presence; live requests highlighted in the shopper's queue; split the trip by sections; link a Google account         |
+| History and stats       | —                                                                                                                                                                                                                                                                                                 | Trip history and repeat a trip; spending stats per month and store; most bought products                                   |
+| Look and responsiveness | One-handed layout with touch targets of 56 px or more; physical, interruptible motion with reduced-motion support; optimistic UI; light, dark and high-contrast themes; installable; accessible (AA) with a 3-step onboarding and a sample list                                                   | —                                                                                                                          |
+| Privacy and data        | Free, no ads, no mandatory account, open source (MIT)                                                                                                                                                                                                                                             | Backup (export and import JSON) and "delete my data"                                                                       |
 
-### 2.3 Progreso
+**Out of scope** (decided on 17/12/2026): barcode scanner, store detection by location, voice dictation, push notifications, price comparison between stores, a card to share the summary, restock prediction, recipes and publishing on the Play Store.
 
-| Fase | Funcionalidad                                                                              |
-| ---- | ------------------------------------------------------------------------------------------ |
-| F1   | **Progreso** "7 de 18" en la cabecera y por sección ("Lácteos y huevos · 1 de 4")          |
-| F1   | **Mapa de secciones**: una tira con las secciones del recorrido que se van completando (✓) |
-| F2   | **Cronómetro** de la compra y **tiempo restante** estimado según tu ritmo                  |
-| F2   | **Número de pendientes en el icono de la app** (Badging API)                               |
-| F2   | **Resumen al terminar**: tiempo, productos, total y lo que no había                        |
+## 3. Technical decisions
 
-### 2.4 Gamificación (elegante, nada infantil; se apaga con el **Modo zen**)
+- **PWA** with Vite, React 19 and TypeScript: one codebase for Android and iPhone, zero cost and instant updates.
+- **Firebase on the free Spark plan:**
+  - **Firestore** with `persistentLocalCache`: works offline and syncs in real time.
+  - **Anonymous Auth**, with an optional Google account link (F2).
+  - **Hosting**, with security headers (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`).
+  - Supabase was ruled out because its free plan pauses the project after 7 days without use and has no offline mode.
+- **State and styling:** Zustand for the shopping session (target, queue, undo, price), Tailwind CSS v4, React Router and Sonner for the undo toasts.
+- **Motion:** CSS only, no library: cascading flap turns (< 300 ms), rolling figures and a 0.97 press scale, with strong custom easing curves. Swipes track the finger 1:1.
+- **Design direction: "Departures board"** ("Panel de salidas", chosen on 17/12/2026).
+  - A light concourse and a single black split-flap board that pins the target, with yellow ink for the target and "Al carro".
+  - Typography: Sofia Sans and Sofia Sans Extra Condensed, self-hosted.
+  - Light, dark and high-contrast themes. The system is in [`DESIGN.md`](../DESIGN.md) and the approved mockup in [`design/target-mode-mockup.html`](design/target-mode-mockup.html).
+  - For consistency with the board, the target has no product icon and progress is not a ring.
+- **Browser APIs**, always feature-detected first: Screen Wake Lock, `speechSynthesis` with an es-ES voice, `navigator.vibrate` (Android only), Web Share and Clipboard, Badging API and Web Share Target.
+- **Prices in integer cents** to avoid floating-point errors, formatted with `Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })`.
+- **Tests:** Vitest for the domain, `@firebase/rules-unit-testing` against the emulator for the rules, and Playwright on iPhone 13 and Pixel 7 for end-to-end flows.
 
-| Fase | Funcionalidad                                                                                                                                          |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| F1   | **Micro-celebraciones**: un tachado que da gusto, sonido opcional, aviso de "¡Sección completada!" y confeti discreto al terminar la lista             |
-| F2   | **Puntuación de cada compra** (0–100): sin olvidos · ruta limpia (sin volver a secciones ya pasadas) · tiempo frente a tu media · presupuesto cumplido |
-| F2   | **Récords** (la compra más rápida, la mejor puntuación) y **rachas** de semanas seguidas con "compra perfecta"                                         |
-| F2   | **Logros**: Primera compra, Sin olvidos ×5, Ruta perfecta, Presupuesto cumplido, Congelados al final, 100 tachados, Compra en equipo…                  |
-| F2   | **Marcador amistoso** en las compras en equipo (opcional)                                                                                              |
-| F2   | **Modo zen**: desactiva puntuación, logros, sonidos y confeti                                                                                          |
+## 4. Data model (Firestore)
 
-### 2.5 Planificar la lista
+| Path                                   | Fields                                                                                                                                                  | Phase |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `households/{hid}`                     | `name, members: uid[], createdAt`                                                                                                                       | F1    |
+| `households/{hid}/members/{uid}`       | `displayName, color, joinedAt`                                                                                                                          | F1    |
+| `households/{hid}/items/{id}`          | `name, normName, qty, unit, note, sectionId, status ('pending'\|'cart'\|'missing'), priceCents, qtyInCart (F2), addedBy, addedAt, checkedBy, checkedAt` | F1    |
+| `households/{hid}/stores/{id}`         | `name, sectionOrder: string[]`                                                                                                                          | F1    |
+| `households/{hid}/products/{normName}` | `displayName, sectionId, timesBought, lastBoughtAt, prices: { [storeId]: { lastCents, prevCents, at } }, rank: { [storeId]: number } (F2)`              | F1    |
+| `households/{hid}/trips/{id}`          | `storeId, startedAt, endedAt, participants[], sequence: { normName, at, by }[], missing[], totalCents, budgetCents (F2), score (F2), backtracks (F2)`   | F1    |
+| `households/{hid}/sessions/{uid}`      | Live presence: `storeId, currentSectionId, done, total, assignedSections[], updatedAt`                                                                  | F2    |
+| `households/{hid}/templates/{id}`      | `name, items[]`                                                                                                                                         | F2    |
+| `households/{hid}/meta/gamification`   | `streak, bestStreak, lastPerfectWeek, records, counters, unlocked: { [achievementId]: at }`                                                             | F2    |
+| `invites/{code}`                       | `householdId, householdName, createdBy, inviterName, createdAt`                                                                                         | F1    |
 
-| Fase | Funcionalidad                                                                                                                                    |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| F1   | **Añadir rápido** con autocompletado: tu historial + diccionario de ~690 productos (sin icono)                                                   |
-| F1   | **Pegar desde WhatsApp o notas**: detecta productos y cantidades ("2 leches", "1kg patatas"), quita viñetas y junta duplicados, con vista previa |
-| F1   | **Clasificación automática por secciones**; si corriges una, se recuerda para todo el hogar                                                      |
-| F1   | **Cantidad y nota** por producto ("la marca verde")                                                                                              |
-| F1   | **Compartir la lista como texto**                                                                                                                |
-| F2   | **"Lo de siempre"**: tus productos frecuentes a un toque                                                                                         |
-| F2   | **Plantillas** ("Barbacoa", "Desayuno semanal") que se añaden de golpe                                                                           |
-| F2   | **Compartir desde WhatsApp directamente a CrossList** (Web Share Target, solo en Android)                                                        |
+**Security rules** (`firestore.rules`, tested in `tests/rules/`):
 
-### 2.6 Tiendas y recorrido
+- Only members can access a household and its subcollections. Rules are combined with OR and there is no `/{collection}/{docId}` wildcard; every collection has create and update validators with a strict schema and size limits.
+- To join, a user can only add their own uid and must bring an invite code that exists, points to that household and is less than 7 days old (the client renews it after 6 days).
+- Crossing off is signed (`checkedBy` must be the caller). Trips are history: they are created once and never updated; they can only be deleted when a single member is left.
+- A member can only remove themselves from a household and cannot leave it empty. The last member can delete the whole household.
+- `sessions/{uid}` is written only by its owner; any member may change only `assignedSections` (and `updatedAt`) of someone else's existing session.
 
-| Fase | Funcionalidad                                                                                           |
-| ---- | ------------------------------------------------------------------------------------------------------- |
-| F1   | Una tienda con el **orden de secciones** editable arrastrando                                           |
-| F2   | **Varias tiendas**, cada una con su orden, y **aprendizaje del recorrido** según el orden en que tachas |
+## 5. Domain logic (`src/domain`, pure functions with tests)
 
-### 2.7 Compartir en tiempo real (hogar)
+| Module                                                              | What it does                                                                                                                                                                                    | Phase |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `normalize.ts`                                                      | Lower case, no accents or quantities, basic singular ("tomates" → "tomate"); keeps "ñ"                                                                                                          | F1    |
+| `parseList.ts`                                                      | Pasted text → `{ name, qty, unit }[]`: WhatsApp headers, bullets, numbering, checkboxes, emoji, "2x", "x2", "1kg", "media docena", duplicates                                                   | F1    |
+| `categorize.ts`                                                     | Looks up the household's memory, then `data/products.es.json` (longest phrase from the start of the name, then later phrases) and falls back to "Otros"                                         | F1    |
+| `ordering.ts`                                                       | Sort key: sections always lead; inside a section, products with a learned `rank` first, then the rest by `addedAt`. Pure drag-and-drop helpers                                                  | F1    |
+| `queue.ts`                                                          | Target mode queue: current target, next ones, skipped ones at the end, "it's right in front of me", products added on the go and partial quantities                                             | F1    |
+| `pricing.ts`                                                        | Reads "1,15" as 115 cents, line total × quantity (proportional for partial quantities), cart total, last price suggested, rise or drop                                                          | F1    |
+| `progress.ts`                                                       | Done and total, per section, completed sections                                                                                                                                                 | F1    |
+| `budget.ts`, `estimate.ts`, `pace.ts`                               | Budget thresholds, list estimates and the time left from your pace                                                                                                                              | F2    |
+| `learning.ts`                                                       | Exponential moving average (α = 0.4) of each product's position on the route, per store. Ignores trips with fewer than 3 products or crossed off in a burst (more than half the gaps under 2 s) | F2    |
+| `scoring.ts`                                                        | Score 0–100: nothing forgotten 40, clean route 25, time 20, budget 15. What cannot be measured spreads its weight over the rest                                                                 | F2    |
+| `achievements.ts`                                                   | Achievement rules, streaks and records computed from trips                                                                                                                                      | F2    |
+| `assignment.ts`                                                     | Splits the route into contiguous stretches balanced by pending products                                                                                                                         | F2    |
+| `frequent.ts`, `templates.ts`, `stats.ts`, `backup.ts`, `plural.ts` | "The usual", templates, spending stats, the backup format and Spanish plural labels                                                                                                             | F2    |
 
-| Fase | Funcionalidad                                                                                                           |
-| ---- | ----------------------------------------------------------------------------------------------------------------------- |
-| F1   | **Hogar compartido** con un enlace de invitación por WhatsApp, sin registro                                             |
-| F1   | **Sincronización instantánea**: lo que tacha uno desaparece de la cola del otro                                         |
-| F1   | **Quién añadió y quién tachó** cada producto (color o inicial de cada miembro)                                          |
-| F2   | **Presencia en vivo**: "Ana está comprando · Lácteos · 5/12"                                                            |
-| F2   | **Encargos en directo**: si alguien está comprando y le añades algo, le aparece destacado en su cola ("Nuevo · de Ana") |
-| F2   | **Repartir la compra**: cada persona se queda con unas secciones y la cola se divide sola                               |
-| F2   | **Vincular una cuenta de Google** para no perder el acceso                                                              |
+**Default section order:** Frutas y verduras → Panadería → Carne/Pescado → Lácteos y huevos → Despensa → Desayuno y dulces → Bebidas → Limpieza → Higiene → Mascotas/Bebé → **Congelados** → Otros.
 
-### 2.8 Historial y estadísticas
+## 6. Implementation decisions
 
-| Fase | Funcionalidad                                                                                 |
-| ---- | --------------------------------------------------------------------------------------------- |
-| F2   | **Historial de compras** (fecha, tienda, total, duración, productos) y **repetir una compra** |
-| F2   | **Estadísticas**: gasto por semana, mes y tienda; productos más comprados                     |
+- **Active store:** per device (`localStorage crosslist.activeStore`). If it is missing or deleted, `principal` is used, or else the first store by name. Up to 8 stores. Deleting a store clears its `prices.<id>` and `rank.<id>` from the products.
+- **Learned route:** "Ajustar a tu recorrido real" (Stores) proposes a section order from the learned `rank` values. `finishTrip` writes `rank.{store}` with `merge`.
+- **Price and section memory** is updated when the trip is **finished** (`finishTrip`, one batch), not when a product goes into the cart, which keeps Undo simple.
+- **Partial quantities:** the product stays in `cart` with `qtyInCart < qty` and the total is proportional. When the trip finishes, a partial product is **not deleted**: it goes back to `pending` with `qty = what is missing`, no `qtyInCart` and no price. It still counts towards `timesBought` and the trip.
+- **Score:** "forgotten" means products still pending when the trip finishes, inside my assigned sections (all of them if the trip is not split). Each return to a section already left takes off 0.25. A perfect trip is 0 forgotten, 0 returns and a score of 80 or more.
+- **Gamification:** `meta/gamification` is written in the **same batch** as the trip. **Zen mode** (a device preference) skips the score and `meta` and turns off confetti, sound and "Section done!".
+- **Budget and start time** are local to the device (`state/tripPlan.ts`), reset when the trip finishes and expire after 6 hours.
+- **Presence and split:** `sessions/{uid}` is written only when the section or the product changes (no heartbeat, to protect the Spark quota) and is considered finished after 30 minutes. The split expires with the trip (6 hours). Products another member adds while you shop are marked "Nuevo · de Ana".
+- **Duplicate trips:** the trip id is derived from the products it closes (`tripIdFor`). If two members finish at the same time, the second batch collides with the saved trip and fails as a whole, so `timesBought` is not counted twice.
+- **Robust finish:** reopening "not available" products goes in batches of its own, so a product deleted by another member cannot make the whole trip fail.
+- **Google:** `linkWithPopup` with a redirect fallback. If the Google account already existed (`credential-already-in-use`), the app signs into it and recovers its household with `households where members array-contains uid`. It needs the provider enabled and the Hosting domain authorized in the Firebase console.
+- **History:** a 5th tab; stats are computed on the client over the last 120 trips (no new indexes). Spending is grouped by **month and store** rather than by week, which added nothing with so few trips. A trip from a deleted store shows as "Tienda eliminada".
+- **Templates:** up to 100 products each (enforced by the rules) and 30 templates (enforced by the UI). "The usual" means products bought 2 or more times that are not already pending.
+- **Web Share Target:** `GET /compartir?title&text&url` reuses the paste panel with its preview.
+- **Backup:** JSON, version 1, with stores, products, templates and trips; **without** the live list, members or uids. On import, stores and products with the same id are overwritten, templates are added up to the limit and existing trips are kept (the rules do not allow rewriting them).
+- **Delete my data:** as the only member, the subcollections, invites, household, sign-in account and local data (including the Firestore cache) are deleted and the app reloads. With more members, the user leaves the household and deletes their account. If it is interrupted, the household still exists and it is enough to run it again.
+- **Screen transitions** do not use `viewTransition`, which captures the whole page and blocks touches during the change. Instead `main` is remounted per route with a short fade and each row enters with `.rise`.
+- **The service worker** never reloads the page by itself, so an update can never interrupt a trip.
 
-### 2.9 Estética y reactividad (en todas las fases)
+## 7. Visual polish and audits
 
-| Fase | Funcionalidad                                                                                                                      |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| F1   | Diseño propio y cuidado, pensado para una mano: acción principal en la zona del pulgar y objetivos táctiles de 56 px o más         |
-| F1   | **Animaciones físicas** (muelles, gestos que siguen al dedo, transiciones interrumpibles); se respeta "reducir movimiento"         |
-| F1   | **Respuesta instantánea** (UI optimista): nada espera a la red                                                                     |
-| F1   | **Tema claro y oscuro** automático y **modo alto contraste** para la luz del súper                                                 |
-| F1   | **Instalable** en Android e iPhone (icono, pantalla de inicio, sin barra del navegador)                                            |
-| F1   | **Accesible** (lector de pantalla, contraste AA) y **onboarding de 3 pasos** con una lista de ejemplo para probar el Modo Objetivo |
+- **Polish (18/12/2026):** the board language reaches every screen with `BoardPlate`, `SectionCode`, `DateBlock`, `SegmentBar` and `CountUp`, staggered entrances, a sliding tab indicator and rolling figures. No structure, behavior or accessible name changed.
+- **Accessibility and layout:** forms are validated on submit (`aria-invalid`, message and focus), the page title and focus move on every route change, drag-and-drop has keyboard and button alternatives (WCAG 2.5.7), and layout shift is 0 on every screen.
+- **Contrast (21/12/2026):** 412 texts and borders per mode measured against their real background in light, dark and high contrast: everything meets AA.
+- **Interface guidelines (21/12/2026):** plural labels fixed with `countLabel`, disabled buttons keep focus (`aria-disabled`), long names wrap instead of being truncated.
+- **Motion review (21/12/2026):** the cart check mark only animates when the product goes into the cart; swipes are asymmetric (cancel 260 ms with a drawer curve, confirm 180 ms); every press uses `.press`, which never sinks on a disabled control.
+- **Viewport audit (21/12/2026):** no overflow from 320 to 1920 px on any screen. Long values in stat rows wrap, the section move bar fits at 320 px and the tab bar is capped at 560 px on desktop. Regression tests live in `e2e/viewport-overflow.spec.ts`.
 
-### 2.10 Privacidad y datos
+## 8. Risks and limits
 
-| Fase | Funcionalidad                                                            |
-| ---- | ------------------------------------------------------------------------ |
-| F1   | Gratis, sin anuncios, sin cuenta obligatoria y código abierto (MIT)      |
-| F2   | **Copia de seguridad** (exportar e importar JSON) y **borrar mis datos** |
+- **Spark quota** (50,000 reads and 20,000 writes a day): presence only writes on section or product changes, and each `isMember` check in the rules costs one extra read.
+- **No Cloud Functions on Spark:** deleting subcollections is done by the client, so it must be safe to run again if it is interrupted.
+- **Web Share Target** only exists on Android; **Badging** on iPhone needs the installed PWA and permission; iOS has no vibration.
+- **Playwright's WebKit on Windows** loses emulator requests, so the two-device E2E flows run only in Chromium locally (CI runs on Linux).
+- A trip with more than 400 operations needs several batches, and only the first one is protected against a duplicate finish.
 
-### Fuera de alcance (decidido el 17/12/2026)
+## 9. Build history
 
-Escáner de código de barras, detección del súper por ubicación, dictado por voz, notificaciones push, comparador de precios entre tiendas, tarjeta para compartir el resumen, predicción de reposición, recetas y publicación en Play Store. No se proponen salvo que el usuario lo pida.
+1. Market research and plan; scaffolding (PWA, Firebase emulators, security rules and tests); the "Departures board" design direction.
+2. **F1:** domain, shared household, list, target mode, store section order, polish (themes, accessibility, layout), deployment on Firebase, a code review (immutable trips, expiring invites, leaving a household, security headers) and a real shopping trip on a phone.
+3. **F2**, built in small blocks, each with the same sequence (pure domain with tests → data and rules with tests → API and state → UI → E2E → audit → docs and deployment): active store, several stores, advanced prices and budget, time and summary, route learning, partial quantities, planning, live household, gamification, history, privacy and data, and left-handed mode.
+4. Visual polish, the audits above, deployment and a real-phone test (December 2026).
 
-## 3. Decisiones técnicas
-
-- **PWA** con Vite + React 19 + TypeScript. Un solo código para Android e iPhone, 0 € y actualizaciones instantáneas.
-- **Firebase (plan gratuito Spark):**
-  - **Firestore** con `persistentLocalCache`: funciona sin conexión y sincroniza en tiempo real.
-  - **Auth anónima**, con opción de vincular Google en F2.
-  - **Hosting**.
-  - Se descartó Supabase porque su plan gratuito pausa el proyecto tras 7 días sin uso y no trae modo offline.
-- **Estado y estilos:** Zustand para la sesión de compra (objetivo, cola, deshacer, precio), Tailwind CSS v4, React Router y Sonner para los toasts de deshacer.
-- **Movimiento:** CSS, sin librería: giro de paletas en cascada (< 300 ms), cifras que ruedan y pulsación a 0,97, con las curvas de la skill `animate`. Los gestos (deslizar "Al carro") seguirán la skill `gestures`.
-- **Dirección de diseño: "Panel de salidas"** (elegida por el usuario el 17/12/2026).
-  - Vestíbulo claro y un único panel negro de paletas que fija el objetivo, con tinta amarilla para el objetivo y "Al carro".
-  - Tipografía: Sofia Sans y Sofia Sans Extra Condensed, auto-alojadas.
-  - Temas claro, oscuro y alto contraste.
-  - El sistema está en `DESIGN.md`; el contrato de la pantalla, en `.impeccable/surfaces/`.
-  - Por coherencia con el panel, el objetivo no lleva icono de producto y el progreso no usa anillo.
-- **APIs del navegador**, siempre comprobando antes si el dispositivo las admite:
-  - Screen Wake Lock (pantalla encendida);
-  - `speechSynthesis` con voz es-ES;
-  - `navigator.vibrate`, solo en Android;
-  - Web Share y Clipboard;
-  - Badging API (F2);
-  - Web Share Target (F2).
-- **Precios en céntimos** (enteros) para evitar errores de coma flotante. Se formatean con `Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })`.
-- **Tests:**
-  - Vitest para el dominio;
-  - `@firebase/rules-unit-testing` con el emulador para las reglas;
-  - Playwright en iPhone 13 y Pixel 7 para E2E.
-
-## 4. Modelo de datos (Firestore)
-
-| Ruta                                   | Campos                                                                                                                                                  | Fase |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| `households/{hid}`                     | `name, members: uid[], createdAt`                                                                                                                       | F1   |
-| `households/{hid}/members/{uid}`       | `displayName, color, joinedAt`                                                                                                                          | F1   |
-| `households/{hid}/items/{id}`          | `name, normName, qty, unit, note, sectionId, status ('pending'\|'cart'\|'missing'), priceCents, qtyInCart (F2), addedBy, addedAt, checkedBy, checkedAt` | F1   |
-| `households/{hid}/stores/{id}`         | `name, sectionOrder: string[]`                                                                                                                          | F1   |
-| `households/{hid}/products/{normName}` | `displayName, sectionId, timesBought, lastBoughtAt, prices: { [storeId]: { lastCents, prevCents, at } }, rank: { [storeId]: number } (F2)`              | F1   |
-| `households/{hid}/trips/{id}`          | `storeId, startedAt, endedAt, participants[], sequence: { normName, at, by }[], missing[], totalCents, budgetCents (F2), score (F2), backtracks (F2)`   | F1   |
-| `households/{hid}/sessions/{uid}`      | Presencia en vivo: `storeId, currentSectionId, done, total, assignedSections[], updatedAt`                                                              | F2   |
-| `households/{hid}/templates/{id}`      | `name, items[]`                                                                                                                                         | F2   |
-| `households/{hid}/meta/gamification`   | `streak, records, unlocked: { [achievementId]: at }`                                                                                                    | F2   |
-| `invites/{code}`                       | `householdId, householdName, createdBy, inviterName, createdAt`                                                                                         | F1   |
-
-**Reglas:**
-
-- Solo los miembros acceden al hogar y a sus subcolecciones.
-- Para unirse, el usuario solo puede añadir su propio uid y debe traer un `joinCode` que exista y apunte a ese hogar.
-- Ya está implementado en `firestore.rules`, con 48 tests. Las compras (`trips`) son historial: se crean una vez y no se actualizan ni se borran.
-- Las colecciones de la F2 (`sessions`, `templates`, `meta/gamification`) y los campos nuevos (`qtyInCart`, `budgetCents`, `score`…) **no** están aún en las reglas: se añaden, con su test, en el paso de la F2 que los usa.
-
-## 5. Lógica clave (`src/domain`, funciones puras con tests)
-
-| Módulo            | Qué hace                                                                                                                                                                                                                     | Fase |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| `normalize.ts`    | Minúsculas, sin tildes ni cantidades, singular básico ("tomates" → "tomate")                                                                                                                                                 | F1   |
-| `parseList.ts`    | Texto pegado → `{ name, qty, unit }[]`: viñetas, números, emojis, "2x", "x2", "1kg", "media docena", duplicados                                                                                                              | F1   |
-| `categorize.ts`   | Busca en la memoria del hogar, luego en `data/products.es.json` (la frase más larga desde el principio del nombre, que incluye el nombre exacto y la primera palabra; después frases posteriores) y, si no hay nada, "Otros" | F1   |
-| `ordering.ts`     | Clave de orden 0..1: el `rank` aprendido (F2) o, si no hay, la posición de la sección en el orden de la tienda                                                                                                               | F1   |
-| `queue.ts`        | Cola del Modo Objetivo: objetivo actual, siguientes, saltados al final, "lo tengo delante" y productos añadidos sobre la marcha                                                                                              | F1   |
-| `pricing.ts`      | Leer "1,15" como 115 céntimos, total de línea × cantidad, total del carro, último precio sugerido; subida o bajada en F2                                                                                                     | F1   |
-| `progress.ts`     | Hechos y total, por sección, secciones completadas                                                                                                                                                                           | F1   |
-| `learning.ts`     | Media móvil exponencial (EMA, α = 0,4) de la posición en el recorrido por tienda. Descarta compras de menos de 3 productos o de tachado en ráfaga                                                                            | F2   |
-| `scoring.ts`      | Puntuación 0–100: olvidos 40, ruta limpia 25, tiempo 20, presupuesto 15 (si no hay presupuesto, su peso se reparte)                                                                                                          | F2   |
-| `achievements.ts` | Reglas de logros, rachas y récords a partir de las compras                                                                                                                                                                   | F2   |
-
-**Orden por defecto de las secciones:** Frutas y verduras → Panadería → Carne/Pescado → Lácteos y huevos → Despensa → Desayuno y dulces → Bebidas → Limpieza → Higiene → Mascotas/Bebé → **Congelados** → Otros.
-
-## 6. Orden de construcción de la F1
-
-1. ✅ **Dirección de diseño** con `impeccable` y `ui-ux-pro-max`: "Panel de salidas", con tokens en `src/index.css`, el sistema en `DESIGN.md` y la pantalla del Modo Objetivo construida con la lista de ejemplo.
-2. ✅ **Dominio**: `normalize`, `parseList`, `categorize` (con el diccionario), `ordering`, `queue`, `pricing` y `progress`, todos con tests. ✅ Terminado.
-3. ✅ **Hogar**:
-   - auth anónima;
-   - crear hogar;
-   - invitar y unirse;
-   - miembros con color;
-   - hooks de `src/api`.
-4. ✅ **Lista**:
-   - añadir con autocompletado;
-   - pegar desde WhatsApp;
-   - editar cantidad y nota;
-   - agrupar por secciones;
-   - compartir como texto.
-5. ✅ **Modo Objetivo** (terminado y conectado al hogar):
-   - tarjeta del objetivo y cola;
-   - "Al carro" con botón y gesto de deslizar (a la izquierda, "Saltar");
-   - precio con total en vivo;
-   - progreso y mapa de secciones;
-   - celebraciones (sección completada y confeti al terminar);
-   - deshacer, saltar y no hay;
-   - añadir sobre la marcha;
-   - vista Lista;
-   - pantalla encendida, voz, vibración y sonido (opcionales, en Ajustes).
-6. ✅ **Tienda** con el orden de secciones editable arrastrando.
-7. ✅ **Pulido**: onboarding, temas, accesibilidad, PWA y auditorías (`web-design-guidelines`, `fix-layout-shift`, revisión a 320 px). La pasada formal completa de `better-interface` queda para el cierre de la F2.
-8. ✅ **Proyecto real de Firebase** y despliegue en Hosting (<https://croist-930bd.web.app>). Probada por el usuario en un móvil real el 18/12 sin fallos; falta repetirla en el otro sistema y sin cobertura.
-
-## 7. Verificación
-
-- `npm run test`: dominio, con casos reales de mensajes de WhatsApp, precios y colas.
-- `npm run test:rules`: reglas de seguridad contra el emulador.
-- `npm run e2e`: Playwright en iPhone 13 y Pixel 7, con tres flujos:
-  - pegar lista → Modo Objetivo → al carro con precio, saltar, no hay, deshacer → terminar;
-  - sincronización entre dos contextos del mismo hogar;
-  - funcionamiento sin conexión.
-- Revisión visual de cada pantalla con `playwright-cli` (capturas en tamaño móvil) y auditorías de diseño y accesibilidad.
-- Prueba real: instalar en Android e iPhone y hacer una compra con un rato en modo avión.
-
-## 8. Orden de construcción de la F2
-
-La F2 se construye en bloques pequeños que se entregan y despliegan por separado. Cada bloque sigue siempre la misma secuencia:
-
-1. **Dominio puro** con sus tests (`src/domain`, sin Firebase ni React).
-2. **Datos y reglas**: campos o colecciones nuevas en `firestore.rules`, con su test en `tests/rules/` (crear y actualizar, esquema estricto, tamaños).
-3. **API y estado** (`src/api`, `src/state`): escrituras sin `await`, UI optimista.
-4. **UI** con las skills de `CLAUDE.md` (móvil primero, zona del pulgar, objetivos de 56 px o más, `prefers-reduced-motion`).
-5. **E2E** del flujo nuevo (los de dos dispositivos, solo en Chromium).
-6. **Auditoría**: layout shift, 320 px, accesibilidad.
-7. **Documentación** (`ESTADO.md`, `PLAN.md`, `README.md`) y **despliegue** (`npx firebase deploy --only firestore --project prod` y `npm run deploy`).
-
-**Condiciones previas:** la F1 ya se probó en un móvil real (sin fallos); conviene repetirla en el otro sistema y sin cobertura, y recoger lo que moleste. Todo lo que apague puntuación, logros, sonidos o confeti respeta el **Modo zen** desde el primer bloque que lo toque.
-
-| Paso  | Bloque                | Qué incluye                                                                                                                                                                                     | Datos y reglas                                                                                                   | Módulos nuevos                                                  |
-| ----- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| F2.0  | Preparación           | Tienda activa en el estado (hoy se usa una fija: `DEFAULT_STORE_ID`); ancho máximo de la Lista en escritorio                                                                                    | —                                                                                                                | `state/activeStore.ts`                                          |
-| F2.1  | Varias tiendas        | Alta, renombrar, borrar y elegir tienda; cada una con su orden de secciones y sus precios                                                                                                       | `stores` ya admite varias; la tienda activa no se puede borrar si es la única                                    | —                                                               |
-| F2.2  | Precio avanzado       | Aviso «+0,10 € desde la última vez» (usa `prevCents`); presupuesto con barra y avisos al 80 % y al 100 %; estimaciones («~47 €», «te faltan ~12 €»)                                             | `trips.budgetCents` opcional (entero ≥ 0)                                                                        | `domain/budget.ts`, `domain/estimate.ts`                        |
-| F2.3  | Tiempo y resumen      | Cronómetro, tiempo restante según el ritmo, Badging API (pendientes en el icono, si el dispositivo lo admite) y pantalla de resumen al terminar                                                 | `trips.startedAt` ya existe                                                                                      | `domain/pace.ts`, `screens/TripSummary`                         |
-| F2.4  | Aprender el recorrido | Media móvil exponencial (α = 0,4) de la posición de cada producto por tienda al terminar; se descartan compras de menos de 3 productos o con tachado en ráfaga; `ordering` usa `rank` si existe | `products.rank` ya permitido en las reglas                                                                       | `domain/learning.ts`                                            |
-| F2.5  | Cantidades parciales  | «Metes 4 de 6, quedan 2»: `qtyInCart`; la cola, el total y el progreso son proporcionales                                                                                                       | `items.qtyInCart` (entero 0..99, ≤ `qty`) en crear, actualizar y la firma de tachado                             | cambios en `queue.ts`, `pricing.ts`, `trip.ts`                  |
-| F2.6  | Planificar            | «Lo de siempre» (productos con más `timesBought`), plantillas y compartir desde WhatsApp a la app (Web Share Target, solo Android)                                                              | `templates/{id}` (`name`, `items[]` con límites); `share_target` en el manifiesto y ruta `/compartir`            | `domain/frequent.ts`, `domain/templates.ts`                     |
-| F2.7  | Hogar en vivo         | Presencia («Ana está en Lácteos · 5/12»), encargos en directo («Nuevo · de Ana»), repartir secciones y vincular Google                                                                          | `sessions/{uid}` (escribe solo su dueño, leen los miembros); proveedor Google y dominio autorizado en la consola | `domain/assignment.ts`, `api/presence.ts`, `api/accountLink.ts` |
-| F2.8  | Gamificación          | Puntuación 0-100 (olvidos 40, ruta limpia 25, tiempo 20, presupuesto 15), récords, rachas semanales, logros, marcador amistoso y **Modo zen**                                                   | `meta/gamification` (solo miembros; validador de mapas y tamaños); `trips.score` y `trips.backtracks`            | `domain/scoring.ts`, `domain/achievements.ts`                   |
-| F2.9  | Historial             | Lista de compras (fecha, tienda, total, duración, productos), repetir una compra y estadísticas (gasto por semana, mes y tienda; más comprados)                                                 | Índices en `firestore.indexes.json`; `trips` sigue siendo inmutable                                              | `domain/stats.ts`, `screens/History`                            |
-| F2.10 | Privacidad y datos    | Copia de seguridad (exportar e importar JSON) y **borrar mis datos** (salir del hogar ya está hecho en la F1)                                                                                   | Regla de borrado del hogar por el último miembro, desde el cliente (la de salir ya existe)                       | `domain/backup.ts`                                              |
-| F2.11 | Zurdo y diestro       | Botones y zona del pulgar espejados; el gesto de deslizar se invierte                                                                                                                           | Preferencia local (`usePrefs.hand`)                                                                              | —                                                               |
-
-**Dependencias:** F2.0 antes de F2.1 y F2.4; F2.2 y F2.3 antes de F2.8 (la puntuación usa presupuesto y tiempo); F2.4 antes de F2.9; F2.5 toca `queue`, `pricing` y `trip`, así que va antes de F2.8 para no recalcular. F2.10 va el último de los que tocan datos porque necesita conocer todas las colecciones.
-
-**Riesgos y decisiones a vigilar:**
-
-- **Cuota de Spark** (50 000 lecturas y 20 000 escrituras al día): la presencia solo escribe al cambiar de sección o de producto, **no** con latido; cada `isMember` de las reglas cuesta una lectura extra (`get()`), así que se mide antes de F2.7.
-- **Invitaciones:** ya caducan a los 7 días. Si hiciera falta revocar una antes de tiempo, habría que añadir un botón en Ajustes que borre el código vigente (las reglas ya permiten a un miembro borrarlas).
-- **Borrar datos sin Cloud Functions** (no están en Spark): el borrado de subcolecciones lo hace el cliente, así que debe poder reanudarse si se corta.
-- **Dos miembros terminando la compra a la vez:** resuelto en la F1 con un id de compra derivado de los productos que cierra (`tripIdFor`): el segundo lote cae entero. Solo queda el caso de más de 400 operaciones (varios lotes), donde los lotes posteriores al primero no están protegidos.
-- **Web Share Target** solo existe en Android; **Badging** en iPhone exige la PWA instalada y permiso.
-- **WebKit de Playwright en Windows** pierde peticiones del emulador: los E2E de dos dispositivos se ejecutan solo en Chromium (en CI, en Linux, se puede probar a activarlos en WebKit).
-- **Vincular Google** requiere habilitar el proveedor en la consola y añadir el dominio de Hosting a los autorizados; hay que gestionar `credential-already-in-use` (la cuenta de Google ya tenía otro hogar).
-
-**Definición de hecho de cada bloque:** typecheck, lint, prettier, tests unitarios, de reglas y E2E en verde; sin desplazamientos de maquetación (CLS 0) ni desbordes a 320 px; desplegado y probado en producción; documentación al día.
-
-## 9. Decisiones tomadas al implementar la F2 (18/12/2026)
-
-La F2 se construyó entera siguiendo §8. Esto es lo que se decidió por el camino y no estaba escrito arriba:
-
-- **Tienda activa:** por dispositivo (`localStorage crosslist.activeStore`). Si no existe o se borra, se usa `principal` y, si tampoco, la primera por nombre. Máximo 8 tiendas. Al borrar una tienda se limpian `prices.<id>` y `rank.<id>` de los productos.
-- **Orden con recorrido aprendido:** las secciones siempre mandan; dentro de una sección, primero los productos con `rank` (por posición aprendida) y después el resto por `addedAt`. «Ajustar a tu recorrido real» (Tiendas) propone un orden de secciones a partir de los `rank`.
-- **Aprendizaje:** EMA con α = 0,4. Se descartan compras con menos de 3 productos o en ráfaga (más de la mitad de los intervalos por debajo de 2 s). `finishTrip` escribe `rank.{tienda}` con `merge`.
-- **Cantidades parciales:** el producto sigue `cart` con `qtyInCart < qty`; el total es proporcional. Al terminar, un producto parcial **no se borra**: vuelve a `pending` con `qty = lo que falta`, `qtyInCart = null` y sin precio. Cuenta igualmente en `timesBought` y en la compra.
-- **Nota (0-100):** pesos 40/25/20/15 (olvidos, ruta, tiempo, presupuesto). Lo que no se puede medir (sin presupuesto o sin historial) reparte su peso entre el resto. «Olvidado» = productos aún pendientes al terminar dentro de mis secciones asignadas (todas si no hay reparto). Cada vuelta a una sección ya dejada resta 0,25. Compra perfecta: 0 olvidos, 0 vueltas y nota ≥ 80. En la pantalla de resumen los desgloses se muestran como puntos («50 pts»).
-- **Gamificación:** `meta/gamification` (`streak`, `bestStreak`, `lastPerfectWeek` en semana ISO, `records`, `counters`, `unlocked`) se escribe en el **mismo lote** que la compra. **Modo zen** (preferencia del dispositivo): no se calcula nota ni se escribe `meta`, y se apagan confeti, sonido y «sección completada».
-- **Presupuesto y hora de inicio** son locales del dispositivo (`state/tripPlan.ts`) y se reinician al terminar; caducan a las 6 h.
-- **Presencia y reparto:** `sessions/{uid}` se escribe solo al cambiar de sección o de producto (sin latido) y se considera terminada a los 30 min. Cualquier miembro puede cambiar **solo** `assignedSections` (y `updatedAt`) de una sesión ajena existente. El reparto (`splitSections`) da tramos contiguos del recorrido equilibrados por productos pendientes, y caduca con la compra (6 h). Los productos que añade otro miembro mientras compras se marcan «Nuevo · de Ana».
-- **Google:** `linkWithPopup` con redirección de reserva; si la cuenta ya existía (`credential-already-in-use`) se entra en ella y se recupera su hogar con `households where members array-contains uid`. Requiere activar el proveedor y autorizar el dominio en la consola.
-- **Historial:** 5.ª pestaña con icono y etiqueta de 12 px; estadísticas calculadas en el cliente sobre las últimas 120 compras (sin índices nuevos). **Desviación del plan:** el gasto se agrupa por **mes y tienda**, no por semana (la semana no añadía información con tan pocas compras). Una compra de una tienda borrada sale como «Tienda eliminada».
-- **Plantillas:** `templates/{id}` con `{name, items[{name,qty,unit}]}`; máximo 100 productos y 30 plantillas (la regla limita los productos; las 30 plantillas las aplica solo la interfaz). «Lo de siempre» = productos con 2 o más compras que no están ya pendientes.
-- **Web Share Target:** `GET /compartir?title&text&url` → `ShareTargetScreen` reutiliza el panel de pegar con vista previa.
-- **Copia de seguridad:** JSON (`domain/backup.ts`, versión 1) con tiendas, productos, plantillas y compras; **sin** lista viva, miembros ni uids. Al importar, tiendas y productos con el mismo id se sobrescriben, las plantillas se suman hasta el tope y las compras que ya existen se respetan (las reglas no dejan reescribirlas).
-- **Borrar mis datos:** único miembro → se vacían las subcolecciones, se borran las invitaciones y el hogar, la cuenta de acceso y los datos locales (incluida la caché de Firestore) y se recarga. Con más miembros → sale del hogar y borra la cuenta. Si se corta a medias, el hogar sigue existiendo y basta repetirlo (no hay marca de reanudación automática). Si Firebase pide volver a iniciar sesión (cuenta de Google antigua), solo se cierra la sesión: los datos ya están borrados pero la cuenta de Google queda vacía.
-- **Reglas nuevas:** `qtyInCart`, campos opcionales en `trips`, `sessions`, `templates`, `meta/gamification`, borrado del hogar por el último miembro, borrado de `trips` cuando queda un solo miembro y listado de invitaciones por los miembros.
-
-## 10. Pulido visual de la F2 (18/12/2026)
-
-Antes de desplegar, el usuario pidió una app más bonita y dinámica **dentro** de «Panel de salidas». Alcance elegido: pulido ambicioso, todas las pantallas, movimiento físico y breve (< 300 ms, interrumpible). No cambia estructura, comportamiento ni nombres accesibles.
-
-- **Piezas:** `BoardPlate` (placa de cabecera de una línea; es el `h1` en Historial, Ajustes y Tiendas), `SectionCode`, `DateBlock`, `SegmentBar` (nota del resumen), `CountUp` (el total del resumen rueda desde ceros tras girar el panel), botón `TILE` (acciones de la Lista en rejilla 2×2 de 56 px).
-- **Movimiento:** `.screen`, `.rise`, `.grow-x`, `.press` y `.slide` en `index.css` (con `--ease-out` y `--ease-in-out`; se retiró una curva de muelle propia tras la revisión de movimiento); indicador deslizante de 3 px (tinta, sin amarillo) en la barra inferior.
-- **Desviación del plan:** las transiciones entre pantallas **no** usan `viewTransition`. Una transición de vista captura la página entera y bloquea los toques durante el cambio; en su lugar, `main` se remonta por ruta (`key={pathname}`) con un fundido de 160 ms y cada fila entra con `.rise`. Es más simple, no bloquea nada y la barra inferior no se mueve.
-- **Tachado:** `text-decoration` no admite barrido; el tachado aparece con fundido de color (150 ms) y la marca del carro entra con `.pop`. La fila no cambia de sitio.
-- **Pendiente:** movimiento en móvil real y las revisiones que solo lanza el usuario. El contraste de las piezas nuevas en oscuro y alto contraste se midió el 21/12 y cumple AA (ver `ESTADO.md`).
-- **Auditoría de anchos (21/12):** sin desbordes de 320 a 1920 px en todas las pantallas. Las filas de datos dejan partirse al valor largo, la barra para mover secciones cabe a 320 px y las pestañas se topan a 560 px en escritorio. Queda decidir si el Modo Objetivo necesita otra composición en horizontal.
-- **Revisión de movimiento (21/12):** la marca del carro solo salta al pasar al carro (no al montar la Lista); deslizar es asimétrico (cancelar 260 ms elástico, confirmar 180 ms seco); todas las pulsaciones usan `.press`, que no se hunde si el control está deshabilitado. Queda por ajustar en el móvil el umbral de velocidad del deslizamiento.
-- **Revisión de movimiento (18/12):** aprobada con cambios, ya aplicados: sin curva inventada, cascada de la Lista en 270 ms, resumen escalonado solo en sus tres primeras secciones, `.rise` solo en las 6 primeras filas y la pulsación breve se mantiene con movimiento reducido.
+**Definition of done for each block:** type check, lint, Prettier, unit, rules and E2E tests green; no layout shift (CLS 0) or overflow at 320 px; deployed and tested in production; documentation up to date.

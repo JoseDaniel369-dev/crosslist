@@ -10,7 +10,7 @@ CrossList is an **offline-first progressive web app** (React, TypeScript, Fireba
 
 > **Try it:** <https://croist-930bd.web.app>. There is a sample list to test the guided mode without creating anything.
 
-> The app interface is in Spanish (it targets shoppers in Spain and a Spanish product dictionary). Code identifiers and this README are in English; code comments and the project docs in `docs/` are in Spanish.
+> The app interface is in Spanish (it targets shoppers in Spain and a Spanish product dictionary). Code, tests and documentation are in English.
 
 ## Why CrossList?
 
@@ -57,8 +57,7 @@ src/
   components/  reusable UI pieces
 tests/rules/   tests for firestore.rules
 e2e/           Playwright tests at phone size
-docs/          PLAN.md (plan and decisions), ESTADO.md (current status), PUESTA-EN-MARCHA.md (dev setup), design/
-scripts/       instalar-skills.sh (project skills for Claude Code)
+docs/          PLAN.md (architecture and decisions), STATUS.md (current status), SETUP.md (dev machine setup), design/ (approved mockup)
 .github/       ci.yml: formatting, types, lint, unit, rules and E2E tests and build on every push
 DESIGN.md      "Departures board" design system
 PRODUCT.md     users, purpose and tone of the product
@@ -135,7 +134,7 @@ PRODUCT.md     users, purpose and tone of the product
 - **Node.js 24** (see `.nvmrc`).
 - **Java 25 or newer**, for the Firebase emulators.
 
-To set up a development machine from scratch (git, Claude Code skills, test browsers), follow [docs/PUESTA-EN-MARCHA.md](docs/PUESTA-EN-MARCHA.md) (in Spanish).
+To set up a development machine from scratch (software, git identity, test browsers), follow [docs/SETUP.md](docs/SETUP.md).
 
 ## Getting started
 
@@ -211,8 +210,8 @@ npm run build
 
 The project was built in phases in December 2026: market research and plan, scaffolding (PWA, Firebase emulators, security rules and tests), the "Departures board" design direction ([DESIGN.md](DESIGN.md)), **phase 1** (domain, shared household, list, target mode, store section order, themes, accessibility and deployment, then a real shopping trip on a phone) and **phase 2** (several stores, advanced prices and budget, time and summary, route learning, partial quantities, templates, live presence, gamification, history, backup and left-handed mode). Phase 2 then went through contrast, interface-guideline, motion and viewport audits (320 to 1920 px) before being deployed and tested on a real phone.
 
-The full plan (features, data model, decisions and build order) is in [docs/PLAN.md](docs/PLAN.md), and the current status in [docs/ESTADO.md](docs/ESTADO.md), both in Spanish.
+The architecture, data model and decisions are in [docs/PLAN.md](docs/PLAN.md), and the current status in [docs/STATUS.md](docs/STATUS.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 JoseDaniel369-dev
+[MIT](LICENSE) © 2026 Jose Daniel Garcia Leon
