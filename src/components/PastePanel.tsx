@@ -77,7 +77,7 @@ export function PastePanel({
                       key={it.normName + (it.unit ?? '')}
                       className="flex min-h-11 items-center gap-3 border-t-[1.5px] border-rule py-1.5 text-[17px] font-semibold"
                     >
-                      <span className="min-w-0 flex-1">{it.name}</span>
+                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{it.name}</span>
                       <span className="shrink-0 text-ink-2 tabular-nums">{itemAmount(it)}</span>
                     </li>
                   ))}
@@ -93,7 +93,7 @@ export function PastePanel({
                       key={m.id}
                       className="flex min-h-11 items-center gap-3 border-t-[1.5px] border-rule py-1.5 text-[17px] font-semibold"
                     >
-                      <span className="min-w-0 flex-1">{m.name}</span>
+                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{m.name}</span>
                       <span className="shrink-0 text-ink-2 tabular-nums">× {m.qty}</span>
                     </li>
                   ))}

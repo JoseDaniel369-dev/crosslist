@@ -26,6 +26,12 @@ export default defineConfig({
         orientation: 'portrait',
         background_color: THEME_COLOR,
         theme_color: THEME_COLOR,
+        // Android ofrece CrossList al compartir un texto (p. ej. una lista de WhatsApp).
+        share_target: {
+          action: '/compartir',
+          method: 'GET',
+          params: { title: 'title', text: 'text', url: 'url' },
+        },
         icons: [
           { src: 'pwa-64x64.png', sizes: '64x64', type: 'image/png' },
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },

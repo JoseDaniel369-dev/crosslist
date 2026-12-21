@@ -5,9 +5,10 @@ import { BACK_BUTTON, MINOR, PRIMARY, THUMB_ZONE } from '../components/buttons'
 import { FlapBoard } from '../components/flap/FlapBoard'
 import { ProfileFields } from '../components/ProfileFields'
 import { TextField } from '../components/TextField'
+import { signInWithGoogle } from '../api/accountLink'
 import { cleanName, nextColor } from '../domain/members'
 import { useApp } from '../state/app'
-import { createAndConnectHousehold } from '../state/sync'
+import { adoptAccount, createAndConnectHousehold } from '../state/sync'
 import { SessionError } from './Gate'
 import { Splash } from './Splash'
 
@@ -43,7 +44,11 @@ export function WelcomeScreen() {
   const error = useApp((s) => s.error)
   const householdId = useApp((s) => s.householdId)
 
-  const [step, setStep] = useState(1)
+  // La dirección del último cambio de paso decide por qué lado entra el contenido nuevo.
+  const [nav, setNav] = useState({ step: 1, dir: 1 })
+  const step = nav.step
+  const setStep = (next: number) =>
+    setNav((prev) => ({ step: next, dir: next >= prev.step ? 1 : -1 }))
   const [name, setName] = useState('')
   const [color, setColor] = useState<string>(() => nextColor([]))
   const [householdName, setHouseholdName] = useState(DEFAULT_HOUSEHOLD_NAME)
@@ -53,6 +58,7 @@ export function WelcomeScreen() {
   const homeRef = useRef<HTMLInputElement>(null)
   const [creating, setCreating] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [googleState, setGoogleState] = useState<'idle' | 'busy' | 'none' | 'error'>('idle')
 
   if (phase === 'error') return <SessionError message={error} />
   if (phase === 'booting') return <Splash />
@@ -81,6 +87,24 @@ export function WelcomeScreen() {
     }
   }
 
+  /** Dispositivo nuevo: entrar con la cuenta de Google vinculada recupera el hogar. */
+  async function recoverWithGoogle() {
+    setGoogleState('busy')
+    try {
+      const result = await signInWithGoogle()
+      if (result.status === 'cancelled') {
+        setGoogleState('idle')
+        return
+      }
+      const outcome = await adoptAccount(result)
+      if (outcome === 'recovered') navigate('/', { replace: true })
+      else setGoogleState('none')
+    } catch (e) {
+      console.error('entrar con Google:', e)
+      setGoogleState('error')
+    }
+  }
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pt-[max(12px,env(safe-area-inset-top))]">
       <header className="flex h-14 items-center justify-between">
@@ -98,12 +122,27 @@ export function WelcomeScreen() {
             CrossList
           </p>
         )}
-        <p className="text-[15px] font-bold text-ink-2 tabular-nums">
-          Paso {step} de {STEPS}
-        </p>
+        <div className="flex items-center gap-3">
+          <p className="text-[15px] font-bold text-ink-2 tabular-nums">
+            Paso {step} de {STEPS}
+          </p>
+          {/* Las mismas celdas que la tira de secciones; el texto ya dice el paso, así que no depende del relleno. */}
+          <div aria-hidden="true" className="flex gap-1">
+            {Array.from({ length: STEPS }, (_, i) => (
+              <span
+                key={i}
+                className={`h-3.5 w-5 rounded-[4px] transition-colors duration-200 ease-out motion-reduce:transition-none ${i < step ? 'bg-ink' : 'border-[1.5px] border-outline'}`}
+              />
+            ))}
+          </div>
+        </div>
       </header>
 
-      <main key={step} className="enter mt-3 flex-1">
+      <main
+        key={step}
+        className="slide mt-3 flex-1"
+        style={{ '--dx': `${nav.dir * 16}px` } as React.CSSProperties}
+      >
         {step === 1 && (
           <>
             <SampleBoard />
@@ -113,6 +152,18 @@ export function WelcomeScreen() {
             <p className="mt-3 text-[18px] leading-snug font-semibold text-ink-2">
               Fijas el siguiente de la lista, lo metes al carro y aparece el que sigue, en el orden
               en que recorres el súper. Sin releer nada.
+            </p>
+            <button
+              type="button"
+              disabled={googleState === 'busy'}
+              onClick={() => void recoverWithGoogle()}
+              className="mt-2 flex min-h-14 items-center text-[17px] font-extrabold underline underline-offset-4"
+            >
+              {googleState === 'busy' ? 'Conectando…' : 'Ya tengo cuenta: entrar con Google'}
+            </button>
+            <p role="status" className="text-[15px] font-semibold text-ink-2">
+              {googleState === 'none' && 'Esa cuenta de Google no tiene ningún hogar todavía.'}
+              {googleState === 'error' && 'No se pudo entrar con Google. Inténtalo de nuevo.'}
             </p>
           </>
         )}

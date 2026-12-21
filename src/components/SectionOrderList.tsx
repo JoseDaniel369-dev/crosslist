@@ -237,7 +237,7 @@ export function SectionOrderList({ order, onChange }: SectionOrderListProps) {
               type="button"
               onClick={() => step(-1)}
               disabled={selectedIndex === 0}
-              className={`${MINOR} min-w-0 flex-1`}
+              className={`${MINOR} min-w-0! flex-1 gap-1.5! px-2!`}
             >
               <ArrowUp aria-hidden className="size-5" strokeWidth={2.75} />
               Subir
@@ -246,7 +246,7 @@ export function SectionOrderList({ order, onChange }: SectionOrderListProps) {
               type="button"
               onClick={() => step(1)}
               disabled={selectedIndex === order.length - 1}
-              className={`${MINOR} min-w-0 flex-1`}
+              className={`${MINOR} min-w-0! flex-1 gap-1.5! px-2!`}
             >
               <ArrowDown aria-hidden className="size-5" strokeWidth={2.75} />
               Bajar
@@ -254,7 +254,7 @@ export function SectionOrderList({ order, onChange }: SectionOrderListProps) {
             <button
               type="button"
               onClick={() => setSelected(null)}
-              className={`${MINOR} min-w-0 flex-1`}
+              className={`${MINOR} min-w-0! flex-1 gap-1.5! px-2!`}
             >
               Listo
             </button>

@@ -1,14 +1,19 @@
-import { Ban, Check, ClipboardPaste, Share2 } from 'lucide-react'
+import { Ban, Check, ClipboardPaste, Layers, Repeat2, Share2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { addItems, deleteItems, editItem } from '../api/items'
 import { rememberSection } from '../api/catalog'
 import { AddItemField } from '../components/AddItemField'
 import { Avatar } from '../components/Avatar'
-import { MINOR } from '../components/buttons'
-import { itemAmount } from '../components/itemText'
+import { BoardPlate } from '../components/BoardPlate'
+import { TILE } from '../components/buttons'
+import { itemAmount, itemPartialNote } from '../components/itemText'
 import { ItemEditor, type ItemChanges } from '../components/ItemEditor'
+import { FrequentPanel } from '../components/FrequentPanel'
 import { PastePanel } from '../components/PastePanel'
+import { SectionCode } from '../components/SectionCode'
+import { TemplatesPanel } from '../components/TemplatesPanel'
+import { TripPlanPanel } from '../components/TripPlanPanel'
 import { showUndoToast } from '../components/undoToast'
 import { getSection, type SectionId } from '../data/sections'
 import { normalizeName } from '../domain/normalize'
@@ -18,6 +23,7 @@ import { formatListText } from '../domain/shareText'
 import type { Suggestion } from '../domain/suggest'
 import type { Item, NewItem } from '../domain/types'
 import { shareOrCopy } from '../lib/share'
+import { useActiveStore } from '../state/activeStore'
 import { useApp } from '../state/app'
 import { useShopSession } from '../state/shopSession'
 import { useAddItems } from '../state/useAddItems'
@@ -39,17 +45,25 @@ export function ListScreen() {
   const household = useApp((s) => s.household)
   const members = useApp((s) => s.members)
   const products = useApp((s) => s.products)
+  const stores = useApp((s) => s.stores)
+  const store = useApp((s) => s.store)
+  const chooseStore = useActiveStore((s) => s.choose)
+  const prices = useShopSession((s) => s.prices)
+  const storeName = useShopSession((s) => s.storeName)
   const ready = useShopSession((s) => s.ready)
   const items = useShopSession((s) => s.items)
   const order = useShopSession((s) => s.sectionOrder)
+  const ranks = useShopSession((s) => s.ranks)
 
   const [query, setQuery] = useState('')
   const [pasting, setPasting] = useState<string | null>(null)
+  const [panel, setPanel] = useState<'frequent' | 'templates' | null>(null)
+  const templates = useApp((s) => s.templates)
   const [editingId, setEditingId] = useState<string | null>(null)
 
   const { memory, suggestionsFor, add } = useAddItems(items)
   const suggestions = useMemo(() => suggestionsFor(query), [suggestionsFor, query])
-  const groups = useMemo(() => groupBySection(items, order), [items, order])
+  const groups = useMemo(() => groupBySection(items, order, ranks), [items, order, ranks])
   const memberById = useMemo(() => new Map(members.map((m) => [m.uid, m])), [members])
 
   if (!hid || !uid) return null
@@ -111,6 +125,29 @@ export function ListScreen() {
     if (result === 'failed') toast.error('No se ha podido compartir la lista.')
   }
 
+  if (panel === 'frequent') {
+    return (
+      <FrequentPanel
+        products={products.values()}
+        items={items}
+        onAdd={(parsed) => add(parsed)}
+        onClose={() => setPanel(null)}
+      />
+    )
+  }
+
+  if (panel === 'templates') {
+    return (
+      <TemplatesPanel
+        hid={householdId}
+        templates={templates}
+        items={items}
+        onAdd={(parsed) => add(parsed)}
+        onClose={() => setPanel(null)}
+      />
+    )
+  }
+
   if (pasting !== null) {
     return (
       <PastePanel
@@ -131,6 +168,26 @@ export function ListScreen() {
     <div className="pb-6">
       <h1 className="sr-only">Lista de la compra</h1>
 
+      <BoardPlate
+        title={
+          !ready
+            ? 'Lista'
+            : items.length === 0
+              ? 'Lista vacía'
+              : pendingCount === 0
+                ? 'Todo en el carro'
+                : 'Por comprar'
+        }
+        value={ready && pendingCount > 0 ? String(pendingCount) : undefined}
+        label={
+          !ready || items.length === 0
+            ? 'Lista de la compra'
+            : `${pendingCount} ${pendingCount === 1 ? 'producto' : 'productos'} por comprar`
+        }
+      />
+
+      <div className="mt-3" />
+
       <AddItemField
         value={query}
         onChange={setQuery}
@@ -145,9 +202,17 @@ export function ListScreen() {
 
       {!query.trim() && (
         <>
-          <div className="mt-3 flex gap-3">
-            <button type="button" onClick={() => setPasting('')} className={`${MINOR} flex-1`}>
-              <ClipboardPaste aria-hidden className="size-5" strokeWidth={2.5} />
+          <TripPlanPanel
+            items={items}
+            prices={prices}
+            stores={stores}
+            activeStoreId={store?.id ?? null}
+            storeName={storeName}
+            onChooseStore={chooseStore}
+          />
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <button type="button" onClick={() => setPasting('')} className={TILE}>
+              <ClipboardPaste aria-hidden className="size-6" strokeWidth={2.5} />
               Pegar lista
             </button>
             {/* Siempre presente: si apareciera al llegar los productos, «Pegar lista» cambiaría de ancho. */}
@@ -155,15 +220,23 @@ export function ListScreen() {
               type="button"
               onClick={() => void share()}
               disabled={pendingCount === 0}
-              className={`${MINOR} flex-1`}
+              className={TILE}
             >
-              <Share2 aria-hidden className="size-5" strokeWidth={2.5} />
+              <Share2 aria-hidden className="size-6" strokeWidth={2.5} />
               Compartir
+            </button>
+            <button type="button" onClick={() => setPanel('frequent')} className={TILE}>
+              <Repeat2 aria-hidden className="size-6" strokeWidth={2.5} />
+              Lo de siempre
+            </button>
+            <button type="button" onClick={() => setPanel('templates')} className={TILE}>
+              <Layers aria-hidden className="size-6" strokeWidth={2.5} />
+              Plantillas
             </button>
           </div>
 
           {ready && items.length === 0 && (
-            <div className="mt-8">
+            <div className="rise mt-8">
               <h2 className="text-[24px] leading-tight font-extrabold">La lista está vacía</h2>
               <p className="mt-2 text-[17px] font-semibold text-ink-2">
                 Escribe un producto arriba o pega la lista de WhatsApp: se clasifica sola por
@@ -172,18 +245,20 @@ export function ListScreen() {
             </div>
           )}
 
-          {groups.map((group) => (
+          {groups.map((group, gi) => (
             <section key={group.sectionId} className="mt-6">
-              <h2 className="flex items-baseline justify-between text-[19px] font-extrabold">
-                {getSection(group.sectionId).name}
+              <h2 className="flex items-center gap-2.5 text-[19px] font-extrabold">
+                <SectionCode id={group.sectionId} />
+                <span className="min-w-0 flex-1">{getSection(group.sectionId).name}</span>
                 <span className="text-[15px] font-bold text-ink-2 tabular-nums">
                   {group.items.length}
                 </span>
               </h2>
               <ul className="mt-1">
-                {group.items.map((item) => (
+                {group.items.map((item, ii) => (
                   <ItemLine
                     key={item.id}
+                    index={gi + ii}
                     item={item}
                     open={editingId === item.id}
                     addedBy={members.length > 1 ? memberById.get(item.addedBy) : undefined}
@@ -203,6 +278,8 @@ export function ListScreen() {
 }
 
 interface ItemLineProps {
+  /** Posición para escalonar la entrada de la fila. */
+  index: number
   item: Item
   open: boolean
   addedBy: { displayName: string; color: string } | undefined
@@ -213,11 +290,27 @@ interface ItemLineProps {
 }
 
 /** Un producto: tachado en su sitio si ya está en el carro, con «No hay» escrito si no había. */
-function ItemLine({ item, open, addedBy, order, onToggle, onChange, onDelete }: ItemLineProps) {
+function ItemLine({
+  index,
+  item,
+  open,
+  addedBy,
+  order,
+  onToggle,
+  onChange,
+  onDelete,
+}: ItemLineProps) {
   const done = item.status === 'cart'
-  const amount = itemAmount(item)
+  // La marca del carro solo salta cuando el producto pasa al carro con la pantalla abierta: al volver
+  // a la pestaña, lo que ya estaba en el carro aparece quieto. Estado derivado, sin efectos.
+  const [cart, setCart] = useState({ done, pop: false })
+  if (cart.done !== done) setCart({ done, pop: done || cart.pop })
+  const amount = [itemAmount(item), itemPartialNote(item)].filter(Boolean).join(' · ')
   return (
-    <li className="border-t-[1.5px] border-rule">
+    <li
+      className={`${index < 6 ? 'rise' : ''} border-t-[1.5px] border-rule`}
+      style={{ '--i': index } as React.CSSProperties}
+    >
       <button
         type="button"
         onClick={onToggle}
@@ -226,7 +319,7 @@ function ItemLine({ item, open, addedBy, order, onToggle, onChange, onDelete }: 
       >
         <span aria-hidden className="grid size-6 shrink-0 place-items-center">
           {done ? (
-            <Check className="size-6 text-cart-ink" strokeWidth={3} />
+            <Check className={`${cart.pop ? 'pop' : ''}size-6 text-cart-ink`} strokeWidth={3} />
           ) : item.status === 'missing' ? (
             <Ban className="size-6 text-missing-ink" strokeWidth={2.75} />
           ) : (
@@ -235,13 +328,13 @@ function ItemLine({ item, open, addedBy, order, onToggle, onChange, onDelete }: 
         </span>
         <span className="min-w-0 flex-1">
           <span
-            className={`block text-[18px] leading-snug font-bold ${done ? 'text-ink-2 line-through' : ''}`}
+            className={`block text-[18px] leading-snug font-bold [overflow-wrap:anywhere] line-through decoration-2 transition-[color,text-decoration-color] duration-150 ease-out motion-reduce:transition-none ${done ? 'text-ink-2 decoration-ink-2' : 'decoration-transparent'}`}
           >
             {item.name}
             {done && <span className="sr-only"> (en el carro)</span>}
           </span>
           {(amount || item.note || item.status === 'missing') && (
-            <span className="block text-[15px] leading-snug font-semibold text-ink-2">
+            <span className="block text-[15px] leading-snug font-semibold [overflow-wrap:anywhere] text-ink-2">
               {item.status === 'missing' && (
                 <span className="font-extrabold text-missing-ink">No hay · </span>
               )}

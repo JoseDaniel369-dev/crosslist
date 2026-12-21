@@ -32,7 +32,7 @@ export function SwitchRow({ label, description, checked, onChange }: SwitchRowPr
           className={`relative h-8 w-14 rounded-full border-[1.5px] transition-colors duration-150 ease-out ${checked ? 'border-ink bg-signal' : 'border-outline bg-concourse-2'}`}
         >
           <span
-            className={`absolute top-[3px] size-6 rounded-full bg-ink transition-[left] duration-150 ease-out ${checked ? 'left-[27px]' : 'left-[3px]'}`}
+            className={`absolute top-[3px] left-[3px] size-6 rounded-full bg-ink transition-transform duration-200 ease-in-out motion-reduce:transition-none ${checked ? 'translate-x-6' : 'translate-x-0'}`}
           />
         </span>
       </button>

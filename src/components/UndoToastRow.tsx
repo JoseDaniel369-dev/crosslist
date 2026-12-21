@@ -25,7 +25,7 @@ export interface UndoToastProps {
 export function UndoToastRow({ status, name, onUndo }: UndoToastProps) {
   const { text, Icon, className } = STATUS[status]
   return (
-    <div className="flex h-[59px] w-full items-stretch overflow-hidden rounded-2xl border-[1.5px] border-board-outline bg-board text-flap-ink">
+    <div className="flex h-[59px] w-[min(var(--width,356px),calc(100vw-32px))] items-stretch overflow-hidden rounded-2xl border-[1.5px] border-board-outline bg-board text-flap-ink">
       <div className="flex min-w-0 flex-1 flex-col justify-center pr-3 pl-4">
         <p
           className={`flex items-center gap-1 text-[12px] font-extrabold tracking-[0.08em] ${className}`}

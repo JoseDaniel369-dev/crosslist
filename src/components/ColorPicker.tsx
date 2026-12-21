@@ -30,7 +30,7 @@ export function ColorPicker({ label, value, onChange }: ColorPickerProps) {
               <span
                 aria-hidden="true"
                 style={{ background: c.value }}
-                className="grid h-14 place-items-center rounded-xl text-white transition-transform duration-120 ease-out peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--c-focus) active:scale-97"
+                className="grid h-14 place-items-center rounded-xl text-white transition-transform duration-160 ease-out peer-checked:scale-[1.05] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--c-focus) active:scale-97 motion-reduce:transition-none"
               >
                 {selected && <Check className="size-7" strokeWidth={3.5} />}
               </span>

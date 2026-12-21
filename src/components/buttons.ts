@@ -5,11 +5,11 @@
 
 /** Acción principal: amarillo de panel, 68 px, a todo el ancho. */
 export const PRIMARY =
-  'flex h-[68px] w-full items-center justify-center gap-2.5 rounded-[18px] bg-signal text-[24px] font-extrabold text-on-signal transition-transform duration-120 ease-out active:scale-97 disabled:opacity-40 disabled:active:scale-100'
+  'flex h-[68px] w-full items-center justify-center gap-2.5 rounded-[18px] bg-signal text-[24px] font-extrabold text-on-signal press disabled:opacity-40'
 
 /** Secundario de la zona del pulgar: 56 px, borde de contorno. */
 export const MINOR =
-  'flex h-14 min-w-[124px] items-center justify-center gap-2 rounded-xl border-[1.5px] border-outline px-5 text-[17px] font-extrabold transition-transform duration-120 ease-out active:scale-97 disabled:opacity-40 disabled:active:scale-100'
+  'flex h-14 min-w-[124px] items-center justify-center gap-2 rounded-xl border-[1.5px] border-outline px-5 text-[17px] font-extrabold press disabled:opacity-40'
 
 /** Zona del pulgar: pegada abajo, con el fondo del vestíbulo, respetando la zona segura. */
 export const THUMB_ZONE =
@@ -25,3 +25,7 @@ export const BACK_BUTTON =
  */
 export const THUMB_ZONE_ABOVE_NAV =
   'sticky bottom-[calc(57px+env(safe-area-inset-bottom))] -mx-4 bg-concourse px-4 py-3'
+
+/** Loseta de acción secundaria: icono sobre el texto, 56 px, para rejillas de 2 columnas. */
+export const TILE =
+  'press flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border-[1.5px] border-outline px-2 text-[15px] leading-none font-extrabold disabled:opacity-40'

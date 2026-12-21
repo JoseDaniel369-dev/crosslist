@@ -9,6 +9,8 @@ const SECTION_TEXT = 'truncate text-xs font-extrabold tracking-[0.08em] text-ink
 interface QueueListProps {
   items: readonly Item[]
   skipped: readonly string[]
+  /** Productos que otro miembro ha añadido durante la compra (id → quién). */
+  fresh?: Readonly<Record<string, string>>
   /** "Lo tengo delante": convierte la fila en el objetivo sin reordenar la cola. */
   onPick: (id: string) => void
 }
@@ -17,7 +19,7 @@ interface QueueListProps {
  * Próximas salidas: Producto · Sección · Estado. Cada fila se puede tocar y mide
  * 56 px táctiles (el mínimo del proyecto) + 1,5 de junta.
  */
-export function QueueList({ items, skipped, onPick }: QueueListProps) {
+export function QueueList({ items, skipped, fresh = {}, onPick }: QueueListProps) {
   if (items.length === 0) return null
   return (
     <ul aria-label="Después" className="border-t-[1.5px] border-rule">
@@ -39,6 +41,10 @@ export function QueueList({ items, skipped, onPick }: QueueListProps) {
                 {later ? (
                   <span className="rounded-[5px] bg-signal px-1.5 py-[3px] text-[12px] font-extrabold tracking-[0.08em] text-on-signal">
                     MÁS TARDE
+                  </span>
+                ) : fresh[it.id] ? (
+                  <span className="rounded-[5px] border-[1.5px] border-ink px-1.5 py-[1px] text-[12px] font-extrabold tracking-[0.08em]">
+                    NUEVO
                   </span>
                 ) : (
                   <span aria-hidden="true" className="text-[13px] font-extrabold text-ink-2">

@@ -1,16 +1,34 @@
-import { Ban, Check, ChevronLeft, ListChecks, Plus, SkipForward, Target, Undo2 } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  Ban,
+  Check,
+  ChevronLeft,
+  ListChecks,
+  Plus,
+  SkipForward,
+  Target,
+  Undo2,
+  Users,
+} from 'lucide-react'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useSonner } from 'sonner'
+import { assignSections } from '../api/presence'
 import { AddItemField } from '../components/AddItemField'
+import { AssignPanel } from '../components/AssignPanel'
+import { BudgetBar } from '../components/BudgetBar'
 import { ConfettiBurst } from '../components/ConfettiBurst'
 import { MINOR, PRIMARY } from '../components/buttons'
 import { FlapBoard } from '../components/flap/FlapBoard'
 import { itemAmount, itemLabel, itemSpeech } from '../components/itemText'
 import { PriceField } from '../components/PriceField'
+import { Avatar } from '../components/Avatar'
+import { QtyStepper } from '../components/QtyStepper'
 import { MissingList, QueueList } from '../components/QueueList'
 import { RollingText } from '../components/RollingText'
 import { SectionStrip } from '../components/SectionStrip'
+import { TripClock } from '../components/TripClock'
 import { ShopList } from '../components/ShopList'
 import {
   dismissUndoToast,
@@ -19,22 +37,40 @@ import {
   type UndoStatus,
 } from '../components/undoToast'
 import { getSection, type SectionId } from '../data/sections'
+import { inAssignment } from '../domain/assignment'
+import { crossedLevel } from '../domain/budget'
+import { estimatePending, formatEstimate } from '../domain/estimate'
 import { sortByRoute } from '../domain/ordering'
-import { cartTotal, formatPrice, formatPriceInput, lineTotal, parsePrice } from '../domain/pricing'
+import {
+  cartTotal,
+  describePriceChange,
+  formatPrice,
+  formatPriceDiff,
+  formatPriceInput,
+  lineTotal,
+  parsePrice,
+  priceChange,
+} from '../domain/pricing'
 import { sectionProgress, tripProgress } from '../domain/progress'
 import { currentTarget, pendingQueue, upcoming } from '../domain/queue'
-import { parseList } from '../domain/parseList'
+import { parseList, type ParsedItem } from '../domain/parseList'
 import type { Suggestion } from '../domain/suggest'
 import type { Item } from '../domain/types'
 import { buzz } from '../lib/haptics'
+import { describePresence, isShopping } from '../domain/presence'
+import { useNow } from '../lib/useNow'
 import { useReducedMotion } from '../lib/useReducedMotion'
 import { useSwipe } from '../lib/useSwipe'
 import { speak, stopSpeaking } from '../lib/speech'
 import { tick } from '../lib/sound'
 import { useWakeLock } from '../lib/useWakeLock'
+import { useApp } from '../state/app'
 import { usePrefs } from '../state/prefs'
 import { useDemoSession, useShopSession } from '../state/shopSession'
 import { useAddItems } from '../state/useAddItems'
+import { usePresenceWriter } from '../state/usePresence'
+import { useLastTrip } from '../state/lastTrip'
+import { useTripPlan } from '../state/tripPlan'
 
 const NOTICE_MS = 2600
 
@@ -48,6 +84,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const useSession = demo ? useDemoSession : useShopSession
   const items = useSession((s) => s.items)
   const order = useSession((s) => s.sectionOrder)
+  const ranks = useSession((s) => s.ranks)
   const skipped = useSession((s) => s.skipped)
   const focusId = useSession((s) => s.focusId)
   const prices = useSession((s) => s.prices)
@@ -56,6 +93,8 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const reduced = useReducedMotion()
   const voice = usePrefs((p) => p.voice)
   const keepAwake = usePrefs((p) => p.keepAwake)
+  const zen = usePrefs((p) => p.zen)
+  const lefty = usePrefs((p) => p.hand === 'left')
   const lastUndo = useSession((s) => s.undoStack.at(-1)?.label ?? null)
   // Mientras se ve la fila de deshacer, el botón fijo se oculta (sin mover nada): un solo «Deshacer» a la vista.
   const undoRowVisible = useSonner().toasts.some((t) => t.id === UNDO_TOAST_ID)
@@ -64,32 +103,84 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const { suggestionsFor, add: addToList, canAdd: hasHousehold } = useAddItems(items)
   // Hasta que llega la lista no se ofrece: aparecería arriba y la cola lo empujaría hacia abajo al cargar.
   const canAdd = !demo && hasHousehold && ready
-  const [view, setView] = useState<'target' | 'list'>('target')
+  const [view, setView] = useState<'target' | 'list' | 'assign'>('target')
   const [adding, setAdding] = useState(false)
   const [query, setQuery] = useState('')
   const [lastAdded, setLastAdded] = useState<string | null>(null)
   const suggestions = useMemo(() => suggestionsFor(query), [suggestionsFor, query])
 
+  /**
+   * Añade a la lista. Con un reparto activo, lo que añado en una sección que no es mía pasa a ser
+   * mío (si no, desaparecería de mi cola nada más escribirlo).
+   */
+  function addAndKeep(parsed: ParsedItem[]) {
+    const plan = addToList(parsed)
+    const mineNow = useSession.getState().assigned
+    if (demo || !plan || !hid || !myUid || mineNow.length === 0) return
+    const extra = [...new Set(plan.creates.map((c) => c.sectionId))].filter(
+      (id) => !mineNow.includes(id),
+    )
+    if (extra.length > 0) assignSections(hid, myUid, [...mineNow, ...extra])
+  }
   function addText(text: string) {
     const parsed = parseList(text)
     if (parsed.length === 0) return
-    addToList(parsed)
+    addAndKeep(parsed)
     setLastAdded(parsed.map((p) => p.name).join(', '))
     setQuery('')
   }
   function addSuggestion(s: Suggestion) {
-    addToList([{ name: s.name, qty: null, unit: null }])
+    addAndKeep([{ name: s.name, qty: null, unit: null }])
     setLastAdded(s.name)
     setQuery('')
   }
 
-  const route = useMemo(() => sortByRoute(items, order), [items, order])
-  const queue = useMemo(() => pendingQueue(route, skipped), [route, skipped])
+  const route = useMemo(() => sortByRoute(items, order, ranks), [items, order, ranks])
+  const assigned = useSession((s) => s.assigned)
+  const fresh = useSession((s) => s.fresh)
+  const myUid = useApp((s) => s.uid)
+  const hid = useApp((s) => s.householdId)
+  const members = useApp((s) => s.members)
+  const sessions = useApp((s) => s.sessions)
+  const now = useNow()
+  // Con un reparto, mi cola son solo mis secciones; el resto sigue en la lista para quien lo lleve.
+  const mine = useMemo(() => inAssignment(route, assigned), [route, assigned])
+  const queue = useMemo(() => pendingQueue(mine, skipped), [mine, skipped])
+  const othersPending =
+    assigned.length > 0 ? route.filter((it) => it.status === 'pending').length - queue.length : 0
   const target = currentTarget(queue, focusId)
   const [next, ...later] = upcoming(queue, target, 4)
   const progress = tripProgress(items)
+  const scope = tripProgress(mine)
   const sections = sectionProgress(items, order, target?.sectionId ?? null)
   const total = cartTotal(items)
+  // Presupuesto y cronómetro son de la compra real: la lista de ejemplo no los usa.
+  const budgetCents = useTripPlan((p) => (demo ? null : p.budgetCents))
+  const startedAt = useTripPlan((p) => (demo ? null : p.startedAt))
+  const left = estimatePending(items, prices)
+  useEffect(() => {
+    if (!demo && ready && items.length > 0) useTripPlan.getState().begin()
+  }, [demo, ready, items.length])
+
+  // Aviso al cruzar el 80 % o el 100 % del presupuesto (no al cargar una compra empezada).
+  const [spent, setSpent] = useState<{
+    total: number
+    armed: boolean
+    level: 'warn' | 'full' | null
+  }>({ total, armed: false, level: null })
+  if (spent.total !== total || spent.armed !== ready) {
+    setSpent({
+      total,
+      armed: ready,
+      level: spent.armed && ready ? crossedLevel(spent.total, total, budgetCents) : null,
+    })
+  }
+  const budgetLevel = spent.level
+  useEffect(() => {
+    if (!budgetLevel) return
+    const t = setTimeout(() => setSpent((s) => ({ ...s, level: null })), NOTICE_MS)
+    return () => clearTimeout(t)
+  }, [budgetLevel])
 
   // Precio del objetivo: borrador local que se reinicia al cambiar de objetivo.
   const remembered = target ? prices[target.normName] : undefined
@@ -98,10 +189,16 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   const priceText = target && draft?.id === target.id ? draft.text : initialPrice
   const priceCents = priceText.trim() ? parsePrice(priceText) : null
   const priceInvalid = priceText.trim() !== '' && priceCents == null
+  const change = target ? priceChange(remembered, priceCents) : null
+  // Cantidades parciales: cuántas de las pedidas se meten al carro (por defecto, todas).
+  const wanted = target?.qty ?? 1
+  const [unitsDraft, setUnitsDraft] = useState<{ id: string; units: number } | null>(null)
+  const units =
+    target && unitsDraft?.id === target.id
+      ? Math.min(Math.max(unitsDraft.units, 1), wanted)
+      : wanted
   const line =
-    target && priceCents != null && target.qty && target.qty > 1
-      ? formatPrice(lineTotal(priceCents, target.qty))
-      : null
+    target && priceCents != null && units > 1 ? formatPrice(lineTotal(priceCents, units)) : null
 
   // Aviso de cambio de sección ("Ahora: Congelados · 2 productos").
   const sectionId = target?.sectionId ?? null
@@ -132,7 +229,8 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
       setCelebration({ done: doneSections, shown: fresh.at(-1) ?? null })
     }
   }
-  const celebrated = celebration.shown
+  // Modo zen: sin «sección completada» ni confeti.
+  const celebrated = zen ? null : celebration.shown
   useEffect(() => {
     if (!celebrated) return
     const t = setTimeout(() => setCelebration((c) => ({ ...c, shown: null })), NOTICE_MS)
@@ -158,21 +256,27 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
     return stopSpeaking
   }, [voice, targetId])
 
-  function act(status: UndoStatus, item: Item, run: () => void) {
+  function act(status: UndoStatus, item: Item, run: () => void, label = item.name) {
     run()
     const prefs = usePrefs.getState()
     if (prefs.vibration) buzz()
-    if (prefs.sound && status === 'cart') tick()
+    if (prefs.sound && !prefs.zen && status === 'cart') tick()
     showUndoToast({
       status,
-      name: item.name,
+      name: label,
       onUndo: () => useSession.getState().undo(),
     })
   }
 
   function handleCart() {
     if (!target) return
-    act('cart', target, () => useSession.getState().putInCart(target.id, priceCents))
+    const partial = units < wanted
+    act(
+      'cart',
+      target,
+      () => useSession.getState().putInCart(target.id, priceCents, units),
+      partial ? `${target.name} (${units} de ${wanted})` : target.name,
+    )
   }
 
   function handleSkip() {
@@ -192,8 +296,9 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
   } = useSwipe<HTMLElement, HTMLDivElement>({
     enabled: target !== null,
     reduced,
-    onRight: handleCart,
-    onLeft: handleSkip,
+    // Zurdo: el gesto se invierte (el pulgar izquierdo desliza hacia dentro, a la derecha).
+    onRight: lefty ? handleSkip : handleCart,
+    onLeft: lefty ? handleCart : handleSkip,
   })
 
   function toggleItem(item: Item) {
@@ -217,29 +322,56 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
 
   function handleFinish() {
     dismissUndoToast()
+    useLastTrip.getState().show(null)
     useSession.getState().finish()
-    navigate('/')
+    // Con compra real, el resumen; la lista de ejemplo y las compras vacías vuelven a la lista.
+    navigate(!demo && useLastTrip.getState().report ? '/resumen' : '/')
   }
 
   const empty = items.length === 0
   const done = !empty && !target
+
+  // Presencia: cuenta al hogar por dónde voy (solo en la compra real y con productos en mi tramo).
+  usePresenceWriter(!demo && ready && mine.length > 0, {
+    sectionId: target?.sectionId ?? null,
+    done: scope.inCart + scope.missing,
+    total: scope.total,
+  })
+  const shoppers = sessions
+    .filter((s) => s.uid !== myUid && isShopping(s, now))
+    .map((s) => ({ session: s, member: members.find((m) => m.uid === s.uid) }))
 
   // Confeti discreto, solo al pasar a «todo listo» durante la compra (no al abrir una ya terminada).
   const [finishing, setFinishing] = useState({ done, ready, burst: false })
   if (finishing.done !== done || finishing.ready !== ready) {
     setFinishing({ done, ready, burst: done && !finishing.done && finishing.ready && ready })
   }
-  const burst = finishing.burst
+  const burst = finishing.burst && !zen
   useEffect(() => {
     if (!burst) return
     const t = setTimeout(() => setFinishing((f) => ({ ...f, burst: false })), 1500)
     return () => clearTimeout(t)
   }, [burst])
-  const boardText = target ? target.name : done ? 'Todo listo' : 'Lista vacía'
+  const boardText = target
+    ? target.name
+    : done
+      ? othersPending > 0
+        ? 'Tu parte lista'
+        : 'Todo listo'
+      : 'Lista vacía'
   const missingItems = route.filter((it) => it.status === 'missing')
 
+  const arrivals = Object.entries(fresh)
+    .map(([id, by]) => {
+      const item = items.find((it) => it.id === id)
+      const who = members.find((m) => m.uid === by)?.displayName
+      return item && who ? `${who} ha añadido ${item.name}` : null
+    })
+    .filter(Boolean)
+  const arrivalText = arrivals.length > 0 ? `${arrivals.slice(-2).join('. ')}. ` : ''
+
   const announcement = target
-    ? `${celebrated ? `${getSection(celebrated).name} completada. ` : ''}${notice.show ? `Ahora: ${getSection(target.sectionId).name}. ` : ''}Ve a por: ${itemSpeech(target)}`
+    ? `${arrivalText}${budgetLevel === 'full' ? 'Has llegado al presupuesto. ' : budgetLevel === 'warn' ? 'Has gastado el 80 % del presupuesto. ' : ''}${celebrated ? `${getSection(celebrated).name} completada. ` : ''}${notice.show ? `Ahora: ${getSection(target.sectionId).name}. ` : ''}Ve a por: ${itemSpeech(target)}`
     : done
       ? `Compra completa. Total: ${formatPrice(total)}`
       : ''
@@ -266,17 +398,29 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
               {progress.inCart + progress.missing} de {progress.total}
               <span className="sr-only"> productos resueltos</span>
             </p>
-            <p className="mt-0.5 truncate text-xs font-semibold text-ink-2">{storeName}</p>
+            <p className="mt-0.5 truncate text-xs font-semibold text-ink-2">
+              {storeName}
+              {startedAt !== null && (
+                <>
+                  {' · '}
+                  <TripClock
+                    startedAt={startedAt}
+                    resolved={progress.inCart + progress.missing}
+                    pending={progress.pending}
+                  />
+                </>
+              )}
+            </p>
           </div>
         </div>
         <div className="flex items-end gap-1">
           <button
             type="button"
-            onClick={() => setView(view === 'target' ? 'list' : 'target')}
-            aria-label={view === 'target' ? 'Ver la lista completa' : 'Volver al Modo Objetivo'}
+            onClick={() => setView(view === 'list' ? 'target' : 'list')}
+            aria-label={view === 'list' ? 'Volver al Modo Objetivo' : 'Ver la lista completa'}
             className="grid size-14 shrink-0 place-items-center rounded-xl transition-colors duration-150 ease-out active:bg-concourse-2"
           >
-            {view === 'target' ? (
+            {view !== 'list' ? (
               <ListChecks aria-hidden className="size-6" strokeWidth={2.5} />
             ) : (
               <Target aria-hidden className="size-6" strokeWidth={2.5} />
@@ -327,25 +471,96 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
         </p>
       </div>
 
-      {view === 'list' ? (
-        <ShopList items={route} order={order} onToggle={toggleItem} onMissing={markItemMissing} />
+      {/* Dinero: la barra del presupuesto, o lo que falta por gastar según los últimos precios. */}
+      <div className="mt-1 flex min-h-[22px] items-center">
+        {budgetCents != null ? (
+          <div className="w-full">
+            <BudgetBar spentCents={total} budgetCents={budgetCents} />
+          </div>
+        ) : left.priced > 0 ? (
+          <p className="text-[13px] font-semibold text-ink-2 tabular-nums">
+            Te faltan <b className="font-extrabold text-ink">{formatEstimate(left.cents)}</b>
+            {left.unpriced > 0 && <> · {left.unpriced} sin precio</>}
+          </p>
+        ) : null}
+      </div>
+
+      {view === 'assign' ? (
+        <AssignPanel
+          items={items}
+          order={order}
+          shoppers={[
+            {
+              uid: myUid ?? '',
+              name: members.find((m) => m.uid === myUid)?.displayName ?? 'Tú',
+              color: members.find((m) => m.uid === myUid)?.color ?? '#475569',
+              assigned,
+            },
+            ...shoppers.map(({ session, member }) => ({
+              uid: session.uid,
+              name: member?.displayName ?? 'Alguien',
+              color: member?.color ?? '#475569',
+              assigned: session.assignedSections,
+            })),
+          ]}
+          onApply={(assignments) => {
+            if (hid)
+              for (const [uid, sections] of Object.entries(assignments))
+                assignSections(hid, uid, sections)
+            setView('target')
+          }}
+          onClear={() => {
+            if (hid) {
+              assignSections(hid, myUid ?? '', [])
+              for (const { session } of shoppers) assignSections(hid, session.uid, [])
+            }
+            setView('target')
+          }}
+          onClose={() => setView('target')}
+        />
+      ) : view === 'list' ? (
+        <ShopList
+          items={route}
+          order={order}
+          ranks={ranks}
+          onToggle={toggleItem}
+          onMissing={markItemMissing}
+        />
       ) : (
         <>
           {/* Panel del objetivo */}
           <div className="relative mt-2.5">
-            {/* Lo que se descubre al deslizar: a la derecha, «Al carro»; a la izquierda, «Saltar». */}
+            {/* Lo que se descubre al deslizar. Diestro: a la derecha «Al carro» y a la izquierda «Saltar»; zurdo, al revés. */}
             <div
               ref={swipeUnderlayRef}
               aria-hidden="true"
               className="group absolute inset-0 flex items-center justify-between rounded-[22px] bg-concourse-2 px-6 text-[20px] font-extrabold opacity-0"
             >
               <span className="flex items-center gap-2 group-data-[side=left]:invisible">
-                <Check className="size-6" strokeWidth={3} />
-                Al carro
+                {lefty ? (
+                  <>
+                    <SkipForward className="size-6" strokeWidth={3} />
+                    Saltar
+                  </>
+                ) : (
+                  <>
+                    <Check className="size-6" strokeWidth={3} />
+                    Al carro
+                  </>
+                )}
               </span>
               <span className="flex items-center gap-2 group-data-[side=right]:invisible">
-                Saltar
-                <SkipForward className="size-6" strokeWidth={3} />
+                {lefty ? (
+                  <>
+                    Al carro
+                    <Check className="size-6" strokeWidth={3} />
+                  </>
+                ) : (
+                  <>
+                    Saltar
+                    <SkipForward className="size-6" strokeWidth={3} />
+                  </>
+                )}
               </span>
             </div>
             <section
@@ -364,6 +579,13 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
                 <p className="min-w-0 truncate text-[20px] font-extrabold">
                   {target ? (
                     <>
+                      {fresh[target.id] && (
+                        <span className="pop mr-2 inline-block rounded-[4px] bg-flap-ink px-1.5 py-0.5 text-xs font-extrabold tracking-[0.08em] text-board uppercase">
+                          Nuevo · de{' '}
+                          {members.find((m) => m.uid === fresh[target.id])?.displayName ??
+                            'alguien'}
+                        </span>
+                      )}
                       {itemAmount(target)}
                       {target.note && (
                         <span className="font-semibold text-board-ink-2">
@@ -392,6 +614,16 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
                 )}
               </div>
 
+              {target && wanted > 1 && (
+                <div className="mt-3.5">
+                  <QtyStepper
+                    value={units}
+                    max={wanted}
+                    onChange={(next) => setUnitsDraft({ id: target.id, units: next })}
+                  />
+                </div>
+              )}
+
               <div className="mt-3.5">
                 {target ? (
                   <PriceField
@@ -417,6 +649,25 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
                     </span>
                   </div>
                 )}
+                {/* Siempre ocupa su línea: el aviso de subida o bajada no empuja nada al aparecer. */}
+                <p className="mt-1.5 flex h-5 items-center text-[14px] font-extrabold">
+                  {change && (
+                    <span className={change.direction === 'up' ? 'text-board-error' : 'text-cart'}>
+                      <span className="sr-only">{describePriceChange(change)}</span>
+                      <span
+                        aria-hidden="true"
+                        className="inline-flex items-center gap-1 tabular-nums"
+                      >
+                        {change.direction === 'up' ? (
+                          <ArrowUp className="size-4" strokeWidth={3} />
+                        ) : (
+                          <ArrowDown className="size-4" strokeWidth={3} />
+                        )}
+                        {formatPriceDiff(change.diffCents)} desde la última vez
+                      </span>
+                    </span>
+                  )}
+                </p>
               </div>
             </section>
           </div>
@@ -435,6 +686,11 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
               <>
                 Se queda en la lista para la próxima:{' '}
                 <b className="font-extrabold text-ink">{missingItems.length}</b>
+              </>
+            ) : done && othersPending > 0 ? (
+              <>
+                Tu parte está hecha · quedan{' '}
+                <b className="font-extrabold text-ink">{othersPending}</b> de otros
               </>
             ) : done ? (
               'No se te ha olvidado nada'
@@ -478,6 +734,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
                   <QueueList
                     items={later}
                     skipped={skipped}
+                    fresh={fresh}
                     onPick={(id) => useSession.getState().focus(id)}
                   />
                 )}
@@ -491,6 +748,44 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
                     ¿Se te olvidaba algo? Añadir
                   </button>
                 )}
+                {!demo && (shoppers.length > 0 || assigned.length > 0) && (
+                  <div className="mt-2 border-t-[1.5px] border-rule pt-2">
+                    {shoppers.map(({ session, member }) => (
+                      <p
+                        key={session.uid}
+                        className="flex min-h-8 items-center gap-2 text-[15px] font-semibold text-ink-2"
+                      >
+                        <Avatar
+                          name={member?.displayName ?? 'Alguien'}
+                          color={member?.color ?? '#475569'}
+                          size={24}
+                        />
+                        <span className="truncate">
+                          {describePresence(member?.displayName ?? 'Alguien', session)}
+                        </span>
+                      </p>
+                    ))}
+                    {assigned.length > 0 && (
+                      <p className="min-h-8 text-[15px] font-semibold text-ink-2">
+                        Tu tramo:{' '}
+                        <b className="font-extrabold text-ink">
+                          {assigned
+                            .filter((id) => items.some((it) => it.sectionId === id))
+                            .map((id) => getSection(id).short)
+                            .join(' · ')}
+                        </b>
+                      </p>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setView('assign')}
+                      className={`${MINOR} mt-1 w-full`}
+                    >
+                      <Users aria-hidden className="size-5" strokeWidth={2.5} />
+                      {assigned.length > 0 ? 'Cambiar el reparto' : 'Repartir la compra'}
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -498,7 +793,9 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
       )}
 
       {/* Zona del pulgar: fija abajo; «Al carro» nunca sale de la pantalla aunque sea baja */}
-      <div className="sticky bottom-0 -mx-4 bg-concourse px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]">
+      <div
+        className={`sticky bottom-0 -mx-4 bg-concourse px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] ${view === 'assign' ? 'hidden' : ''}`}
+      >
         {view === 'list' ? (
           <>
             <div className="mb-3 flex">
@@ -523,7 +820,9 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
           </>
         ) : (
           <>
-            <div className="mb-3 flex items-center justify-between gap-3">
+            <div
+              className={`mb-3 flex items-center justify-between gap-3 ${lefty ? 'flex-row-reverse' : ''}`}
+            >
               {target ? (
                 <>
                   <button
@@ -539,7 +838,7 @@ export function ShopScreen({ demo = false }: { demo?: boolean }) {
                     onClick={handleUndo}
                     disabled={!lastUndo}
                     aria-label={lastUndo ? `Deshacer: ${lastUndo}` : 'Deshacer'}
-                    className={`grid size-14 shrink-0 place-items-center rounded-xl border-[1.5px] border-outline transition-transform duration-120 ease-out active:scale-97 disabled:opacity-40 ${undoRowVisible ? 'invisible' : ''}`}
+                    className={`press grid size-14 shrink-0 place-items-center rounded-xl border-[1.5px] border-outline disabled:opacity-40 ${undoRowVisible ? 'invisible' : ''}`}
                   >
                     <Undo2 aria-hidden className="size-6" strokeWidth={2.5} />
                   </button>

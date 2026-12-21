@@ -23,7 +23,7 @@ interface ItemEditorProps {
 }
 
 const STEP_BUTTON =
-  'grid size-14 place-items-center rounded-xl border-[1.5px] border-outline transition-transform duration-120 ease-out active:scale-95 disabled:opacity-40 disabled:active:scale-100'
+  'grid size-14 place-items-center rounded-xl border-[1.5px] border-outline press disabled:opacity-40'
 
 /**
  * Edición del producto en su sitio, debajo de su fila. Los textos se guardan

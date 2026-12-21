@@ -1,12 +1,13 @@
 import { Ban, Check } from 'lucide-react'
 import { getSection, type SectionId } from '../data/sections'
-import { groupBySection } from '../domain/ordering'
+import { groupBySection, type Ranks } from '../domain/ordering'
 import type { Item } from '../domain/types'
-import { itemAmount } from './itemText'
+import { itemAmount, itemPartialNote } from './itemText'
 
 interface ShopListProps {
   items: readonly Item[]
   order: readonly SectionId[]
+  ranks?: Ranks
   /** Pendiente → al carro; en el carro o «no hay» → vuelve a pendiente. */
   onToggle: (item: Item) => void
   onMissing: (item: Item) => void
@@ -17,8 +18,8 @@ interface ShopListProps {
  * tachado EN SU SITIO (no salta de posición bajo el dedo). Tocar la fila lo
  * mete al carro; tocarla de nuevo lo reabre. «No hay» va aparte a la derecha.
  */
-export function ShopList({ items, order, onToggle, onMissing }: ShopListProps) {
-  const groups = groupBySection(items, order)
+export function ShopList({ items, order, ranks, onToggle, onMissing }: ShopListProps) {
+  const groups = groupBySection(items, order, ranks)
   if (groups.length === 0) {
     return (
       <p className="mt-6 text-[17px] font-semibold text-ink-2">No hay productos en la lista.</p>
@@ -38,7 +39,7 @@ export function ShopList({ items, order, onToggle, onMissing }: ShopListProps) {
             </h2>
             <ul className="mt-1">
               {group.items.map((item) => {
-                const amount = itemAmount(item)
+                const amount = [itemAmount(item), itemPartialNote(item)].filter(Boolean).join(' · ')
                 const cart = item.status === 'cart'
                 const missing = item.status === 'missing'
                 return (
@@ -58,7 +59,7 @@ export function ShopList({ items, order, onToggle, onMissing }: ShopListProps) {
                           <span className="size-5 rounded-full border-[2px] border-outline" />
                         )}
                       </span>
-                      <span className="min-w-0 flex-1">
+                      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <span
                           className={`block text-[18px] leading-snug font-bold ${cart ? 'text-ink-2 line-through' : ''}`}
                         >

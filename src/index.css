@@ -357,6 +357,41 @@
     animation: roll-in 180ms var(--ease-out) both;
   }
 
+  /* Entrada de fila al abrir una pantalla: sube 8 px y aparece. Con --i escalona: tope en 3 pasos de 30 ms,
+     así que la cascada entera acaba a los 270 ms. */
+  .rise {
+    animation: rise 180ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 3) * 30ms);
+  }
+
+  /* Pantalla nueva: fundido corto del contenido (el movimiento lo ponen sus filas con .rise); la barra no se mueve. */
+  .screen {
+    animation: fade-in 120ms var(--ease-out) backwards;
+  }
+
+  /* Paso del onboarding: entra 16 px desde el lado del que viene, con fundido. */
+  .slide {
+    animation: slide-in 200ms var(--ease-out) backwards;
+  }
+
+  /* Barra que crece desde la izquierda (estadísticas, presupuesto). */
+  .grow-x {
+    transform-origin: left center;
+    animation: grow-x 200ms var(--ease-out) backwards;
+    animation-delay: calc(min(var(--i, 0), 3) * 30ms);
+  }
+
+  /* Pulsación de todo lo que se toca (botones, losetas y pestañas): baja rápido al tocar y vuelve un
+     poco más despacio. Deshabilitado no se hunde: `disabled:active:scale-100` no serviría, porque
+     escribe `scale` y aquí se usa `transform`. */
+  .press {
+    transition: transform 160ms var(--ease-out);
+  }
+  .press:active:not(:disabled, [aria-disabled='true']) {
+    transform: scale(0.97);
+    transition-duration: 90ms;
+  }
+
   /* Aviso de sección completada: aparece desde casi su tamaño, sin partir de cero. */
   .pop {
     animation: pop 200ms var(--ease-out) both;
@@ -365,6 +400,26 @@
   /* Confeti discreto al terminar: una sola ráfaga corta desde el panel. */
   .confetti__piece {
     animation: confetti 950ms var(--ease-out) var(--delay) both;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(var(--dx, 16px));
+    opacity: 0;
+  }
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
   }
 }
 
@@ -430,8 +485,18 @@
 
 @media (prefers-reduced-motion: reduce) {
   .roll__char--in,
-  .pop {
+  .pop,
+  .rise,
+  .screen,
+  .slide,
+  .grow-x {
     animation-name: fade-in;
+    animation-delay: 0ms;
+  }
+
+  /* La pulsación breve es feedback, no movimiento: se queda, sin vuelta lenta. */
+  .press {
+    transition-duration: 90ms;
   }
 
   .confetti {
