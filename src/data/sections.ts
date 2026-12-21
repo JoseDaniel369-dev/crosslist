@@ -29,3 +29,14 @@ const byId = new Map<SectionId, Section>(SECTIONS.map((s) => [s.id, s]))
 export function getSection(id: SectionId): Section {
   return byId.get(id) ?? byId.get('otros')!
 }
+
+/** El id de sección si es válido; cualquier otra cosa cae en «Otros». */
+export function sectionOrOther(value: unknown): SectionId {
+  return typeof value === 'string' && byId.has(value as SectionId) ? (value as SectionId) : 'otros'
+}
+
+/** Número de recorrido de la sección en el orden por defecto: «01», «02»… */
+export function sectionCode(id: SectionId): string {
+  const i = SECTIONS.findIndex((s) => s.id === id)
+  return String((i < 0 ? SECTIONS.length - 1 : i) + 1).padStart(2, '0')
+}

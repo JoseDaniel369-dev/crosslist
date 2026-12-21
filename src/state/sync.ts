@@ -5,13 +5,7 @@
  * `api` con `state`.
  */
 import { signInIfNeeded } from '../api/auth'
-import {
-  createDefaultStore,
-  DEFAULT_STORE_ID,
-  finishTrip,
-  subscribeProducts,
-  subscribeStore,
-} from '../api/catalog'
+import { createDefaultStore, subscribeProducts, subscribeStores } from '../api/catalog'
 import {
   createHousehold,
   joinHousehold,
@@ -21,16 +15,87 @@ import {
   type MemberProfile,
 } from '../api/households'
 import { setItemStates, subscribeItems } from '../api/items'
+import { deleteMyData, deleteSignIn, wipeLocalCache } from '../api/privacy'
+import { findHouseholdOf, finishRedirect, type LinkResult } from '../api/accountLink'
+import { subscribeSessions } from '../api/presence'
+import { subscribeTemplates } from '../api/templates'
+import { subscribeGamification, subscribeTrips } from '../api/trips'
 import { DEFAULT_SECTION_ORDER } from '../data/sections'
+import { assignmentIsLive } from '../domain/assignment'
 import { completeOrder } from '../domain/ordering'
-import { summarizeTrip } from '../domain/trip'
+import type { Item } from '../domain/types'
+import { setBadge } from '../lib/badge'
+import { pickActiveStore } from '../domain/stores'
+import { useActiveStore } from './activeStore'
 import { useApp } from './app'
+import { usePrefs } from './prefs'
+import { completeTrip } from './completeTrip'
 import { useShopSession } from './shopSession'
 
 const HOUSEHOLD_KEY = 'crosslist.householdId'
 
 let disconnect: (() => void) | null = null
 let booting: Promise<void> | null = null
+
+/** Lo que depende del hogar conectado, en blanco (al conectar uno nuevo y al desconectar). */
+function emptyHousehold() {
+  return {
+    household: null,
+    householdChecked: false,
+    members: [],
+    stores: [],
+    store: null,
+    products: new Map(),
+    trips: [],
+    gamification: null,
+    templates: [],
+    sessions: [],
+  }
+}
+
+function emptyShopSession() {
+  return {
+    ready: false,
+    items: [],
+    skipped: [],
+    focusId: null,
+    undoStack: [],
+    fresh: {},
+    assigned: [],
+    uid: null,
+  }
+}
+
+/** Pendientes en el icono de la app, si el usuario lo ha activado en este dispositivo. */
+export function updateBadge(items: readonly Item[] = useShopSession.getState().items): void {
+  if (!usePrefs.getState().badge) return
+  setBadge(items.filter((it) => it.status === 'pending').length)
+}
+
+/**
+ * Vuelca al almacén de la compra lo que depende de la tienda activa: su nombre, el orden de
+ * secciones, el último precio de cada producto en ella y la posición aprendida del recorrido.
+ */
+function applyShopConfig(): void {
+  const { stores, products } = useApp.getState()
+  const store = pickActiveStore(stores, useActiveStore.getState().storeId)
+  useApp.setState({ store })
+  if (!store) return
+  const prices: Record<string, number> = {}
+  const ranks: Record<string, number> = {}
+  for (const p of products.values()) {
+    const price = p.prices[store.id]
+    if (price) prices[p.normName] = price.lastCents
+    const rank = p.rank[store.id]
+    if (rank !== undefined) ranks[p.normName] = rank
+  }
+  useShopSession.getState().setConfig({
+    storeName: store.name,
+    sectionOrder: completeOrder(store.sectionOrder, DEFAULT_SECTION_ORDER),
+    prices,
+    ranks,
+  })
+}
 
 function readStoredHousehold(): string | null {
   try {
@@ -58,6 +123,9 @@ export function bootApp(): Promise<void> {
       const hid = readStoredHousehold()
       useApp.setState({ uid, phase: 'ready', error: null })
       if (hid) connectHousehold(hid)
+      // Si volvemos de vincular Google por redirección, se recoge el resultado (y la cuenta).
+      const redirected = await finishRedirect()
+      if (redirected) await adoptAccount(redirected)
     } catch (error) {
       console.error('arranque:', error)
       booting = null
@@ -75,15 +143,8 @@ export function disconnectHousehold(): void {
   disconnect?.()
   disconnect = null
   storeHousehold(null)
-  useApp.setState({
-    householdId: null,
-    household: null,
-    householdChecked: false,
-    members: [],
-    store: null,
-    products: new Map(),
-  })
-  useShopSession.setState({ ready: false, items: [], gateway: null, skipped: [], focusId: null })
+  useApp.setState({ householdId: null, ...emptyHousehold() })
+  useShopSession.setState({ ...emptyShopSession(), gateway: null })
 }
 
 /** Conecta un hogar y empieza a escuchar sus datos. */
@@ -92,15 +153,8 @@ export function connectHousehold(hid: string): void {
   if (!uid) return
   disconnect?.()
   storeHousehold(hid)
-  useApp.setState({
-    householdId: hid,
-    household: null,
-    householdChecked: false,
-    members: [],
-    store: null,
-    products: new Map(),
-  })
-  useShopSession.setState({ ready: false, items: [], skipped: [], focusId: null, undoStack: [] })
+  useApp.setState({ householdId: hid, ...emptyHousehold() })
+  useShopSession.setState({ ...emptyShopSession(), uid })
 
   let storeRequested = false
   const unsubs: (() => void)[] = []
@@ -112,30 +166,39 @@ export function connectHousehold(hid: string): void {
     childrenAttached = true
     unsubs.push(
       subscribeMembers(hid, (members) => useApp.setState({ members })),
-      subscribeStore(hid, DEFAULT_STORE_ID, (store) => {
-        if (store) {
-          const sectionOrder = completeOrder(store.sectionOrder, DEFAULT_SECTION_ORDER)
-          useApp.setState({ store })
-          useShopSession.getState().setConfig({ storeName: store.name, sectionOrder })
-        } else if (!storeRequested) {
-          // Primer uso: el hogar aún no tiene tienda; se crea con el orden por defecto.
+      subscribeStores(hid, (stores, fromCache) => {
+        useApp.setState({ stores })
+        applyShopConfig()
+        // Primer uso: el hogar aún no tiene tienda; se crea con el orden por defecto.
+        if (stores.length === 0 && !fromCache && !storeRequested) {
           storeRequested = true
           createDefaultStore(hid)
         }
       }),
       subscribeProducts(hid, (list) => {
-        const products = new Map(list.map((p) => [p.normName, p]))
-        useApp.setState({ products })
-        const prices: Record<string, number> = {}
-        for (const p of list) {
-          const price = p.prices[DEFAULT_STORE_ID]
-          if (price) prices[p.normName] = price.lastCents
-        }
-        useShopSession.getState().setConfig({ prices })
+        useApp.setState({ products: new Map(list.map((p) => [p.normName, p])) })
+        applyShopConfig()
+      }),
+      subscribeSessions(hid, (sessions) => {
+        useApp.setState({ sessions })
+        // Mi reparto solo vale mientras estoy comprando: uno de otro día no debe esconder productos.
+        const mine = sessions.find((s) => s.uid === uid)
+        const live = mine && assignmentIsLive(mine.updatedAt, Date.now())
+        useShopSession.getState().setConfig({ assigned: live ? mine.assignedSections : [] })
+      }),
+      subscribeTemplates(hid, (templates) => useApp.setState({ templates })),
+      subscribeTrips(hid, (trips) => useApp.setState({ trips })),
+      subscribeGamification(hid, (gamification) => useApp.setState({ gamification })),
+      // Cambiar de tienda en este dispositivo cambia el recorrido y los precios al instante.
+      useActiveStore.subscribe((state, previous) => {
+        if (state.storeId !== previous.storeId) applyShopConfig()
       }),
       subscribeItems(
         hid,
-        (items) => useShopSession.getState().setItems(items),
+        (items) => {
+          useShopSession.getState().setItems(items)
+          updateBadge(items)
+        },
         (error) => console.error('lista:', error),
       ),
     )
@@ -155,10 +218,7 @@ export function connectHousehold(hid: string): void {
 
   useShopSession.getState().connect({
     setStates: (states) => setItemStates(hid, uid, states),
-    finish: (items) => {
-      const summary = summarizeTrip(items, Date.now())
-      finishTrip(hid, DEFAULT_STORE_ID, summary, useApp.getState().products)
-    },
+    finish: (items) => completeTrip(hid, items),
   })
 
   disconnect = () => {
@@ -181,6 +241,41 @@ export async function joinAndConnectHousehold(code: string, profile: MemberProfi
   const { uid } = useApp.getState()
   if (!uid) throw new Error('no-session')
   connectHousehold(await joinHousehold(code, uid, profile))
+}
+
+/**
+ * Tras vincular o entrar con Google: si el uid ha cambiado (la cuenta ya existía), se deja el hogar
+ * de la sesión anónima anterior y se recupera el de la cuenta, si lo tiene.
+ */
+export async function adoptAccount(result: LinkResult): Promise<'recovered' | 'empty' | 'same'> {
+  if (result.status !== 'switched') return 'same'
+  disconnectHousehold()
+  useApp.setState({ uid: result.uid })
+  const hid = await findHouseholdOf(result.uid)
+  if (!hid) return 'empty'
+  connectHousehold(hid)
+  return 'recovered'
+}
+
+/**
+ * «Borrar mis datos»: lo del hogar según corresponda, la cuenta de acceso y todo lo guardado en este
+ * dispositivo. Termina recargando la app, que arranca como si fuera la primera vez.
+ */
+export async function deleteEverything(): Promise<void> {
+  const { uid, householdId } = useApp.getState()
+  if (uid && householdId) await deleteMyData(householdId, uid)
+  await deleteSignIn()
+  disconnect?.()
+  disconnect = null
+  await wipeLocalCache()
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('crosslist.')) localStorage.removeItem(key)
+    }
+  } catch {
+    // Sin almacenamiento no hay nada local que borrar.
+  }
+  window.location.replace('/')
 }
 
 /** Sale del hogar actual (confirmado por el servidor) y vuelve a la pantalla de inicio. */

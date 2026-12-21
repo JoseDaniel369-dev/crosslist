@@ -64,6 +64,7 @@ export function createDemoItems(now = Date.now()): Item[] {
     sectionId: e.sectionId,
     status: 'pending',
     priceCents: null,
+    qtyInCart: null,
     addedBy: 'demo',
     addedAt: now + i,
     checkedAt: null,

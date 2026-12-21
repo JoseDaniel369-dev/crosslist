@@ -84,3 +84,42 @@ describe('sesión de compra (lista de ejemplo)', () => {
     expect(get().undoStack).toHaveLength(0)
   })
 })
+
+describe('cantidades parciales (lista de ejemplo)', () => {
+  const withQty = () => get().items.find((it) => (it.qty ?? 1) > 1)!
+
+  it('meter menos de lo pedido deja la compra parcial y se deshace', () => {
+    const { id, qty } = withQty()
+    get().putInCart(id, 100, qty! - 1)
+    const item = get().items.find((it) => it.id === id)!
+    expect(item.status).toBe('cart')
+    expect(item.qtyInCart).toBe(qty! - 1)
+
+    get().undo()
+    const back = get().items.find((it) => it.id === id)!
+    expect(back.status).toBe('pending')
+    expect(back.qtyInCart).toBeNull()
+  })
+
+  it('meter todas (o más) no es parcial', () => {
+    const { id, qty } = withQty()
+    get().putInCart(id, 100, qty!)
+    expect(get().items.find((it) => it.id === id)?.qtyInCart).toBeNull()
+  })
+
+  it('una sola unidad pedida nunca es parcial', () => {
+    const single = get().items.find((it) => (it.qty ?? 1) === 1)!
+    get().putInCart(single.id, 100, 1)
+    expect(get().items.find((it) => it.id === single.id)?.qtyInCart).toBeNull()
+  })
+
+  it('reabrir limpia la cantidad parcial', () => {
+    const { id, qty } = withQty()
+    get().putInCart(id, 100, 1)
+    get().reopen(id)
+    const item = get().items.find((it) => it.id === id)!
+    expect(item.status).toBe('pending')
+    expect(item.qtyInCart).toBeNull()
+    expect(qty).toBeGreaterThan(1)
+  })
+})

@@ -19,6 +19,14 @@ export interface Prefs {
   theme: Theme
   /** Blanco y negro puros. */
   contrast: boolean
+  /** Modo zen: sin puntuación, logros, sonidos ni confeti. */
+  zen: boolean
+  /** Mano con la que se empuja el carro: los botones y el gesto de deslizar se colocan de ese lado. */
+  hand: 'right' | 'left'
+  /** Marcador amistoso en las compras en equipo. */
+  scoreboard: boolean
+  /** Número de pendientes en el icono de la app (Badging API). */
+  badge: boolean
   set: (changes: Partial<Omit<Prefs, 'set'>>) => void
 }
 
@@ -31,17 +39,36 @@ export const usePrefs = create<Prefs>()(
       keepAwake: true,
       theme: 'system',
       contrast: false,
+      zen: false,
+      hand: 'right',
+      scoreboard: true,
+      badge: false,
       set: (changes) => set(changes),
     }),
     {
       name: 'crosslist.prefs',
-      partialize: ({ voice, vibration, sound, keepAwake, theme, contrast }) => ({
+      partialize: ({
         voice,
         vibration,
         sound,
         keepAwake,
         theme,
         contrast,
+        zen,
+        hand,
+        scoreboard,
+        badge,
+      }) => ({
+        voice,
+        vibration,
+        sound,
+        keepAwake,
+        theme,
+        contrast,
+        zen,
+        hand,
+        scoreboard,
+        badge,
       }),
     },
   ),

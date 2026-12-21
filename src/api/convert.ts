@@ -8,7 +8,9 @@ import {
   type DocumentSnapshot,
   type QueryDocumentSnapshot,
 } from 'firebase/firestore'
-import { SECTIONS, type SectionId } from '../data/sections'
+import { SECTIONS, sectionOrOther, type SectionId } from '../data/sections'
+
+export { sectionOrOther }
 import type {
   Household,
   Invite,
@@ -18,8 +20,11 @@ import type {
   ProductMemory,
   ProductPrice,
   Store,
+  Trip,
   TripStep,
 } from '../domain/types'
+import type { Gamification } from '../domain/achievements'
+import { EMPTY_GAMIFICATION } from '../domain/achievements'
 
 /**
  * Los tiempos de servidor aún sin confirmar (escrituras pendientes u offline)
@@ -32,10 +37,6 @@ const STATUSES = new Set<string>(['pending', 'cart', 'missing'])
 
 export function millis(value: unknown): number | null {
   return value instanceof Timestamp ? value.toMillis() : null
-}
-
-export function sectionOrOther(value: unknown): SectionId {
-  return typeof value === 'string' && SECTION_IDS.has(value) ? (value as SectionId) : 'otros'
 }
 
 function text(value: unknown, fallback = ''): string {
@@ -105,6 +106,7 @@ export function toItem(snap: Snap): Item {
     sectionId: sectionOrOther(d.sectionId),
     status: STATUSES.has(status) ? (status as ItemStatus) : 'pending',
     priceCents: nullableNumber(d.priceCents),
+    qtyInCart: nullableNumber(d.qtyInCart),
     addedBy: text(d.addedBy),
     addedAt: millis(d.addedAt) ?? Date.now(),
     checkedAt: millis(d.checkedAt),
@@ -161,4 +163,54 @@ export function toTripStep(value: unknown): TripStep | null {
     return null
   }
   return { normName: s.normName, at: s.at, by: s.by }
+}
+
+function numberRecord(value: unknown): Record<string, number> {
+  const out: Record<string, number> = {}
+  if (typeof value === 'object' && value !== null) {
+    for (const [key, v] of Object.entries(value)) if (typeof v === 'number') out[key] = v
+  }
+  return out
+}
+
+export function toTrip(snap: Snap): Trip {
+  const d = dataOf(snap)
+  return {
+    id: snap.id,
+    storeId: text(d.storeId),
+    startedAt: millis(d.startedAt) ?? 0,
+    endedAt: millis(d.endedAt),
+    participants: strings(d.participants),
+    sequence: Array.isArray(d.sequence)
+      ? d.sequence.map(toTripStep).filter((s): s is TripStep => s !== null)
+      : [],
+    missing: strings(d.missing),
+    totalCents: nullableNumber(d.totalCents) ?? 0,
+    budgetCents: nullableNumber(d.budgetCents),
+    score: nullableNumber(d.score),
+    backtracks: nullableNumber(d.backtracks),
+    forgotten: nullableNumber(d.forgotten),
+  }
+}
+
+export function toGamification(snap: Snap): Gamification {
+  const d = dataOf(snap)
+  const records = numberRecord(d.records)
+  const counters = numberRecord(d.counters)
+  return {
+    streak: nullableNumber(d.streak) ?? 0,
+    bestStreak: nullableNumber(d.bestStreak) ?? 0,
+    lastPerfectWeek: nullableText(d.lastPerfectWeek),
+    records: {
+      ...(records.bestScore !== undefined && { bestScore: records.bestScore }),
+      ...(records.fastestMs !== undefined && { fastestMs: records.fastestMs }),
+      ...(records.fastestItems !== undefined && { fastestItems: records.fastestItems }),
+    },
+    counters: {
+      trips: counters.trips ?? EMPTY_GAMIFICATION.counters.trips,
+      purchased: counters.purchased ?? EMPTY_GAMIFICATION.counters.purchased,
+      noForgetting: counters.noForgetting ?? EMPTY_GAMIFICATION.counters.noForgetting,
+    },
+    unlocked: numberRecord(d.unlocked),
+  }
 }

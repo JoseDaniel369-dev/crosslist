@@ -39,14 +39,23 @@ export interface ShopSession {
   storeName: string
   sectionOrder: readonly SectionId[]
   items: Item[]
-  /** Último precio unitario conocido por nombre normalizado. */
+  /** Último precio unitario conocido por nombre normalizado (en la tienda activa). */
   prices: Record<string, number>
+  /** Posición aprendida (0..1) de cada producto en el recorrido de la tienda activa. */
+  ranks: Record<string, number>
+  /** Secciones que me tocan en un reparto de la compra; vacío = todas. */
+  assigned: readonly SectionId[]
+  /** Mi uid (para saber qué productos añadió otro). */
+  uid: string | null
+  /** Productos que otro miembro ha añadido durante la compra: id → quién (hasta que se resuelven). */
+  fresh: Record<string, string>
   skipped: string[]
   focusId: string | null
   undoStack: UndoEntry[]
   gateway: ShopGateway | null
 
-  putInCart: (id: string, priceCents: number | null) => void
+  /** `units` = cuántas se meten si son menos que las pedidas («4 de 6»); sin él, todas. */
+  putInCart: (id: string, priceCents: number | null, units?: number) => void
   skip: (id: string) => void
   markMissing: (id: string) => void
   /** Devuelve a pendiente un producto que estaba en el carro o sin existencias. */
@@ -63,15 +72,27 @@ export interface ShopSession {
     storeName?: string
     sectionOrder?: readonly SectionId[]
     prices?: Record<string, number>
+    ranks?: Record<string, number>
+    assigned?: readonly SectionId[]
+    uid?: string | null
   }) => void
 }
 
 const UNDO_LIMIT = 30
 const DEMO_USER = 'yo'
 
+function withoutKey(record: Record<string, string>, key: string): Record<string, string> {
+  if (!(key in record)) return record
+  const { [key]: _removed, ...rest } = record
+  void _removed
+  return rest
+}
+
 function snapshotBefore(items: readonly Item[], id: string): ItemState[] {
   const item = items.find((it) => it.id === id)
-  return item ? [{ id, status: item.status, priceCents: item.priceCents }] : []
+  return item
+    ? [{ id, status: item.status, priceCents: item.priceCents, qtyInCart: item.qtyInCart }]
+    : []
 }
 
 /** Aplica estados a la lista local (solo en la lista de ejemplo). */
@@ -86,6 +107,7 @@ function applyLocal(items: Item[], states: readonly ItemState[]): Item[] {
       ...it,
       status: state.status,
       priceCents: state.priceCents,
+      qtyInCart: state.status === 'cart' ? (state.qtyInCart ?? null) : null,
       checkedAt: resolved ? now : null,
       checkedBy: resolved ? DEMO_USER : null,
     }
@@ -127,16 +149,24 @@ function createShopStore(options: ShopStoreOptions) {
       sectionOrder: DEFAULT_SECTION_ORDER,
       items: options.items(),
       prices: options.prices(),
+      ranks: {},
+      assigned: [],
+      uid: null,
+      fresh: {},
       skipped: [],
       focusId: null,
       undoStack: [],
       gateway: null,
 
-      putInCart: (id, priceCents) => {
+      putInCart: (id, priceCents, units) => {
         const s = get()
         const item = s.items.find((it) => it.id === id)
         if (!item || item.status !== 'pending') return
+        // Solo es parcial si se mete al menos una y menos de las pedidas.
+        const wanted = item.qty ?? 1
+        const qtyInCart = units !== undefined && units >= 1 && units < wanted ? units : null
         set({
+          fresh: withoutKey(s.fresh, id),
           undoStack: record(item.name, snapshotBefore(s.items, id)),
           prices:
             options.rememberPricesLocally && priceCents != null
@@ -145,7 +175,7 @@ function createShopStore(options: ShopStoreOptions) {
           skipped: s.skipped.filter((x) => x !== id),
           focusId: null,
         })
-        applyStates([{ id, status: 'cart', priceCents }])
+        applyStates([{ id, status: 'cart', priceCents, qtyInCart }])
       },
 
       skip: (id) => {
@@ -153,6 +183,7 @@ function createShopStore(options: ShopStoreOptions) {
         const item = s.items.find((it) => it.id === id)
         if (!item) return
         set({
+          fresh: withoutKey(s.fresh, id),
           undoStack: record(item.name, []),
           skipped: skipInQueue(s.skipped, id),
           focusId: null,
@@ -164,11 +195,12 @@ function createShopStore(options: ShopStoreOptions) {
         const item = s.items.find((it) => it.id === id)
         if (!item || item.status !== 'pending') return
         set({
+          fresh: withoutKey(s.fresh, id),
           undoStack: record(item.name, snapshotBefore(s.items, id)),
           skipped: s.skipped.filter((x) => x !== id),
           focusId: null,
         })
-        applyStates([{ id, status: 'missing', priceCents: null }])
+        applyStates([{ id, status: 'missing', priceCents: null, qtyInCart: null }])
       },
 
       reopen: (id) => {
@@ -176,7 +208,7 @@ function createShopStore(options: ShopStoreOptions) {
         const item = s.items.find((it) => it.id === id)
         if (!item || item.status === 'pending') return
         set({ undoStack: record(item.name, snapshotBefore(s.items, id)) })
-        applyStates([{ id, status: 'pending', priceCents: null }])
+        applyStates([{ id, status: 'pending', priceCents: null, qtyInCart: null }])
       },
 
       focus: (id) => set({ focusId: id }),
@@ -201,6 +233,7 @@ function createShopStore(options: ShopStoreOptions) {
         set({
           skipped: [],
           focusId: null,
+          fresh: {},
           undoStack: [],
           ...(!gateway && { items: createDemoItems() }),
         })
@@ -211,9 +244,24 @@ function createShopStore(options: ShopStoreOptions) {
       setItems: (items) =>
         set((s) => {
           const ids = new Set(items.map((it) => it.id))
+          // Encargos en directo: lo que añade otro miembro mientras compro se destaca en mi cola.
+          const known = new Set(s.items.map((it) => it.id))
+          const fresh: Record<string, string> = {}
+          for (const [id, by] of Object.entries(s.fresh)) {
+            const item = items.find((it) => it.id === id)
+            if (item && item.status === 'pending') fresh[id] = by
+          }
+          if (s.ready && s.uid) {
+            for (const it of items) {
+              if (!known.has(it.id) && it.addedBy !== s.uid && it.status === 'pending') {
+                fresh[it.id] = it.addedBy
+              }
+            }
+          }
           const skipped = s.skipped.filter((id) => ids.has(id))
           return {
             ready: true,
+            fresh,
             items,
             skipped: skipped.length === s.skipped.length ? s.skipped : skipped,
             focusId: s.focusId && ids.has(s.focusId) ? s.focusId : null,

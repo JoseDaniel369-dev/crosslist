@@ -20,7 +20,10 @@ const MIN_FLICK = 64
 const INTENT = 10
 /** Más allá de esta fracción del ancho el elemento ofrece resistencia (banda elástica). */
 const TRAVEL = 0.55
+/** Cancelar: vuelta elástica con la curva de cajón; el usuario se ha arrepentido. */
 const RETURN = 'transform 260ms cubic-bezier(0.32, 0.72, 0, 1)'
+/** Confirmar: es la respuesta del sistema, así que vuelve seca. */
+const COMMIT = 'transform 180ms var(--ease-out)'
 const CONTROLS = 'input, button, a, textarea, select, [role="button"]'
 
 interface Drag {
@@ -58,7 +61,8 @@ export function useSwipe<T extends HTMLElement, U extends HTMLElement>(options: 
     el.style.transition = transition
     el.style.transform = x === 0 ? '' : `translate3d(${x}px, 0, 0)`
     if (underlay.current) {
-      underlay.current.style.transition = transition === 'none' ? 'none' : 'opacity 200ms ease-out'
+      underlay.current.style.transition =
+        transition === 'none' ? 'none' : 'opacity 200ms var(--ease-out)'
       underlay.current.dataset.side = x > 0 ? 'right' : x < 0 ? 'left' : ''
       underlay.current.style.opacity = String(Math.min(Math.abs(x) / 48, 1))
     }
@@ -77,8 +81,9 @@ export function useSwipe<T extends HTMLElement, U extends HTMLElement>(options: 
     // Una vuelta lenta con un dedo que iba en sentido contrario no confirma nada.
     const direction = dx === 0 ? 0 : Math.sign(dx)
     const agrees = d.velocity === 0 || Math.sign(d.velocity) === direction
-    paint(0, latest.current.reduced ? 'none' : RETURN)
-    if (committed && agrees) {
+    const confirmed = committed && agrees
+    paint(0, latest.current.reduced ? 'none' : confirmed ? COMMIT : RETURN)
+    if (confirmed) {
       if (direction > 0) latest.current.onRight()
       else if (direction < 0) latest.current.onLeft()
     }

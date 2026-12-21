@@ -4,3 +4,5 @@ export const canVibrate = (): boolean => typeof navigator !== 'undefined' && 'vi
 export const canSpeak = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window
 export const canKeepAwake = (): boolean =>
   typeof navigator !== 'undefined' && 'wakeLock' in navigator
+export const canBadge = (): boolean =>
+  typeof navigator !== 'undefined' && 'setAppBadge' in navigator

@@ -101,6 +101,7 @@ export function addItems(hid: string, uid: string, drafts: readonly NewItem[]): 
         ...draft,
         status: 'pending',
         priceCents: null,
+        qtyInCart: null,
         addedBy: uid,
         addedAt: serverTimestamp(),
         checkedAt: null,
@@ -122,6 +123,7 @@ export function setItemStates(hid: string, uid: string, states: readonly ItemSta
         batch.update(itemRef(hid, s.id), {
           status: s.status,
           priceCents: s.priceCents,
+          qtyInCart: s.qtyInCart ?? null,
           checkedAt: s.status === 'pending' ? null : serverTimestamp(),
           checkedBy: s.status === 'pending' ? null : uid,
         }),

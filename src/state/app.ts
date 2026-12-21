@@ -4,7 +4,10 @@
  * desde Firestore; las pantallas solo lo leen.
  */
 import { create } from 'zustand'
-import type { Household, Member, ProductMemory, Store } from '../domain/types'
+import type { Gamification } from '../domain/achievements'
+import type { Session } from '../domain/presence'
+import type { Template } from '../domain/templates'
+import type { Household, Member, ProductMemory, Store, Trip } from '../domain/types'
 
 export type Phase = 'booting' | 'ready' | 'error'
 
@@ -18,8 +21,18 @@ export interface AppState {
   /** `true` cuando ya se sabe si el hogar existe y se puede leer. */
   householdChecked: boolean
   members: Member[]
+  /** Todas las tiendas del hogar. */
+  stores: Store[]
+  /** La tienda activa en este dispositivo (ver `state/activeStore.ts`). */
   store: Store | null
   products: Map<string, ProductMemory>
+  /** Compras recientes (la más nueva primero). */
+  trips: Trip[]
+  /** Progreso de juego del hogar; `null` mientras no se ha ganado nada. */
+  gamification: Gamification | null
+  templates: Template[]
+  /** Quién está comprando ahora y por dónde va. */
+  sessions: Session[]
 }
 
 export const useApp = create<AppState>()(() => ({
@@ -30,8 +43,13 @@ export const useApp = create<AppState>()(() => ({
   household: null,
   householdChecked: false,
   members: [],
+  stores: [],
   store: null,
   products: new Map(),
+  trips: [],
+  gamification: null,
+  templates: [],
+  sessions: [],
 }))
 
 /** Mi ficha de miembro, si ya existe. */
