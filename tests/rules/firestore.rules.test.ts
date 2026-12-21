@@ -8,13 +8,16 @@ import {
   arrayUnion,
   collection,
   deleteDoc,
+  deleteField,
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore'
 import { readFileSync } from 'node:fs'
@@ -139,7 +142,8 @@ describe('households', () => {
     await assertFails(updateDoc(ref, { createdAt: serverTimestamp() }))
   })
 
-  it('nadie borra un hogar', async () => {
+  it('un hogar con más de un miembro no se borra', async () => {
+    await addBob()
     await assertFails(deleteDoc(doc(as('alice'), 'households', HID)))
   })
 })
@@ -390,6 +394,8 @@ describe('tiendas, memoria de productos y compras', () => {
         totalCents: 230,
       }),
     )
+    // Con más miembros en el hogar, el historial no se borra.
+    await addBob()
     await assertFails(deleteDoc(ref))
     await assertFails(setDoc(ref, { storeId: 'principal' }))
     // Ni siquiera con datos válidos: el historial no se puede reescribir.
@@ -573,9 +579,291 @@ describe('lotes grandes', () => {
 })
 
 describe('lo que no está en el modelo está denegado', () => {
-  it('ni subcolecciones desconocidas ni las de F2 todavía', async () => {
+  it('ni subcolecciones desconocidas ni documentos sueltos en meta', async () => {
     await assertFails(setDoc(doc(as('alice'), 'households', HID, 'secretos', 'x'), { a: 1 }))
-    await assertFails(setDoc(doc(as('alice'), 'households', HID, 'sessions', 'alice'), { a: 1 }))
+    await assertFails(setDoc(doc(as('alice'), 'households', HID, 'meta', 'otro'), GAMIFICATION))
     await assertFails(setDoc(doc(as('alice'), 'usuarios', 'alice'), { a: 1 }))
+  })
+})
+
+// ───────────────────────────── F2 ─────────────────────────────
+
+const trip = (over: Record<string, unknown> = {}) => ({
+  storeId: 'principal',
+  startedAt: Timestamp.now(),
+  endedAt: Timestamp.now(),
+  participants: ['alice'],
+  sequence: [{ normName: 'leche', at: 1, by: 'alice' }],
+  missing: [],
+  totalCents: 230,
+  ...over,
+})
+
+const GAMIFICATION = {
+  streak: 2,
+  bestStreak: 3,
+  lastPerfectWeek: '2026-W50',
+  records: { bestScore: 96, fastestMs: 600000 },
+  counters: { trips: 7, purchased: 120, noForgetting: 5 },
+  unlocked: { 'primera-compra': 1_700_000_000_000 },
+}
+
+describe('F2: campos nuevos de las compras', () => {
+  const ref = () => doc(as('alice'), 'households', HID, 'trips', 'v2')
+
+  it('acepta presupuesto, puntuación, vueltas atrás y olvidos', async () => {
+    await assertSucceeds(
+      setDoc(ref(), trip({ budgetCents: 6000, score: 92, backtracks: 1, forgotten: 0 })),
+    )
+  })
+
+  it('rechaza valores fuera de rango o de otro tipo', async () => {
+    await assertFails(setDoc(ref(), trip({ budgetCents: -1 })))
+    await assertFails(setDoc(ref(), trip({ budgetCents: 1.5 })))
+    await assertFails(setDoc(ref(), trip({ score: 101 })))
+    await assertFails(setDoc(ref(), trip({ score: -3 })))
+    await assertFails(setDoc(ref(), trip({ backtracks: 501 })))
+    await assertFails(setDoc(ref(), trip({ forgotten: 'ninguno' })))
+    await assertFails(setDoc(ref(), trip({ extra: true })))
+  })
+})
+
+describe('F2: cantidades parciales (qtyInCart)', () => {
+  const ref = () => doc(as('alice'), 'households', HID, 'items', 'leche')
+  const toCart = (extra: Record<string, unknown>) => ({
+    ...seedItem(),
+    status: 'cart',
+    priceCents: 115,
+    checkedAt: serverTimestamp(),
+    checkedBy: 'alice',
+    ...extra,
+  })
+
+  it('se puede meter al carro menos de lo pedido, nunca más', async () => {
+    // El producto de la semilla pide 2.
+    await assertSucceeds(setDoc(ref(), toCart({ qtyInCart: 1 })))
+    await assertSucceeds(setDoc(ref(), toCart({ qtyInCart: 2 })))
+    await assertSucceeds(setDoc(ref(), toCart({ qtyInCart: 0 })))
+    await assertFails(setDoc(ref(), toCart({ qtyInCart: 3 })))
+    await assertFails(setDoc(ref(), toCart({ qtyInCart: -1 })))
+    await assertFails(setDoc(ref(), toCart({ qtyInCart: 1.5 })))
+    await assertFails(setDoc(ref(), toCart({ qtyInCart: '1' })))
+  })
+
+  it('sin cantidad pedida, como mucho una unidad', async () => {
+    await assertSucceeds(setDoc(ref(), toCart({ qty: null, qtyInCart: 1 })))
+    await assertFails(setDoc(ref(), toCart({ qty: null, qtyInCart: 2 })))
+  })
+
+  it('qtyInCart puede ser null o no estar (productos anteriores a la F2)', async () => {
+    await assertSucceeds(setDoc(ref(), toCart({ qtyInCart: null })))
+    await assertSucceeds(setDoc(ref(), toCart({})))
+  })
+
+  it('al crear un producto nuevo se acepta null y se rechaza un valor inválido', async () => {
+    const created = doc(as('alice'), 'households', HID, 'items', 'nuevo')
+    await assertSucceeds(setDoc(created, validItem('alice', { qtyInCart: null })))
+    await assertFails(setDoc(created, validItem('alice', { qtyInCart: 9 })))
+  })
+})
+
+describe('F2: presencia en vivo (sessions)', () => {
+  const session = (over: Record<string, unknown> = {}) => ({
+    storeId: 'principal',
+    currentSectionId: 'lacteos-huevos',
+    done: 5,
+    total: 12,
+    assignedSections: [],
+    updatedAt: serverTimestamp(),
+    ...over,
+  })
+  const ref = (uid: string, as_ = uid) => doc(as(as_), 'households', HID, 'sessions', uid)
+
+  it('cada miembro escribe y borra la suya', async () => {
+    await assertSucceeds(setDoc(ref('alice'), session()))
+    await assertSucceeds(setDoc(ref('alice'), session({ done: 6 })))
+    await assertSucceeds(deleteDoc(ref('alice')))
+  })
+
+  it('nadie escribe la sesión de otro, salvo repartir secciones a un miembro', async () => {
+    await addBob()
+    await assertSucceeds(setDoc(ref('alice'), session()))
+    // Bob no puede crear ni reescribir la de Alice…
+    await assertFails(setDoc(ref('alice', 'bob'), session({ done: 1 })))
+    await assertFails(updateDoc(ref('alice', 'bob'), { done: 12, updatedAt: serverTimestamp() }))
+    await assertFails(deleteDoc(ref('alice', 'bob')))
+    // …pero sí repartirle secciones.
+    await assertSucceeds(
+      updateDoc(ref('alice', 'bob'), {
+        assignedSections: ['frutas-verduras', 'panaderia'],
+        updatedAt: serverTimestamp(),
+      }),
+    )
+    // Y no se puede crear la sesión de otro aunque sea para repartir.
+    await assertFails(setDoc(ref('bob', 'alice'), session()))
+  })
+
+  it('los miembros leen las sesiones; un extraño no', async () => {
+    await assertSucceeds(setDoc(ref('alice'), session()))
+    await assertSucceeds(getDocs(collection(as('alice'), 'households', HID, 'sessions')))
+    await assertFails(getDocs(collection(as('eve'), 'households', HID, 'sessions')))
+    await assertFails(setDoc(ref('eve'), session()))
+  })
+
+  it('valida esquema, secciones, tamaños y hora del servidor', async () => {
+    await assertFails(setDoc(ref('alice'), session({ currentSectionId: 'pasillo-secreto' })))
+    await assertFails(setDoc(ref('alice'), session({ done: -1 })))
+    await assertFails(setDoc(ref('alice'), session({ total: 501 })))
+    await assertFails(
+      setDoc(ref('alice'), session({ assignedSections: ['panaderia', 'panaderia'] })),
+    )
+    await assertFails(setDoc(ref('alice'), session({ assignedSections: ['otra'] })))
+    await assertFails(setDoc(ref('alice'), session({ updatedAt: T0 })))
+    await assertFails(setDoc(ref('alice'), session({ extra: 1 })))
+    await assertSucceeds(setDoc(ref('alice'), session({ currentSectionId: null })))
+  })
+})
+
+describe('F2: plantillas', () => {
+  const ref = (id = 'barbacoa') => doc(as('alice'), 'households', HID, 'templates', id)
+  const items = [{ name: 'Carbón', qty: 2, unit: null }]
+
+  it('un miembro crea, edita y borra plantillas', async () => {
+    await assertSucceeds(setDoc(ref(), { name: 'Barbacoa', items }))
+    await assertSucceeds(setDoc(ref(), { name: 'Barbacoa de verano', items }))
+    await assertSucceeds(deleteDoc(ref()))
+  })
+
+  it('valida nombre, número de productos y campos', async () => {
+    await assertFails(setDoc(ref(), { name: '', items }))
+    await assertFails(setDoc(ref(), { name: 'x'.repeat(41), items }))
+    await assertFails(setDoc(ref(), { name: 'Vacía', items: [] }))
+    await assertFails(setDoc(ref(), { name: 'Enorme', items: Array(101).fill(items[0]) }))
+    await assertFails(setDoc(ref(), { name: 'Rara', items: 'carbón' }))
+    await assertFails(setDoc(ref(), { name: 'Barbacoa', items, extra: 1 }))
+  })
+
+  it('un extraño no lee ni escribe', async () => {
+    await assertSucceeds(setDoc(ref(), { name: 'Barbacoa', items }))
+    await assertFails(getDoc(doc(as('eve'), 'households', HID, 'templates', 'barbacoa')))
+    await assertFails(
+      setDoc(doc(as('eve'), 'households', HID, 'templates', 'x'), { name: 'x', items }),
+    )
+  })
+})
+
+describe('F2: gamificación (meta/gamification)', () => {
+  const ref = (uid = 'alice') => doc(as(uid), 'households', HID, 'meta', 'gamification')
+
+  it('un miembro guarda y lee su progreso', async () => {
+    await assertSucceeds(setDoc(ref(), GAMIFICATION))
+    await assertSucceeds(getDoc(ref()))
+    await assertSucceeds(setDoc(ref(), { ...GAMIFICATION, streak: 3, lastPerfectWeek: null }))
+  })
+
+  it('valida tipos, rangos y tamaños de los mapas', async () => {
+    await assertFails(setDoc(ref(), { ...GAMIFICATION, streak: -1 }))
+    await assertFails(setDoc(ref(), { ...GAMIFICATION, streak: 'tres' }))
+    await assertFails(setDoc(ref(), { ...GAMIFICATION, bestStreak: 10001 }))
+    await assertFails(setDoc(ref(), { ...GAMIFICATION, lastPerfectWeek: 'x'.repeat(13) }))
+    await assertFails(setDoc(ref(), { ...GAMIFICATION, unlocked: 'todo' }))
+    const many = Object.fromEntries(Array.from({ length: 31 }, (_, i) => [`l${i}`, 1]))
+    await assertFails(setDoc(ref(), { ...GAMIFICATION, unlocked: many }))
+    await assertFails(setDoc(ref(), { ...GAMIFICATION, extra: true }))
+    const { unlocked: _omit, ...incomplete } = GAMIFICATION
+    void _omit
+    await assertFails(setDoc(ref(), incomplete))
+  })
+
+  it('un extraño no lee ni escribe', async () => {
+    await assertFails(setDoc(ref('eve'), GAMIFICATION))
+    await assertFails(getDoc(ref('eve')))
+  })
+})
+
+describe('F2: borrar mis datos', () => {
+  const hogar = () => doc(as('alice'), 'households', HID)
+
+  it('el último miembro puede borrar el hogar; con más gente, no', async () => {
+    await addBob()
+    await assertFails(deleteDoc(hogar()))
+    await assertFails(deleteDoc(doc(as('bob'), 'households', HID)))
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'households', HID), { members: ['alice'] })
+    })
+    await assertSucceeds(deleteDoc(hogar()))
+  })
+
+  it('un extraño nunca borra un hogar', async () => {
+    await assertFails(deleteDoc(doc(as('eve'), 'households', HID)))
+  })
+
+  it('el historial solo se borra cuando queda un único miembro', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'households', HID, 'trips', 'v1'), {
+        storeId: 'principal',
+        startedAt: T0,
+        endedAt: T0,
+        participants: ['alice'],
+        sequence: [],
+        missing: [],
+        totalCents: 0,
+      })
+    })
+    await addBob()
+    const trips = doc(as('alice'), 'households', HID, 'trips', 'v1')
+    await assertFails(deleteDoc(trips))
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'households', HID), { members: ['alice'] })
+    })
+    await assertSucceeds(deleteDoc(trips))
+    await assertFails(deleteDoc(doc(as('eve'), 'households', HID, 'trips', 'v1')))
+  })
+
+  it('un miembro lista las invitaciones de su hogar para borrarlas; un extraño no', async () => {
+    const mine = query(collection(as('alice'), 'invites'), where('householdId', '==', HID))
+    await assertSucceeds(getDocs(mine))
+    const theirs = query(collection(as('eve'), 'invites'), where('householdId', '==', HID))
+    await assertFails(getDocs(theirs))
+    await assertFails(getDocs(collection(as('alice'), 'invites')))
+  })
+})
+
+describe('F2: varias tiendas', () => {
+  it('un miembro crea, renombra y borra tiendas', async () => {
+    const ref = doc(as('alice'), 'households', HID, 'stores', 'lidl')
+    await assertSucceeds(setDoc(ref, { name: 'Lidl', sectionOrder: ['panaderia'] }))
+    await assertSucceeds(updateDoc(ref, { name: 'Lidl del centro' }))
+    await assertSucceeds(deleteDoc(ref))
+  })
+
+  it('limpia precios y posición aprendida de una tienda borrada sin romper el producto', async () => {
+    const ref = doc(as('alice'), 'households', HID, 'products', 'leche')
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'households', HID, 'products', 'leche'), {
+        displayName: 'Leche',
+        sectionId: 'lacteos-huevos',
+        timesBought: 2,
+        lastBoughtAt: T0,
+        prices: { lidl: { lastCents: 90, prevCents: null, at: T0 } },
+        rank: { lidl: 0.4 },
+      })
+    })
+    await assertSucceeds(
+      updateDoc(ref, { 'prices.lidl': deleteField(), 'rank.lidl': deleteField() }),
+    )
+  })
+
+  it('guarda la posición aprendida en rank', async () => {
+    const ref = doc(as('alice'), 'households', HID, 'products', 'pan')
+    await assertSucceeds(
+      setDoc(ref, {
+        displayName: 'Pan',
+        sectionId: 'panaderia',
+        timesBought: 1,
+        lastBoughtAt: serverTimestamp(),
+        rank: { principal: 0.25 },
+      }),
+    )
   })
 })

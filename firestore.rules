@@ -13,6 +13,7 @@ rules_version = '2';
 //   name, normName: string 1..120 · qty: int 1..99 | null · unit: string ≤ 40 | null
 //   note: string ≤ 200 | null · sectionId: uno de las 12 secciones
 //   status: pending | cart | missing · priceCents: int 0..1.000.000 | null
+//   qtyInCart: int 0..99, ≤ qty (≤ 1 sin cantidad) | null · opcional (cantidades parciales)
 //   addedBy: uid · addedAt: timestamp · checkedAt: timestamp | null · checkedBy: uid | null
 // households/{hid}/stores/{id}
 //   name: string 1..40 · sectionOrder: list<sectionId> sin repetidos
@@ -22,6 +23,14 @@ rules_version = '2';
 // households/{hid}/trips/{id}
 //   storeId: string · startedAt: timestamp · endedAt: timestamp | null
 //   participants: list<uid> · sequence: list<map> · missing: list<string> · totalCents: int ≥ 0
+//   budgetCents: int ≥ 0 (opcional) · score: int 0..100 (opcional) · backtracks, forgotten: int ≥ 0 (opcionales)
+// households/{hid}/sessions/{uid}   presencia en vivo; la escribe su dueño (y cualquier miembro, solo el reparto)
+//   storeId: string · currentSectionId: sectionId | null · done, total: int ≥ 0
+//   assignedSections: list<sectionId> sin repetidos · updatedAt: timestamp (hora del servidor)
+// households/{hid}/templates/{id}
+//   name: string 1..40 · items: list (≤ 100)
+// households/{hid}/meta/gamification
+//   streak, bestStreak: int ≥ 0 · lastPerfectWeek: string | null · records, counters, unlocked: map
 // invites/{code}
 //   householdId: string · householdName: string 1..60 · createdBy: uid
 //   inviterName: string 1..30 · createdAt: timestamp
@@ -94,7 +103,8 @@ service cloud.firestore {
       return d.keys().hasAll(['name', 'normName', 'qty', 'unit', 'note', 'sectionId', 'status',
                               'priceCents', 'addedBy', 'addedAt', 'checkedAt', 'checkedBy'])
         && d.keys().hasOnly(['name', 'normName', 'qty', 'unit', 'note', 'sectionId', 'status',
-                             'priceCents', 'addedBy', 'addedAt', 'checkedAt', 'checkedBy'])
+                             'priceCents', 'addedBy', 'addedAt', 'checkedAt', 'checkedBy',
+                             'qtyInCart'])
         && isText(d.name, 1, 120)
         && isText(d.normName, 1, 120)
         && (d.qty == null || (d.qty is int && d.qty >= 1 && d.qty <= 99))
@@ -103,10 +113,19 @@ service cloud.firestore {
         && d.sectionId in sectionIds()
         && d.status in ['pending', 'cart', 'missing']
         && (d.priceCents == null || isCents(d.priceCents))
+        && isValidQtyInCart(d)
         && isUid(d.addedBy)
         && d.addedAt is timestamp
         && (d.checkedAt == null || d.checkedAt is timestamp)
         && (d.checkedBy == null || isUid(d.checkedBy));
+    }
+
+    // Cantidades parciales: lo metido al carro nunca supera lo pedido (una unidad si no hay cantidad).
+    function isValidQtyInCart(d) {
+      return !('qtyInCart' in d)
+        || d.qtyInCart == null
+        || (d.qtyInCart is int && d.qtyInCart >= 0 && d.qtyInCart <= 99
+            && ((d.qty == null && d.qtyInCart <= 1) || (d.qty != null && d.qtyInCart <= d.qty)));
     }
 
     // Quién tachó y cuándo no se puede falsear: al pasar a «carro» o «no hay»
@@ -149,14 +168,57 @@ service cloud.firestore {
       return d.keys().hasAll(['storeId', 'startedAt', 'endedAt', 'participants', 'sequence',
                               'missing', 'totalCents'])
         && d.keys().hasOnly(['storeId', 'startedAt', 'endedAt', 'participants', 'sequence',
-                             'missing', 'totalCents'])
+                             'missing', 'totalCents', 'budgetCents', 'score', 'backtracks',
+                             'forgotten'])
         && isText(d.storeId, 1, 64)
         && d.startedAt is timestamp
         && (d.endedAt == null || d.endedAt is timestamp)
         && d.participants is list && d.participants.size() <= 20
         && d.sequence is list && d.sequence.size() <= 500
         && d.missing is list && d.missing.size() <= 500
-        && d.totalCents is int && d.totalCents >= 0 && d.totalCents <= 100000000;
+        && d.totalCents is int && d.totalCents >= 0 && d.totalCents <= 100000000
+        && (!('budgetCents' in d) || (d.budgetCents is int && d.budgetCents >= 0
+                                      && d.budgetCents <= 100000000))
+        && (!('score' in d) || (d.score is int && d.score >= 0 && d.score <= 100))
+        && (!('backtracks' in d) || (d.backtracks is int && d.backtracks >= 0
+                                     && d.backtracks <= 500))
+        && (!('forgotten' in d) || (d.forgotten is int && d.forgotten >= 0
+                                    && d.forgotten <= 500));
+    }
+
+    function isValidSession(d) {
+      return d.keys().hasAll(['storeId', 'currentSectionId', 'done', 'total', 'assignedSections',
+                              'updatedAt'])
+        && d.keys().hasOnly(['storeId', 'currentSectionId', 'done', 'total', 'assignedSections',
+                             'updatedAt'])
+        && isText(d.storeId, 1, 64)
+        && (d.currentSectionId == null || d.currentSectionId in sectionIds())
+        && d.done is int && d.done >= 0 && d.done <= 500
+        && d.total is int && d.total >= 0 && d.total <= 500
+        && d.assignedSections is list && d.assignedSections.size() <= 12
+        && d.assignedSections.toSet().size() == d.assignedSections.size()
+        && d.assignedSections.toSet().hasOnly(sectionIds())
+        && d.updatedAt == request.time;
+    }
+
+    function isValidTemplate(d) {
+      return d.keys().hasAll(['name', 'items'])
+        && d.keys().hasOnly(['name', 'items'])
+        && isText(d.name, 1, 40)
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 100;
+    }
+
+    function isValidGamification(d) {
+      return d.keys().hasAll(['streak', 'bestStreak', 'lastPerfectWeek', 'records', 'counters',
+                              'unlocked'])
+        && d.keys().hasOnly(['streak', 'bestStreak', 'lastPerfectWeek', 'records', 'counters',
+                             'unlocked'])
+        && d.streak is int && d.streak >= 0 && d.streak <= 10000
+        && d.bestStreak is int && d.bestStreak >= 0 && d.bestStreak <= 10000
+        && (d.lastPerfectWeek == null || isText(d.lastPerfectWeek, 1, 12))
+        && d.records is map && d.records.size() <= 10
+        && d.counters is map && d.counters.size() <= 10
+        && d.unlocked is map && d.unlocked.size() <= 30;
     }
 
     function isValidInvite(d) {
@@ -220,7 +282,9 @@ service cloud.firestore {
         ) || (isLeaving() && isValidHousehold(request.resource.data))
         || (isJoining(hid) && isValidHousehold(request.resource.data));
 
-      allow delete: if false;
+      // Solo el último miembro puede borrar el hogar entero («borrar mis datos»), y el cliente
+      // vacía antes las subcolecciones (mientras sigue siendo miembro).
+      allow delete: if signedIn() && resource.data.members == [request.auth.uid];
 
       // Cada miembro gestiona solo su propia ficha (nombre y color).
       match /members/{uid} {
@@ -272,7 +336,36 @@ service cloud.firestore {
         allow read: if isMember(hid);
         // Las compras terminadas son historial: se crean una vez y no se reescriben.
         allow create: if isMember(hid) && isValidTrip(request.resource.data);
-        allow update, delete: if false;
+        allow update: if false;
+        // Solo se borran al borrar el hogar: cuando quien lo hace es el único miembro.
+        allow delete: if isMember(hid) && get(householdPath(hid)).data.members.size() == 1;
+      }
+
+      // Presencia en vivo: cada uno escribe la suya; cualquier miembro puede repartir secciones
+      // (solo `assignedSections`) a quien está comprando.
+      match /sessions/{uid} {
+        allow read: if isMember(hid);
+        allow create: if isMember(hid) && request.auth.uid == uid
+          && isValidSession(request.resource.data);
+        allow update: if isMember(hid)
+          && isValidSession(request.resource.data)
+          && (request.auth.uid == uid
+              || request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['assignedSections', 'updatedAt']));
+        allow delete: if isMember(hid) && request.auth.uid == uid;
+      }
+
+      match /templates/{templateId} {
+        allow read: if isMember(hid);
+        allow create, update: if isMember(hid) && isValidTemplate(request.resource.data);
+        allow delete: if isMember(hid);
+      }
+
+      match /meta/{docId} {
+        allow read: if isMember(hid);
+        allow create, update: if isMember(hid) && docId == 'gamification'
+          && isValidGamification(request.resource.data);
+        allow delete: if isMember(hid);
       }
     }
 
@@ -285,7 +378,8 @@ service cloud.firestore {
       // mientras la invitación esté vigente (7 días). No se puede listar: no hay
       // forma de descubrir códigos.
       allow get: if signedIn() && inviteIsFresh(resource.data);
-      allow list: if false;
+      // Un miembro puede listar las invitaciones de su hogar (para borrarlas al borrar el hogar).
+      allow list: if signedIn() && isMember(resource.data.householdId);
       allow create: if signedIn()
         && code.size() >= 16
         && isValidInvite(request.resource.data)
