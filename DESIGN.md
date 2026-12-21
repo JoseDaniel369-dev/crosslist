@@ -186,6 +186,8 @@ Rules:
 - The Cifra Arriba Rule. No hay antetítulos ni kickers.
 - The Cifras Tabulares Rule. Todo número que cambia (total, precio, progreso, código de sección) usa cifras tabulares, para que nada baile al pasar de 9,99 € a 10,00 €.
 - The Paleta Fija Rule. El panel siempre tiene 2 filas y paletas de 58 px de alto; las columnas van por escalones de 8, 10, 12 y 14 y el nombre se corta por el espacio que equilibra las dos filas («PLÁTANOS / DE CANARIAS»).
+- The Placa Rule (pulido de la F2). Las pantallas que no son el Modo Objetivo abren con una `BoardPlate`: una sola línea sobre el fondo `board` (radio 22, 56 px, texto de panel en mayúsculas, cifra opcional que rueda). No lleva paletas ni dos filas, así que no sustituye al panel del objetivo. Los encabezados de sección llevan un `SectionCode` (código de recorrido «01», «02»…), las fechas un `DateBlock` y las notas una `SegmentBar` de tramos; todos decorativos: el texto equivalente siempre va escrito.
+- The Entrada Corta Rule. Movimiento de las pantallas: `.screen` (fundido de 120 ms al cambiar de ruta), `.rise` (fila: sube 8 px en 180 ms, retraso `--i` × 30 ms con tope en 3, así que la cascada acaba a los 270 ms; solo las 6 primeras filas), `.grow-x` (barras), `.press` (escala 0,97 al pulsar, 90 ms; vuelve en 160 ms) y `.slide` (pasos del onboarding). Solo `transform`/`opacity`, interrumpibles; con `prefers-reduced-motion` todo pasa a fundido sin desplazamientos.
 - (+3 more)
 Don't:
 - Don't poner antetítulos, kickers ni etiquetas encima del nombre del objetivo o de una cifra.

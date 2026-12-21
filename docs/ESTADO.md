@@ -2,7 +2,7 @@
 
 > **Para Claude:** lee este archivo al empezar una sesión nueva, sobre todo en otro ordenador, donde no está la memoria de sesiones anteriores. Mantenlo al día al cerrar cada bloque de trabajo.
 
-Última actualización: **18/12/2026**. **La F1 está terminada, commiteada en `main` y desplegada** en <https://croist-930bd.web.app>. El usuario la probó en un móvil real el 18/12 («va perfecta, funciona todo correcto»). Lo siguiente es empezar la F2 (plan en [`PLAN.md`](PLAN.md) §8).
+Última actualización: **21/12/2026**. **La F1 está terminada, commiteada en `main` y desplegada** en <https://croist-930bd.web.app> (probada por el usuario en un móvil real). **La F2 está implementada entera y desplegada el 18/12, pero sigue sin commitear**: bloques F2.0 a F2.11 de [`PLAN.md`](PLAN.md) §8, con las decisiones de §9. Producción va por delante de `main`. Falta que el usuario la commitee y vuelva a desplegar las correcciones del 21/12 (ver «Qué falta de la F2» más abajo).
 
 Si el ordenador es nuevo, sigue antes [`PUESTA-EN-MARCHA.md`](PUESTA-EN-MARCHA.md): programas, identidad de git, skills y comprobaciones.
 
@@ -24,7 +24,53 @@ Fase **F1**, según [`PLAN.md`](PLAN.md) §6:
 
 **Estado de las comprobaciones:** typecheck, lint y prettier limpios; 228 tests unitarios, 48 de reglas (emulador) y 66 E2E + 10 omitidos (iPhone 13 WebKit y Pixel 7 Chromium) en verde; el build genera el service worker. `npm run e2e` levanta solo los emuladores de Auth y Firestore. El E2E «dos dispositivos» solo corre en Chromium: el WebKit de Playwright en Windows pierde peticiones del emulador.
 
-## 2. Siguientes pasos, en orden
+### F2 (18/12): estado
+
+| Bloque | Estado                                                                                                                                   |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| F2.0   | ✅ Tienda activa por dispositivo (`state/activeStore.ts`), ancho máximo 560 px en escritorio                                             |
+| F2.1   | ✅ Varias tiendas (alta, renombrar, borrar con confirmación, máximo 8); cada una con su orden y sus precios                              |
+| F2.2   | ✅ Avisos de precio, presupuesto con barra (80 % y 100 %), estimaciones                                                                  |
+| F2.3   | ✅ Cronómetro, tiempo restante, número en el icono (si el dispositivo lo admite) y resumen (`/resumen`)                                  |
+| F2.4   | ✅ Recorrido aprendido (EMA α 0,4) y botón «Ajustar a tu recorrido real» en Tiendas                                                      |
+| F2.5   | ✅ Cantidades parciales (selector «2 de 3 en el carro»); lo que falta vuelve a la lista al terminar                                      |
+| F2.6   | ✅ «Lo de siempre», plantillas y Web Share Target (`/compartir`, solo Android)                                                           |
+| F2.7   | ✅ Presencia, encargos en directo, repartir secciones y vincular/entrar con Google (**necesita configuración en la consola**, ver abajo) |
+| F2.8   | ✅ Nota 0-100, récords, rachas, logros, marcador amistoso y Modo zen                                                                     |
+| F2.9   | ✅ Historial (5.ª pestaña), detalle, repetir compra y estadísticas (**mes y tienda; no por semana**, ver PLAN §9)                        |
+| F2.10  | ✅ Copia de seguridad (exportar/importar JSON) y «Borrar mis datos»                                                                      |
+| F2.11  | ✅ Modo zurdo                                                                                                                            |
+
+**Comprobaciones al cerrar la F2:** typecheck, lint y prettier limpios; 366 tests unitarios, 71 de reglas y 81 E2E (+24 omitidos en WebKit) en verde; build correcto con el manifiesto `share_target`; CLS 0 en Lista, Modo Objetivo, resumen, historial, ajustes y tiendas; sin desbordes a 320 px en Lista, Historial, Tiendas y Ajustes. Un E2E (`fase2.spec.ts`, «terminar enseña el resumen…») fallaba de forma intermitente: el ayudante `shopAll` empezaba a contar antes de que cargara la lista, así que daba por hecho un toque que no había ocurrido. Corregido el 18/12 (espera a que el contador sea «0 de N» y exige «i de N» tras cada toque); 3 pasadas seguidas con 84 en verde.
+
+**Pulido visual de la F2 (18/12, antes de desplegar; ver PLAN §10):** el lenguaje del panel llega a todas las pantallas (`BoardPlate`, `SectionCode`, `DateBlock`, `SegmentBar`), con entradas escalonadas, indicador deslizante en la barra inferior, cifras que ruedan en el resumen y barras que crecen en el historial. Comprobado: typecheck, lint y prettier limpios, 369 tests, build y 84 E2E en verde (3 nuevos en `e2e/diseno.spec.ts`: pestaña activa, movimiento reducido y CLS < 0,01). Capturas revisadas a 390 y 320 px en tema claro. **Pendiente:** revisar el movimiento en un móvil real y `/review-animations` y `/viewport-audit` (solo los lanza el usuario). El contraste y `web-design-guidelines` se cerraron el 21/12 (ver «Qué falta de la F2»).
+
+**Qué falta de la F2:**
+
+- **Desplegado el 18/12/2026** (reglas y Hosting, F2 más el pulido visual, a petición del usuario; sin commitear). Los comandos usados fueron: `npx firebase deploy --only firestore --project prod` (reglas nuevas: `sessions`, `templates`, `meta`, `qtyInCart`, borrados) y `npm run deploy`. Publicar las reglas **antes** que la app.
+- **Google:** en la consola de Firebase hay que activar el proveedor **Google** (Authentication) y comprobar que `croist-930bd.web.app` está en dominios autorizados. Sin eso el botón de Ajustes → Cuenta avisa «aún no está activado». No se ha probado contra Google real (el emulador no lo cubre en los E2E).
+- **No probado en móvil real:** Badging, Web Share Target, selector «2 de 3» con el pulgar y zurdo. Tampoco la presencia/reparto entre dos móviles reales (sí entre dos contextos de Chromium).
+- **Auditoría del 18/12 (después de cerrar la F2):** revisión de código y de las pantallas nuevas con las reglas de `better-accessibility` y `better-layout` (corregido: «Borrar mis datos» podía vaciar la lista de otros miembros si los miembros no estaban cargados, ahora se pregunta al servidor; lo que añades sobre la marcha en una sección ajena pasa a tu tramo; foco en las confirmaciones de Ajustes; nombres largos sin truncar en «Lo de siempre» y plantillas; aviso accesible al añadir una plantilla; `/compartir` espera a la lista). **No se revisaron** con sus skills tipografía, escritura, UI ni movimiento: quedan pendientes.
+- **Auditoría del 21/12 (sin desplegar todavía):**
+  - **Contraste (`better-colors`), medido en el navegador:** un E2E temporal recorrió Lista, plan de la compra, Modo Objetivo con presupuesto, resumen, Historial, detalle, Tiendas y Ajustes en claro, oscuro y alto contraste. Midió 412 textos y bordes por modo contra su fondo real (opacidades compuestas): **todo cumple AA**. Solo queda por debajo «Compartir» deshabilitado con la lista vacía, que WCAG exime. Indicador de la barra inferior, barras del historial y tramos de la nota: entre 13:1 y 15,5:1. La pista gris de las barras del historial casi no se distingue del fondo (1,1:1), pero es decorativa y la cifra va escrita al lado. No se dejó el test en el repo.
+  - **`web-design-guidelines`** sobre los componentes y pantallas nuevos. Corregido: **plurales** («1 productos», «Listo · 1 añadidos», «faltan 1», «1 compras nuevas», «Se guardan los 1 productos»…) con el ayudante nuevo `domain/plural.ts` (`countLabel`); los botones de «Lo de siempre» y del selector «2 de 3» **ya no pierden el foco** al deshabilitarse (`aria-disabled`); `/compartir` no ignora el título si Android manda `text` vacío; los nombres del resumen se parten en vez de cortarse con «…». Dos E2E daban por bueno el plural mal escrito y se actualizaron.
+  - **`/review-animations` (lanzada por el usuario):** veredicto «bloquear, por poco», con todo corregido después:
+    - La marca del carro de la Lista ya no salta al volver a la pestaña: solo cuando el producto pasa al carro con la pantalla abierta. Lo fija un E2E nuevo en `e2e/diseno.spec.ts`.
+    - Al deslizar, cancelar vuelve elástico (260 ms, curva de cajón) y confirmar vuelve seco (180 ms, `--ease-out`). La capa que se descubre usa el token de curva en vez de la palabra clave débil de CSS.
+    - Todas las pulsaciones usan `.press` (90 ms al pulsar y 160 ms al soltar): `PRIMARY`, `MINOR`, el selector «2 de 3», el editor y el botón de la zona del pulgar. `ItemEditor` se hundía a 0,95 y ahora lo hace a 0,97 como el resto.
+    - Fallo previo corregido: lo deshabilitado (losetas `TILE`) se hundía igual, porque `disabled:active:scale-100` escribe `scale` y `.press` usa `transform`. Ahora `.press` excluye `:disabled` y `aria-disabled`.
+    - **Pendiente de probar en el móvil:** el umbral de velocidad del deslizamiento (`VELOCITY = 0.55` px/ms en `useSwipe.ts`; la referencia es 0,11). Si un golpe de muñeca no basta, bajarlo a unos 0,3. También hay que confirmar con el pulgar que ningún toque en «Al carro» se pierde mientras gira el panel: el código no lo bloquea, pero los E2E lo repiten por si acaso.
+  - **`/viewport-audit` (lanzada por el usuario):** 13 pantallas y 9 estados detrás de un toque, barridos cada 40 px de 320 a 1920 px con datos largos. Las evidencias (antes y después) y el informe están en el escritorio del usuario, en `viewport-audit/crossList-2026-12-21/`. Corregido:
+    - `StatRow` (resumen y detalle de compra): un valor largo, como el nombre de una tienda, aplastaba la etiqueta letra a letra y a 320 px se salía 29 px. Ahora la etiqueta crece en el hueco y es el valor el que se parte, hasta el 65 % del ancho.
+    - La barra Subir · Bajar · Listo de Tiendas se salía entre 320 y 400 px (hasta 92 px). **Aviso de Tailwind v4:** `min-w-0` no gana al `min-w-[124px]` de `MINOR`, porque decide el orden del CSS generado y no el de las clases. Hay que escribir `min-w-0!`; corregido también en los pares de confirmación de Ajustes y Tiendas.
+    - En escritorio las pestañas se repartían por todo el ancho. Ahora se topan a 560 px bajo la columna (`App.tsx`).
+    - **Queda para el usuario:** en el móvil en horizontal (844 × 390), la zona del pulgar del Modo Objetivo ocupa casi el 40 % del alto. Arreglarlo es rediseñar la composición en horizontal.
+    - Tests de regresión en `e2e/viewport-overflow.spec.ts` (bloque «auditoría de anchos»). Se comprobó que fallan con el código anterior.
+  - Comprobado: typecheck, lint y prettier limpios, 371 tests unitarios, 99 E2E (+43 omitidos en WebKit) y build en verde.
+- E2E nuevos: importar una copia en un hogar vacío y añadir sobre la marcha con reparto activo (81 E2E en verde).
+- `domain/report` y la nota usan «olvidado = pendiente dentro de mi tramo»; si el usuario quiere otra regla, ver PLAN §9.
+
+## 2. Siguientes pasos de la F1 (histórico)
 
 1. ✅ **Dominio terminado** (`src/domain`, funciones puras con su `*.test.ts`):
    - ✅ `normalize.ts`: `normalizeName` (minúsculas, sin tildes ni cantidades, singular básico, conserva la «ñ»), `foldText` y `singularize`. `demoList.ts` ya lo importa de aquí.
